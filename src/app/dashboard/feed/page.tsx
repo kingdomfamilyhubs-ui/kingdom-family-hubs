@@ -303,6 +303,7 @@ export default function CommunityFeed() {
     try {
       if (attachedMedia) {
         mediaId = `post_${Date.now()}`;
+        // Direct-to-Cloud Sync via V9 Adaptive Protocol
         await storeMedia(mediaId, attachedMedia.blob);
       }
 
@@ -336,7 +337,7 @@ export default function CommunityFeed() {
       toast({ 
         variant: "destructive", 
         title: "Transmission Error", 
-        description: err.message || "Failed to establish signal coordinates." 
+        description: err.message || "The grid encountered a conflict. Please check your network." 
       });
     } finally {
       setIsSubmitting(false);
@@ -421,13 +422,6 @@ export default function CommunityFeed() {
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || "Member";
-
-  const calculateReadingTime = (content: string) => {
-    const wordsPerMinute = 200;
-    const words = content?.split(/\s+/).length || 0;
-    const minutes = Math.ceil(words / wordsPerMinute);
-    return `${minutes} min read`;
-  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
@@ -651,7 +645,7 @@ export default function CommunityFeed() {
                         variant="ghost" 
                         className={cn(
                           "flex-1 rounded-full h-12 font-black text-[10px] uppercase gap-3 shadow-xl transition-all hover:scale-[1.02]", 
-                          isWelcomed ? "bg-emerald-500 text-white" : "bg-white/5 hover:bg-white/10 text-emerald-500 border border-emerald-500/20"
+                          isWelcomed ? "bg-emerald-50 text-white" : "bg-white/5 hover:bg-white/10 text-emerald-500 border border-emerald-500/20"
                         )} 
                         onClick={() => handleWelcome(post)}
                        >
@@ -696,7 +690,9 @@ export default function CommunityFeed() {
 
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white p-10 max-w-2xl h-[85vh] flex flex-col border-white/10 shadow-2xl">
-          <DialogHeader className="text-center"><DialogTitle className="text-2xl font-black uppercase italic">{t('reflections')}</DialogTitle></DialogHeader>
+          <DialogHeader className="text-center">
+            <DialogTitle className="text-2xl font-black uppercase italic">{t('reflections')}</DialogTitle>
+          </DialogHeader>
           <ScrollArea className="flex-1 pr-4 mb-8">
             <div className="space-y-10">
               <PostComments 

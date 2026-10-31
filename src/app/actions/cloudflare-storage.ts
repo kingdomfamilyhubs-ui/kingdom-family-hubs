@@ -3,7 +3,18 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * UPDATED: Hardened Server-Side Relay to support all browsers and large video buffers.
+ * 
+ * CRITICAL ACTION REQUIRED: 
+ * For "Direct Cloud Sync" to work, apply this CORS Policy in Cloudflare Dashboard:
+ * [
+ *   {
+ *     "AllowedOrigins": ["https://familyhubs.vercel.app", "http://localhost:9002"],
+ *     "AllowedMethods": ["GET", "PUT", "POST", "HEAD"],
+ *     "AllowedHeaders": ["Content-Type"],
+ *     "ExposeHeaders": ["ETag"],
+ *     "MaxAgeSeconds": 3000
+ *   }
+ * ]
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -30,7 +41,7 @@ function getR2Client() {
 
 /**
  * Generates an authorized upload coordinate for direct client dispatch.
- * (Fallback Protocol)
+ * (Primary Universal Protocol - Bypasses Vercel Limits)
  */
 export async function getPresignedUrlAction(id: string, contentType: string) {
   try {
@@ -52,8 +63,7 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
 }
 
 /**
- * Server-Side Relay Action (Primary Universal Protocol)
- * Hardened to handle large Base64 signals and bypass browser CORS.
+ * Server-Side Relay Action (Fallback Protocol for small files only)
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Architecting server relay for signal: ${id}`);

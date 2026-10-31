@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * @fileOverview Universal Institutional Media Vault (V9 - Adaptive Fallback)
+ * @fileOverview Universal Institutional Media Vault (V9 - Adaptive Sync)
  * Synchronized with the Global Cloudflare R2 Grid.
  * RE-ENGINEERED: Adaptive Fallback Protocol.
  * 1. Primary: Direct Cloud Sync via Pre-signed URLs (Bypasses Vercel limits).
@@ -53,6 +53,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
 
     try {
       // 3. ATTEMPT DIRECT CLOUD SYNC (PRIMARY)
+      // This bypasses Vercel's 4.5MB payload limit.
       const response = await fetch(auth.uploadUrl, {
         method: 'PUT',
         body: binaryData,
@@ -71,9 +72,14 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
 
     } catch (fetchError: any) {
       // 4. FALLBACK: SERVER-SIDE RELAY
-      // Triggered if direct PUT fails due to CORS, browser restrictions, or network blocks.
+      // Triggered if direct PUT fails due to CORS or browser restrictions.
+      // ALERT: This is limited to 4.5MB on Vercel deployment.
       console.warn("[VAULT] Direct sync blocked. Initializing Server Action relay fallback...");
       
+      if (binaryData.size > 4000000) {
+        throw new Error("Video payload too large for fallback relay. Please ensure Cloudflare R2 CORS is correctly configured for direct sync.");
+      }
+
       const base64Data = await blobToBase64(binaryData);
       const relayResult = await uploadFileAction(id, contentType, base64Data);
       
