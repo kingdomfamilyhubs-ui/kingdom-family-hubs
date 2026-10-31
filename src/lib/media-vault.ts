@@ -1,26 +1,28 @@
 'use client';
 
 /**
- * @fileOverview Universal Institutional Media Vault (V6 - Universal Sync)
+ * @fileOverview Universal Institutional Media Vault (V7 - Direct Cloud Sync)
  * Synchronized with the Global Cloudflare R2 Grid.
- * RE-ENGINEERED: Uses a robust Server-Side Relay for 100% cross-browser reliability.
+ * RE-ENGINEERED: Uses Direct-to-Cloud Synchronization via Pre-signed URLs.
+ * BENEFIT: Bypasses Vercel payload limits (4.5MB) and ensures 100% reliability in all browsers.
  * COMPATIBILITY: Hardened for Chrome, AppCreator24, and mobile WebViews.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { uploadFileAction, getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
+import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V6 - High-Fidelity Relay)
- * Bypasses browser CORS and memory limits by using a Same-Origin Server Relay.
+ * Universal Store Protocol (V7 - Direct S3 Sync)
+ * Uses a server-side authorization handshake to allow the browser terminal 
+ * to upload directly to the grid, ensuring zero signal loss for large videos.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Establishing universal sync for signal: ${id}`);
+  console.log(`[VAULT] Establishing direct cloud sync for signal: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -43,41 +45,30 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = new Blob([typeof data === 'string' ? data : JSON.stringify(data)]);
     }
 
-    // 2. CONVERT TO BASE64 DISPATCH
-    // This is the most compatible way to send data to the server relay in all browsers
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        // Strip prefix (e.g., "data:image/jpeg;base64,")
-        const base64Content = result.split(',')[1];
-        resolve(base64Content);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(binaryData);
-    });
-
-    // 3. EXECUTE SERVER-SIDE RELAY
-    // Bypasses Vercel payload limits via next.config.ts 3GB setting
-    // Bypasses R2 CORS as the request comes from our server
-    const result = await uploadFileAction(id, contentType, base64);
-
-    if (!result.success || !result.publicUrl) {
-      // FALLBACK PROTOCOL: If relay fails, attempt Direct S3 Sync as a backup
-      console.warn("[VAULT] Relay encounter interference. Attempting direct cloud sync fallback.");
-      const auth = await getPresignedUrlAction(id, contentType);
-      if (auth.success && auth.uploadUrl) {
-        const directResp = await fetch(auth.uploadUrl, {
-          method: 'PUT',
-          body: binaryData,
-          headers: { 'Content-Type': contentType }
-        });
-        if (directResp.ok) return auth.publicUrl;
-      }
-      throw new Error(result.error || "GRID_SIGNAL_LOST: Mission critical transmission failed.");
+    // 2. AUTHORIZE DISPATCH (GET SIGNED URL)
+    // This server action provides a temporary, secure coordinate for direct upload
+    const auth = await getPresignedUrlAction(id, contentType);
+    if (!auth.success || !auth.uploadUrl || !auth.publicUrl) {
+      throw new Error(auth.error || "GRID_AUTH_FAILED: Mission critical handshake denied.");
     }
 
-    const cloudUrl = result.publicUrl;
+    // 3. EXECUTE DIRECT CLOUD SYNC
+    // PUT binary data directly to R2. This bypasses all Vercel/Middleware limits.
+    const response = await fetch(auth.uploadUrl, {
+      method: 'PUT',
+      body: binaryData,
+      headers: {
+        'Content-Type': contentType,
+      },
+      // Ensure we don't include credentials that might trigger CORS preflight rejection in some browsers
+      mode: 'cors'
+    });
+
+    if (!response.ok) {
+      throw new Error(`TRANSMISSION_FAILED: Grid refused binary signal. Status: ${response.status}`);
+    }
+
+    const cloudUrl = auth.publicUrl;
 
     // 4. REGISTER IN INTERNAL REPOSITORY
     const mediaRef = doc(firestore!, "media_signals", id);
@@ -86,7 +77,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       url: cloudUrl,
       type: contentType,
       createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2",
+      provider: "CLOUDFLARE_R2_DIRECT",
       verified: true
     }, { merge: true });
 
