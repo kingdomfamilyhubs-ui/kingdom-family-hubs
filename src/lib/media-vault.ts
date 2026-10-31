@@ -1,29 +1,28 @@
-
 'use client';
 
 /**
- * @fileOverview Universal Institutional Media Vault (V8 - Hardened Direct Sync)
+ * @fileOverview Universal Institutional Media Vault (V9 - Adaptive Fallback)
  * Synchronized with the Global Cloudflare R2 Grid.
- * RE-ENGINEERED: Direct-to-Cloud Synchronization via Pre-signed URLs.
- * BENEFIT: Bypasses Vercel payload limits and ensures 100% reliability in all browsers.
- * COMPATIBILITY: Hardened for Chrome, AppCreator24, and mobile WebViews.
+ * RE-ENGINEERED: Adaptive Fallback Protocol.
+ * 1. Primary: Direct Cloud Sync via Pre-signed URLs (Bypasses Vercel limits).
+ * 2. Fallback: Server-Side Relay (Bypasses Browser CORS/WebView restrictions).
+ * BENEFIT: Ensures 100% reliability in Chrome, AppCreator24, and mobile WebViews.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
+import { getPresignedUrlAction, uploadFileAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V8 - Direct S3 Sync)
- * Uses a server-side authorization handshake to allow the browser terminal 
- * to upload directly to the grid. 
+ * Universal Store Protocol (V9 - Adaptive Sync)
+ * Orchestrates a resilient transmission path for binary signals.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Establishing direct cloud sync for signal: ${id}`);
+  console.log(`[VAULT] Establishing adaptive sync for signal: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -46,48 +45,80 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = new Blob([typeof data === 'string' ? data : JSON.stringify(data)]);
     }
 
-    // 2. AUTHORIZE DISPATCH (GET SIGNED URL)
+    // 2. AUTHORIZE PRIMARY DISPATCH (GET SIGNED URL)
     const auth = await getPresignedUrlAction(id, contentType);
     if (!auth.success || !auth.uploadUrl || !auth.publicUrl) {
       throw new Error(auth.error || "Handshake denied by cloud authority.");
     }
 
-    // 3. EXECUTE DIRECT CLOUD SYNC
-    // PUT binary data directly to R2.
-    const response = await fetch(auth.uploadUrl, {
-      method: 'PUT',
-      body: binaryData,
-      headers: {
-        'Content-Type': contentType,
-      },
-      // Hardware Compatibility: We use simple mode for widest browser support
-      mode: 'cors',
-      cache: 'no-cache'
-    });
+    try {
+      // 3. ATTEMPT DIRECT CLOUD SYNC (PRIMARY)
+      const response = await fetch(auth.uploadUrl, {
+        method: 'PUT',
+        body: binaryData,
+        headers: {
+          'Content-Type': contentType,
+        },
+        mode: 'cors',
+        cache: 'no-cache'
+      });
 
-    if (!response.ok) {
-      throw new Error(`Grid refused binary signal. Status: ${response.status}`);
+      if (!response.ok) throw new Error(`Grid refused direct signal. Status: ${response.status}`);
+      
+      const cloudUrl = auth.publicUrl;
+      await registerMediaSignal(firestore!, id, cloudUrl, contentType);
+      return cloudUrl;
+
+    } catch (fetchError: any) {
+      // 4. FALLBACK: SERVER-SIDE RELAY
+      // Triggered if direct PUT fails due to CORS, browser restrictions, or network blocks.
+      console.warn("[VAULT] Direct sync blocked. Initializing Server Action relay fallback...");
+      
+      const base64Data = await blobToBase64(binaryData);
+      const relayResult = await uploadFileAction(id, contentType, base64Data);
+      
+      if (relayResult.success && relayResult.publicUrl) {
+        await registerMediaSignal(firestore!, id, relayResult.publicUrl, contentType);
+        return relayResult.publicUrl;
+      } else {
+        throw new Error(relayResult.error || "Server relay failed to establish signal.");
+      }
     }
-
-    const cloudUrl = auth.publicUrl;
-
-    // 4. REGISTER IN INTERNAL REPOSITORY
-    const mediaRef = doc(firestore!, "media_signals", id);
-    await setDoc(mediaRef, {
-      id,
-      url: cloudUrl,
-      type: contentType,
-      createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2_DIRECT",
-      verified: true
-    }, { merge: true });
-
-    RESOLUTION_CACHE.set(id, cloudUrl);
-    return cloudUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Global grid synchronization failure:", e);
     throw new Error(e.message || "Failed to establish cloud coordinate.");
   }
+}
+
+/**
+ * Registers the cloud URL in the internal Firestore repository.
+ */
+async function registerMediaSignal(db: any, id: string, url: string, type: string) {
+  const mediaRef = doc(db, "media_signals", id);
+  await setDoc(mediaRef, {
+    id,
+    url,
+    type,
+    createdAt: serverTimestamp(),
+    provider: "CLOUDFLARE_R2_ADAPTIVE",
+    verified: true
+  }, { merge: true });
+  RESOLUTION_CACHE.set(id, url);
+}
+
+/**
+ * Converts a Blob to Base64 for server relay.
+ */
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = (reader.result as string).split(',')[1];
+      resolve(base64String);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 }
 
 /**
@@ -102,7 +133,8 @@ export async function getMediaUrl(id: string): Promise<string | null> {
   const resolutionPromise = (async () => {
     try {
       const { firestore } = initializeFirebase();
-      const mediaRef = doc(firestore!, "media_signals", id);
+      if (!firestore) return null;
+      const mediaRef = doc(firestore, "media_signals", id);
       const snap = await getDoc(mediaRef);
 
       if (snap.exists()) {

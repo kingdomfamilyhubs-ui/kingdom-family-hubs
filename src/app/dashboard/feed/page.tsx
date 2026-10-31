@@ -422,6 +422,13 @@ export default function CommunityFeed() {
 
   const currentDisplayName = profile?.fullName || user?.displayName || "Member";
 
+  const calculateReadingTime = (content: string) => {
+    const wordsPerMinute = 200;
+    const words = content?.split(/\s+/).length || 0;
+    const minutes = Math.ceil(words / wordsPerMinute);
+    return `${minutes} min read`;
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
       <header className="flex flex-col gap-6 px-2">
