@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       bodySizeLimit: '3000mb',
+      allowedOrigins: ['familyhubs.vercel.app', 'localhost:9002']
     },
   },
   images: {

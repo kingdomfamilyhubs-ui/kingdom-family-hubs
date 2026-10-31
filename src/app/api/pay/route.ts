@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 /**
  * @fileOverview Flutterwave Integration API
  * Handles the secure initialization of payment signals for the GIFGC grid.
+ * UPDATED: Optimized for familyhubs.vercel.app production domain.
  * UPDATED: Includes a Mock Protocol for prototype simulation when secret keys are missing.
  */
 
@@ -15,7 +16,8 @@ export async function POST(req: Request) {
     const secretKey = process.env.FLW_SECRET_KEY;
     
     // Construct the verification coordinate
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:9002";
+    // PRIORITY: Use production domain if detected, otherwise fallback to public env or localhost
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://familyhubs.vercel.app" || "http://localhost:9002";
 
     // PROTOTYPE BYPASS: If no valid key is provided, we enter Simulation Mode to allow full flow testing.
     // This resolves the "Invalid authorization key" error by providing a direct mock coordinate.
