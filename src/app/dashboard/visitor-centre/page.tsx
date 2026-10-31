@@ -67,6 +67,7 @@ import { getConversationId } from "@/lib/chat";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { motion } from "framer-motion";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
@@ -137,32 +138,26 @@ export default function VisitorDashboard() {
   );
   const { data: visitorStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
-  const handleDispatchIntro = async () => {
+  const handleDispatchIntro = () => {
     if (!user || !introductionText.trim() || !firestore) return;
     setSubmittingIntro(true);
-    try {
-      const authorName = profile?.fullName || user.displayName || "New Visitor";
-      await addDoc(collection(firestore, "posts"), {
-        userId: user.uid,
-        author: authorName,
-        avatar: profile?.photoURL || user.photoURL || "",
-        content: `Greetings Saints! I am new to the Family Hub. ${introductionText}`,
-        type: "VISITOR_INTRO",
-        category: "GLOBAL",
-        likes: [],
-        welcomes: [],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Signal Dispatched" });
-      setIsIntroducing(false);
-      setIntroductionText("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Broadcast Failed" });
-    } finally {
-      setIntroductionText("");
-      setSubmittingIntro(false);
-    }
+    const authorName = profile?.fullName || user.displayName || "New Visitor";
+    addDocumentNonBlocking(collection(firestore, "posts"), {
+      userId: user.uid,
+      author: authorName,
+      avatar: profile?.photoURL || user.photoURL || "",
+      content: `Greetings Saints! I am new to the Family Hub. ${introductionText}`,
+      type: "VISITOR_INTRO",
+      category: "GLOBAL",
+      likes: [],
+      welcomes: [],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: "Signal Dispatched" });
+    setIsIntroducing(false);
+    setIntroductionText("");
+    setSubmittingIntro(false);
   };
 
   const handleServiceRegistration = async (e: React.FormEvent) => {
@@ -170,7 +165,7 @@ export default function VisitorDashboard() {
     if (!user || !firestore) return;
     setSubmittingReg(true);
     try {
-      await registerForService(firestore, user.uid, {
+      registerForService(firestore, user.uid, {
         fullName: profile?.fullName || user.displayName || "Visitor",
         ...regForm,
         type: "SUNDAY_SERVICE"

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from "firebase/firestore";
+import { collection, query, where, orderBy, doc, serverTimestamp, addDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const MINISTRY_CATEGORIES = [
   "Pastoral Ministry",
@@ -84,41 +85,36 @@ export default function RequestMinistry() {
   );
   const { data: requests, isLoading } = useCollection(requestsQuery);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !form.description.trim()) return;
 
     setLoading(true);
-    try {
-      const requestId = `MR-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-      await addDoc(collection(firestore, "ministry_requests"), {
-        id: requestId,
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "Member",
-        type: form.type,
-        description: form.description,
-        urgency: form.urgency,
-        status: "NEW",
-        assignedWorkerId: null,
-        assignedWorkerName: null,
-        assignedDepartment: "Visitor Care",
-        priority: form.urgency,
-        internalNotes: "",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+    const requestId = `MR-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+    addDocumentNonBlocking(collection(firestore!, "ministry_requests"), {
+      id: requestId,
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "Member",
+      type: form.type,
+      description: form.description,
+      urgency: form.urgency,
+      status: "NEW",
+      assignedWorkerId: null,
+      assignedWorkerName: null,
+      assignedDepartment: "Visitor Care",
+      priority: form.urgency,
+      internalNotes: "",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
 
-      toast({ 
-        title: "Request Dispatched", 
-        description: "Your ministry request has been established in our care grid." 
-      });
-      setIsDialogOpen(false);
-      setForm({ type: "Pastoral Ministry", description: "", urgency: "NORMAL" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setLoading(false);
-    }
+    toast({ 
+      title: "Request Dispatched", 
+      description: "Your ministry request has been established in our care grid." 
+    });
+    setIsDialogOpen(false);
+    setForm({ type: "Pastoral Ministry", description: "", urgency: "NORMAL" });
+    setLoading(false);
   };
 
   const formatDate = (date: any) => {
@@ -219,7 +215,7 @@ export default function RequestMinistry() {
         {isLoading ? (
           <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-rose-500" /></div>
         ) : (!requests || requests.length === 0) ? (
-          <Card className="rounded-[3rem] border-none bg-slate-50 p-20 text-center space-y-4 border-2 border-dashed border-slate-200">
+          <Card className="rounded-[3rem] border-none bg-slate-50 p-20 text-center space-y-4 border-2 border-dashed border-slate-100">
              <Heart className="h-12 w-12 mx-auto text-slate-200" />
              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No active ministry requests.</p>
           </Card>
@@ -234,12 +230,12 @@ export default function RequestMinistry() {
                              <Badge className={cn("text-white border-none font-black text-[7px] uppercase px-3 py-1", STATUS_COLORS[req.status] || "bg-slate-500")}>{req.status}</Badge>
                              <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{formatDate(req.createdAt)}</span>
                           </div>
-                          <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none truncate max-w-sm"><AutoTranslate>{req.type}</AutoTranslate></h4>
+                          <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none truncate max-sm"><AutoTranslate>{req.type}</AutoTranslate></h4>
                        </div>
                        {req.urgency === 'CRITICAL' && <div className="h-8 w-8 rounded-full bg-red-500 animate-pulse flex items-center justify-center shadow-lg shadow-red-500/20"><Zap className="h-4 w-4 text-white" /></div>}
                     </div>
 
-                    <p className="text-sm text-slate-500 italic leading-relaxed border-l-4 border-rose-500/20 pl-6">
+                    <p className="text-sm text-slate-600 font-medium italic leading-relaxed border-l-4 border-rose-500/20 pl-6">
                       <AutoTranslate>"{req.description}"</AutoTranslate>
                     </p>
 

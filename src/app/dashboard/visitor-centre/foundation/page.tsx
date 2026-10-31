@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,41 +47,37 @@ export default function FoundationClassHub() {
   const [completing, setCompleting] = useState(false);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "foundationProgress", user.uid) : null,
+    user ? doc(firestore!, "foundationProgress", user.uid) : null,
     [firestore, user]
   );
   const { data: progress, isLoading } = useDoc(progressRef);
 
-  const handleSyncMastery = async (lessonId: string) => {
+  const handleSyncMastery = (lessonId: string) => {
     if (!user || !progressRef) return;
     setCompleting(true);
-    try {
-      const completed = progress?.completedLessons || [];
-      if (completed.includes(lessonId)) {
-        setCompleting(false);
-        return;
-      }
-
-      const nextCompleted = [...completed, lessonId];
-      const isFinished = nextCompleted.length === FOUNDATION_CURRICULUM.length;
-
-      await setDoc(progressRef, {
-        userId: user.uid,
-        userName: user.displayName || "Member",
-        completedLessons: arrayUnion(lessonId),
-        progress: Math.round((nextCompleted.length / FOUNDATION_CURRICULUM.length) * 100),
-        status: isFinished ? "COMPLETED" : "ACTIVE",
-        lastCompletedAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-
-      toast({ title: isFinished ? "Protocol Mastered!" : "Segment Synchronized" });
-      setSelectedLesson(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
+    
+    const completed = progress?.completedLessons || [];
+    if (completed.includes(lessonId)) {
       setCompleting(false);
+      return;
     }
+
+    const nextCompleted = [...completed, lessonId];
+    const isFinished = nextCompleted.length === FOUNDATION_CURRICULUM.length;
+
+    setDocumentNonBlocking(progressRef, {
+      userId: user.uid,
+      userName: user.displayName || "Member",
+      completedLessons: arrayUnion(lessonId),
+      progress: Math.round((nextCompleted.length / FOUNDATION_CURRICULUM.length) * 100),
+      status: isFinished ? "COMPLETED" : "ACTIVE",
+      lastCompletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    toast({ title: isFinished ? "Protocol Mastered!" : "Segment Synchronized" });
+    setSelectedLesson(null);
+    setCompleting(false);
   };
 
   if (isLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" /></div>;

@@ -9,6 +9,7 @@ import {
 } from "firebase/auth";
 import { useAuth, useFirestore, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
@@ -21,6 +22,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
+import { checkUsernameUnique } from "@/lib/social";
 
 type SignupStep = "AUTH" | "ACCOUNT_TYPE" | "INFO" | "PHOTO" | "COMPLETE";
 
@@ -64,7 +66,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (!isAuthLoading && user && step === "AUTH") {
       const checkType = async () => {
-        const snap = await getDoc(doc(firestore, "users", user.uid));
+        const snap = await getDoc(doc(firestore!, "users", user.uid));
         if (snap.exists()) {
           const data = snap.data();
           if (data.accountType === "VISITOR") router.push("/dashboard/visitor-centre");
@@ -79,10 +81,14 @@ export default function LoginPage() {
     setUserId(uid);
     setLoading(true);
     try {
-      const docRef = doc(firestore, "users", uid);
+      const docRef = doc(firestore!, "users", uid);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists() && !isSignUp) {
-        await updateDoc(docRef, { lastSeen: serverTimestamp(), updatedAt: serverTimestamp(), isOnline: true });
+        updateDocumentNonBlocking(docRef, { 
+          lastSeen: serverTimestamp(), 
+          updatedAt: serverTimestamp(), 
+          isOnline: true 
+        });
         const data = docSnap.data();
         if (data.accountType === "VISITOR") router.push("/dashboard/visitor-centre");
         else router.push("/dashboard");
@@ -152,12 +158,11 @@ export default function LoginPage() {
         }
       };
 
-      await setDoc(doc(firestore, "users", userId), userData);
+      setDocumentNonBlocking(doc(firestore, "users", userId), userData, { merge: true });
       
-      // Initialize Identity Records
       if (accountType === "VISITOR") {
         const visitorId = `VC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-        await setDoc(doc(firestore, "visitors", userId), {
+        setDocumentNonBlocking(doc(firestore, "visitors", userId), {
           id: visitorId,
           userId: userId,
           firstName: formData.fullName.split(' ')[0],
@@ -169,10 +174,9 @@ export default function LoginPage() {
           currentJourneyStage: "REGISTERED",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
-        });
+        }, { merge: true });
       } else {
-        // Initialize Citizen Profile
-        await setDoc(doc(firestore, "profiles", userId), {
+        setDocumentNonBlocking(doc(firestore, "profiles", userId), {
           id: userId,
           fullName: formData.fullName,
           email: userData.email,
@@ -182,7 +186,7 @@ export default function LoginPage() {
           accountType: "CITIZEN",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
-        });
+        }, { merge: true });
       }
 
       setStep("COMPLETE");

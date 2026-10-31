@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, ShieldCheck, Heart, Loader2 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 /**
  * High-fidelity verification terminal for successful stewardship protocols.
@@ -27,42 +27,36 @@ function SuccessContent() {
   useEffect(() => {
     const generatedId = `GIFT-${Math.random().toString(36).substring(7).toUpperCase()}`;
     setRefId(generatedId);
+  }, []);
 
-    const archiveSignal = async () => {
-      if (!user || !firestore || !amount) {
-        setIsArchiving(false);
-        return;
+  useEffect(() => {
+    if (!user || !firestore || !amount || !refId) {
+      if (refId) setIsArchiving(false);
+      return;
+    }
+
+    // ARCHIVE COORDINATE: Record the verified transaction in the grid (Non-Blocking)
+    const txRef = doc(firestore, "transactions", refId);
+    setDocumentNonBlocking(txRef, {
+      id: refId,
+      userId: user.uid,
+      userName: user.displayName || "Kingdom Steward",
+      amount: parseFloat(amount),
+      type: type,
+      status: "VERIFIED",
+      isSimulated: isSimulated,
+      currency: "ZMW",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      metadata: {
+        source: "GATEWAY_TERMINAL",
+        protocol: isSimulated ? "SIMULATION" : "FLW_LIVE"
       }
-
-      try {
-        // ARCHIVE COORDINATE: Record the verified transaction in the grid
-        const txRef = doc(firestore, "transactions", generatedId);
-        await setDoc(txRef, {
-          id: generatedId,
-          userId: user.uid,
-          userName: user.displayName || "Kingdom Steward",
-          amount: parseFloat(amount),
-          type: type,
-          status: "VERIFIED",
-          isSimulated: isSimulated,
-          currency: "ZMW",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-          metadata: {
-            source: "GATEWAY_TERMINAL",
-            protocol: isSimulated ? "SIMULATION" : "FLW_LIVE"
-          }
-        });
-        console.log(`[GRID_SYNC] Signal ${generatedId} archived successfully.`);
-      } catch (e) {
-        console.error("[GRID_SYNC_ERROR] Signal loss detected:", e);
-      } finally {
-        setIsArchiving(false);
-      }
-    };
-
-    archiveSignal();
-  }, [user, firestore, amount, type, isSimulated]);
+    }, { merge: true });
+    
+    console.log(`[GRID_SYNC] Signal ${refId} archived successfully.`);
+    setIsArchiving(false);
+  }, [user, firestore, amount, type, isSimulated, refId]);
 
   return (
     <div className="min-h-screen bg-[#0b0e14] text-white flex flex-col items-center justify-center p-6 text-center space-y-8 animate-fade-in">

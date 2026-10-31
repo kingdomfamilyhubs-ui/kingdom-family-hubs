@@ -130,26 +130,22 @@ export default function LessonPlayer() {
               <Button 
                 className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4" 
                 disabled={!hasCommitted || enrolling}
-                onClick={async () => {
+                onClick={() => {
                   if (!user || !firestore) return;
                   setEnrolling(true);
-                  try {
-                    await setDoc(doc(firestore, "progress", `${user.uid}_${courseId}`), {
-                      userId: user.uid,
-                      courseId,
-                      completedLessons: [],
-                      isCompleted: false,
-                      status: "ACTIVE",
-                      enrolledAt: serverTimestamp(),
-                      dailyCount: 0,
-                      lastCompletionDate: ""
-                    });
-                    toast({ title: "Enrollment Confirmed" });
-                  } catch (e) {
-                    toast({ variant: "destructive", title: "Enrollment Failed" });
-                  } finally {
-                    setEnrolling(false);
-                  }
+                  const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
+                  setDocumentNonBlocking(pRef, {
+                    userId: user.uid,
+                    courseId,
+                    completedLessons: [],
+                    isCompleted: false,
+                    status: "ACTIVE",
+                    enrolledAt: serverTimestamp(),
+                    dailyCount: 0,
+                    lastCompletionDate: ""
+                  }, { merge: true });
+                  toast({ title: "Enrollment Confirmed" });
+                  setEnrolling(false);
                 }}
               >
                 {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
