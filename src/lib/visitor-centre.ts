@@ -100,6 +100,22 @@ export function initializeVisitor(firestore: Firestore, visitorData: any) {
 }
 
 /**
+ * Dispatches a formal membership application to the grid (Non-Blocking).
+ */
+export function submitMembershipApplication(firestore: Firestore, userId: string, data: any) {
+  const appId = `MA-${userId}-${Date.now()}`;
+  setDocumentNonBlocking(doc(firestore, "membership_applications", appId), {
+    ...data,
+    id: appId,
+    userId,
+    status: "PENDING",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  return appId;
+}
+
+/**
  * Registers a visitor for an in-person church service (Non-Blocking).
  */
 export function registerForService(firestore: Firestore, userId: string, data: any) {

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, serverTimestamp } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { submitMembershipApplication } from "@/lib/visitor-centre";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,6 @@ export default function MembershipApplicationTerminal() {
   const { toast } = useToast();
   
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     intent: "",
     specialty: "",
@@ -47,27 +46,25 @@ export default function MembershipApplicationTerminal() {
     privacy: false
   });
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
   const { data: profile } = useDoc(profileRef);
 
-  const handleSubmit = async () => {
-    if (!user || !form.commitment) return;
-    setLoading(true);
-    try {
-      await submitMembershipApplication(firestore, user.uid, {
-        fullName: profile?.fullName || user.displayName || "Member",
-        intent: form.intent,
-        specialty: form.specialty,
-        commitmentSigned: form.commitment,
-        type: profile?.countryOfResidence === "Zambia" ? "LOCAL" : "INTERNATIONAL"
-      });
-      toast({ title: "Application Dispatched", description: "Your coordinate request is now under review by High Command." });
-      setStep(3);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Transmission Failed" });
-    } finally {
-      setLoading(false);
-    }
+  const handleSubmit = () => {
+    if (!user || !firestore || !form.commitment) return;
+    
+    submitMembershipApplication(firestore, user.uid, {
+      fullName: profile?.fullName || user.displayName || "Member",
+      intent: form.intent,
+      specialty: form.specialty,
+      commitmentSigned: form.commitment,
+      type: profile?.countryOfResidence === "Zambia" ? "LOCAL" : "INTERNATIONAL"
+    });
+    
+    toast({ title: "Application Dispatched", description: "Your coordinate request is now under review by High Command." });
+    setStep(3);
   };
 
   return (
@@ -143,8 +140,8 @@ export default function MembershipApplicationTerminal() {
                 </div>
                 <div className="flex gap-4">
                    <Button variant="ghost" onClick={() => setStep(1)} className="flex-1 h-16 rounded-full font-black uppercase text-[10px]">Back</Button>
-                   <Button onClick={handleSubmit} disabled={loading || !form.commitment} className="flex-[2] h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-sm shadow-2xl">
-                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
+                   <Button onClick={handleSubmit} disabled={!form.commitment} className="flex-[2] h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-sm shadow-2xl">
+                     <Zap className="h-5 w-5 text-primary mr-2" />
                      Dispatch Application
                    </Button>
                 </div>
@@ -162,7 +159,7 @@ export default function MembershipApplicationTerminal() {
            </div>
            <div className="space-y-4">
               <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Signal Archived</h3>
-              <p className="text-slate-500 text-lg font-medium italic max-w-sm mx-auto">"High Command has received your application. Your identity will be vetted before conversion."</p>
+              <p className="text-slate-500 text-lg font-medium italic max-sm mx-auto">"High Command has received your application. Your identity will be vetted before conversion."</p>
            </div>
            <Button onClick={() => router.push('/dashboard/visitor-centre')} className="h-16 px-12 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-xl">Return to Hub</Button>
         </div>

@@ -27,7 +27,8 @@ import {
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUser, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
+import { doc, serverTimestamp, increment } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
@@ -48,7 +49,6 @@ export default function PrayerTrackExperience() {
   const [step, setStep] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
 
   const protocol = PRAYER_PROTOCOLS.find(p => p.id === protocolId);
 
@@ -58,31 +58,25 @@ export default function PrayerTrackExperience() {
   const progress = ((step + 1) / totalSteps) * 100;
   const currentStep = protocol.steps[step];
 
-  const handleNext = async () => {
+  const handleNext = () => {
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
-      await handleCompleteProtocol();
+      handleCompleteProtocol();
     }
   };
 
-  const handleCompleteProtocol = async () => {
-    if (!user) return;
-    setIsSyncing(true);
-    try {
-      const profileRef = doc(firestore, "profiles", user.uid);
-      await setDoc(profileRef, { 
-        intercessionCount: increment(1),
-        updatedAt: serverTimestamp() 
-      }, { merge: true });
-      
-      setIsFinished(true);
-      toast({ title: "Intercession Complete", description: "Your spiritual signal has been established." });
-    } catch (e) {
-      setIsFinished(true);
-    } finally {
-      setIsSyncing(false);
-    }
+  const handleCompleteProtocol = () => {
+    if (!user || !firestore) return;
+    
+    const profileRef = doc(firestore, "profiles", user.uid);
+    setDocumentNonBlocking(profileRef, { 
+      intercessionCount: increment(1),
+      updatedAt: serverTimestamp() 
+    }, { merge: true });
+    
+    setIsFinished(true);
+    toast({ title: "Intercession Complete", description: "Your spiritual signal has been established." });
   };
 
   const handleBack = () => {
@@ -270,8 +264,8 @@ export default function PrayerTrackExperience() {
           ))}
         </div>
 
-        <Button onClick={handleNext} disabled={isSyncing} className={cn("h-12 px-8 md:px-12 rounded-xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-3", protocol.color)}>
-          {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4 fill-current" />}
+        <Button onClick={handleNext} className={cn("h-12 px-8 md:px-12 rounded-xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-3", protocol.color)}>
+          <Zap className="h-4 w-4 fill-current" />
           {step === totalSteps - 1 ? "Complete Protocol" : "Next Point"}
           <ChevronRight className="ml-2 h-4 w-4" />
         </Button>

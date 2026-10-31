@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -21,7 +20,8 @@ import {
   Target
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, serverTimestamp, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { doc, serverTimestamp, arrayUnion, arrayRemove } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -68,38 +68,37 @@ export default function BibleReadingPlan() {
   }, []);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "reading_progress", user.uid) : null,
+    user ? doc(firestore!, "reading_progress", user.uid) : null,
     [firestore, user]
   );
   const { data: progress, isLoading } = useDoc(progressRef);
 
-  const handleToggleReading = async (monthId: string, day: number) => {
+  const handleToggleReading = (monthId: string, day: number) => {
     if (!user || !progressRef) return;
 
     const readingKey = `${monthId}_${day}`;
     const completedReadings = progress?.completedReadings || [];
     const isCompleted = completedReadings.includes(readingKey);
 
-    try {
-      if (isCompleted) {
-        await updateDoc(progressRef, {
-          completedReadings: arrayRemove(readingKey),
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        await setDoc(progressRef, {
-          userId: user.uid,
-          completedReadings: arrayUnion(readingKey),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        
-        // Milestone Notification (Mock logic for every 10 readings)
-        if ((completedReadings.length + 1) % 10 === 0) {
-          toast({ title: "Spiritual Milestone", description: "You are consistent in the Word. Signal strength increasing." });
-        }
+    if (isCompleted) {
+      updateDocumentNonBlocking(progressRef, {
+        completedReadings: arrayRemove(readingKey),
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Signal Rescinded", description: "Reading point removed." });
+    } else {
+      setDocumentNonBlocking(progressRef, {
+        userId: user.uid,
+        completedReadings: arrayUnion(readingKey),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      
+      toast({ title: "Mastery Recorded", description: "Reading archived in the grid." });
+      
+      // Milestone Notification (Mock logic for every 10 readings)
+      if ((completedReadings.length + 1) % 10 === 0) {
+        toast({ title: "Spiritual Milestone", description: "You are consistent in the Word. Signal strength increasing." });
       }
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
     }
   };
 

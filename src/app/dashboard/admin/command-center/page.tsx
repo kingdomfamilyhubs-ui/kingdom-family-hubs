@@ -34,7 +34,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, collection, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, collection, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -57,7 +58,6 @@ export default function CommandCenterTerminal() {
     "Prayer over leaders and their hubs"
   ]);
   const [newHighlight, setNewHighlight] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   const [form, setForm] = useState({
     time: "6:00 PM",
@@ -70,34 +70,30 @@ export default function CommandCenterTerminal() {
   const handleAddHighlight = () => {
     if (!newHighlight.trim()) return;
     setHighlights([...highlights, newHighlight.trim()]);
-    setNewHighlight("");
+    newHighlight("");
   };
 
   const handleRemoveHighlight = (idx: number) => {
     setHighlights(highlights.filter((_, i) => i !== idx));
   };
 
-  const handleSaveBriefing = async () => {
+  const handleSaveBriefing = () => {
     if (!user || !firestore) return;
-    setSubmitting(true);
-    try {
-      const briefingId = `briefing_${briefingType.toLowerCase()}`;
-      await setDoc(doc(firestore, "settings", "briefings"), {
-        [briefingId]: {
-          ...form,
-          type: briefingType,
-          highlights,
-          updatedAt: serverTimestamp(),
-          updatedBy: user.uid
-        }
-      }, { merge: true });
+    
+    const briefingId = `briefing_${briefingType.toLowerCase()}`;
+    const briefingsRef = doc(firestore, "settings", "briefings");
 
-      toast({ title: "Signal Synchronized", description: "Briefing coordinates updated in the grid." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Transmission Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    setDocumentNonBlocking(briefingsRef, {
+      [briefingId]: {
+        ...form,
+        type: briefingType,
+        highlights,
+        updatedAt: serverTimestamp(),
+        updatedBy: user.uid
+      }
+    }, { merge: true });
+
+    toast({ title: "Signal Synchronized", description: "Briefing coordinates updated in the grid." });
   };
 
   return (
@@ -265,10 +261,9 @@ export default function CommandCenterTerminal() {
                       </button>
                       <Button 
                         onClick={handleSaveBriefing}
-                        disabled={submitting}
                         className="h-16 px-12 rounded-full bg-accent hover:brightness-110 text-primary font-black uppercase italic text-sm shadow-[0_0_50px_rgba(250,204,21,0.2)] min-w-[240px]"
                       >
-                         {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "Save Briefing"}
+                         Save Briefing
                       </Button>
                    </div>
                 </div>

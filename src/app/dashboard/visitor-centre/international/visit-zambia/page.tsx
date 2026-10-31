@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, addDoc, serverTimestamp, doc } from "firebase/firestore";
+import { collection, serverTimestamp, doc } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +45,6 @@ export default function VisitZambiaTerminal() {
   const { toast } = useToast();
   
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     arrivalDate: "",
     departureDate: "",
@@ -57,45 +57,40 @@ export default function VisitZambiaTerminal() {
   });
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
-  const handleSubmit = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      await addDoc(collection(firestore, "international_visits"), {
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "International Guest",
-        ...form,
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      });
+  const handleSubmit = () => {
+    if (!user || !firestore) return;
+    
+    // 1. Log Visit Signal
+    addDocumentNonBlocking(collection(firestore, "international_visits"), {
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "International Guest",
+      ...form,
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    });
 
-      // Automated High Command Alert
-      await addDoc(collection(firestore, "followup_tasks"), {
-        visitorId: user.uid,
-        visitorName: profile?.fullName || user.displayName || "Intl Guest",
-        task: "Coordinate International Physical Visit",
-        assignedTo: "International Coordination Team",
-        priority: "CRITICAL",
-        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      });
+    // 2. Log Automated HQ Task
+    addDocumentNonBlocking(collection(firestore, "followup_tasks"), {
+      visitorId: user.uid,
+      visitorName: profile?.fullName || user.displayName || "Intl Guest",
+      task: "Coordinate International Physical Visit",
+      assignedTo: "International Coordination Team",
+      priority: "CRITICAL",
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    });
 
-      toast({ 
-        title: "Signal Logged", 
-        description: "Your physical visit coordinates are now being vetted by HQ." 
-      });
-      setStep(4);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Transmission Failed" });
-    } finally {
-      setLoading(false);
-    }
+    toast({ 
+      title: "Signal Logged", 
+      description: "Your physical visit coordinates are now being vetted by HQ." 
+    });
+    setStep(4);
   };
 
   return (
@@ -210,8 +205,8 @@ export default function VisitZambiaTerminal() {
                 </div>
                 <div className="flex gap-4">
                    <Button variant="ghost" onClick={() => setStep(2)} className="flex-1 h-16 rounded-full font-black uppercase text-[10px]">Back</Button>
-                   <Button onClick={handleSubmit} disabled={loading} className="flex-[2] h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-sm shadow-2xl">
-                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Authorize Visit Dispatch"}
+                   <Button onClick={handleSubmit} className="flex-[2] h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-sm shadow-2xl">
+                     Authorize Visit Dispatch
                    </Button>
                 </div>
               </div>

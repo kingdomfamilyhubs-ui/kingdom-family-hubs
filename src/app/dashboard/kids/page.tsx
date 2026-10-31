@@ -31,7 +31,8 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 import { useUser, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
+import { doc, serverTimestamp, increment } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -61,23 +62,20 @@ export default function KidsAdventureMap() {
     }
   };
 
-  const handleMemorized = async () => {
-    if (!user || memorized) return;
+  const handleMemorized = () => {
+    if (!user || !firestore || memorized) return;
     setMemorized(true);
-    try {
-      const profileRef = doc(firestore, "profiles", user.uid);
-      await setDoc(profileRef, { 
-        kidsAdventuresCount: increment(1),
-        updatedAt: serverTimestamp() 
-      }, { merge: true });
-      
-      toast({ 
-        title: "Hero Impartation!", 
-        description: "You've earned a growth point for your memory verse mastery!" 
-      });
-    } catch (e) {
-      console.error("Progress sync failed", e);
-    }
+    
+    const profileRef = doc(firestore, "profiles", user.uid);
+    setDocumentNonBlocking(profileRef, { 
+      kidsAdventuresCount: increment(1),
+      updatedAt: serverTimestamp() 
+    }, { merge: true });
+    
+    toast({ 
+      title: "Hero Impartation!", 
+      description: "You've earned a growth point for your memory verse mastery!" 
+    });
   };
 
   return (
@@ -128,7 +126,7 @@ export default function KidsAdventureMap() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
                     <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full animate-pulse">LIVE</Badge>
-                    <span className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em]">Signal Active</span>
+                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Signal Active</span>
                   </div>
                   <h2 className="text-3xl md:text-6xl font-black uppercase italic leading-none">{t('royal_kids_tv')}</h2>
                 </div>

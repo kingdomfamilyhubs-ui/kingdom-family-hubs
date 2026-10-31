@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, query, doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { collection, query, doc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
@@ -73,46 +74,38 @@ export default function DailyDevotionalTerminal() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedDev, setSelectedDev] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
-  const [completing, setCompleting] = useState(false);
 
   const devotionalsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "devotionals")),
+    query(collection(firestore!, "devotionals")),
     [firestore]
   );
   const { data: allDevotionals, isLoading } = useCollection(devotionalsQuery);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore!, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
-  const handleComplete = async (dev: any) => {
+  const handleComplete = (dev: any) => {
     if (!user || !profileRef) return;
-    setCompleting(true);
-    try {
-      const dayKey = `${selectedDate}_${dev.id}`;
-      const completedList = profile?.completedDevotions || [];
-      
-      if (completedList.includes(dayKey)) {
-        toast({ title: "Already Synchronized", description: "This devotion was previously recorded." });
-        setCompleting(false);
-        return;
-      }
-
-      await setDoc(profileRef, {
-        completedDevotions: arrayUnion(dayKey),
-        completedDevotionsCount: (profile?.completedDevotionsCount || 0) + 1,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-
-      toast({ title: "Signal Synchronized", description: "Spiritual frequency verified for today." });
-      setSelectedDev(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failure" });
-    } finally {
-      setCompleting(false);
+    
+    const dayKey = `${selectedDate}_${dev.id}`;
+    const completedList = profile?.completedDevotions || [];
+    
+    if (completedList.includes(dayKey)) {
+      toast({ title: "Already Synchronized", description: "This devotion was previously recorded." });
+      return;
     }
+
+    setDocumentNonBlocking(profileRef, {
+      completedDevotions: arrayUnion(dayKey),
+      completedDevotionsCount: (profile?.completedDevotionsCount || 0) + 1,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    toast({ title: "Signal Synchronized", description: "Spiritual frequency verified for today." });
+    setSelectedDev(null);
   };
 
   const playAudio = (text: string, id: string) => {
@@ -251,10 +244,10 @@ export default function DailyDevotionalTerminal() {
             </div>
           </div>
           
-          <ScrollArea className="flex-1 p-6 md:p-16 bg-white">
+          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
             <div className="max-w-3xl mx-auto space-y-12">
               <div className="prose prose-slate max-w-none">
-                <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6">
+                <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6 shadow-sm">
                    <div className="flex items-center gap-3">
                       <Quote className="h-6 w-6 text-primary rotate-180" />
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Canonical Coordinate</span>
@@ -283,7 +276,7 @@ export default function DailyDevotionalTerminal() {
                   onClick={() => playAudio(selectedDev?.message, selectedDev?.id)}
                   className={cn(
                     "h-16 px-10 rounded-full font-black uppercase italic text-xs shadow-xl transition-all w-full sm:w-auto",
-                    isPlaying === selectedDev?.id ? "bg-red-500 text-white" : "bg-[#0b0e14] text-white"
+                    isPlaying === selectedDev?.id ? "bg-red-50 text-white" : "bg-[#0b0e14] text-white"
                   )}
                 >
                   {isPlaying === selectedDev?.id ? <Square className="h-4 w-4 mr-3 fill-current shrink-0" /> : <Volume2 className="h-4 w-4 mr-3 shrink-0" />}
@@ -302,10 +295,9 @@ export default function DailyDevotionalTerminal() {
                <Button onClick={() => setSelectedDev(null)} variant="ghost" className="flex-1 sm:flex-none h-12 px-6 font-black uppercase text-[10px] min-w-0">Close</Button>
                <Button 
                  onClick={() => handleComplete(selectedDev)} 
-                 disabled={completing}
                  className="flex-1 sm:flex-none h-12 px-8 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all min-w-0"
                >
-                 {completing ? <Loader2 className="h-4 w-4 animate-spin shrink-0" /> : <CheckCircle2 className="h-4 w-4 mr-2 shrink-0" />}
+                 <CheckCircle2 className="h-4 w-4 mr-2 shrink-0" />
                  <span className="truncate">Complete Sync</span>
                </Button>
             </div>

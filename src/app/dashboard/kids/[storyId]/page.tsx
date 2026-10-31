@@ -26,7 +26,8 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 import { useUser, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
+import { doc, serverTimestamp, increment } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePersistentSignal } from "@/lib/persistent-signal";
@@ -42,7 +43,6 @@ export default function StoryTheater() {
   const [step, setStep] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [activeTab, setActiveTab] = useState("adventure");
 
   const story = BIBLE_STORIES.find(s => s.id === storyId);
@@ -53,31 +53,24 @@ export default function StoryTheater() {
   const progress = ((step + 1) / totalSteps) * 100;
   const currentPart = story.parts[step];
 
-  const handleNext = async () => {
+  const handleNext = () => {
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
-      await handleCompleteAdventure();
+      handleCompleteAdventure();
     }
   };
 
-  const handleCompleteAdventure = async () => {
-    if (!user) return;
-    setIsSyncing(true);
-    try {
-      const profileRef = doc(firestore, "profiles", user.uid);
-      await setDoc(profileRef, { 
-        kidsAdventuresCount: increment(1),
-        updatedAt: serverTimestamp() 
-      }, { merge: true });
-      
-      setIsFinished(true);
-    } catch (e) {
-      console.error("Adventure sync failed", e);
-      setIsFinished(true);
-    } finally {
-      setIsSyncing(false);
-    }
+  const handleCompleteAdventure = () => {
+    if (!user || !firestore) return;
+    
+    const profileRef = doc(firestore, "profiles", user.uid);
+    setDocumentNonBlocking(profileRef, { 
+      kidsAdventuresCount: increment(1),
+      updatedAt: serverTimestamp() 
+    }, { merge: true });
+    
+    setIsFinished(true);
   };
 
   const handleBack = () => {
@@ -176,7 +169,7 @@ export default function StoryTheater() {
             <RotateCcw className="h-5 w-5" /> Re-Sync Lesson
           </Button>
           <Button onClick={() => router.push('/dashboard/kids')} className="h-16 rounded-2xl bg-primary text-white font-black uppercase italic text-xs shadow-xl flex items-center justify-center gap-2">
-            Back to Grid <ChevronRight className="h-5 w-5" />
+            Back to Grid <ChevronRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -330,8 +323,7 @@ export default function StoryTheater() {
           ))}
         </div>
 
-        <Button onClick={handleNext} disabled={isSyncing || activeTab !== "adventure"} className={cn("h-14 px-12 rounded-2xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-2", story.color)}>
-          {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        <Button onClick={handleNext} disabled={activeTab !== "adventure"} className={cn("h-14 px-12 rounded-2xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-2", story.color)}>
           {step === totalSteps - 1 ? "Certify Mastery!" : "Next Segment"}
           <ChevronRight className="ml-2 h-4 w-4" />
         </Button>
