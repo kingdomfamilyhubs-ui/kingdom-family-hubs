@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -27,7 +26,8 @@ import {
   Mic2,
   Lock,
   Download,
-  MoreHorizontal
+  MoreHorizontal,
+  Settings
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
@@ -59,6 +59,10 @@ export default function AudioVaultHub() {
     [firestore]
   );
   const { data: items, isLoading } = useCollection(audioQuery);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   const filteredItems = (items || []).filter(item => {
     const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -109,6 +113,15 @@ export default function AudioVaultHub() {
           </div>
           
           <div className="flex items-center gap-3">
+             {isAdmin && (
+               <Button 
+                onClick={() => router.push('/dashboard/admin/audio-vault')}
+                variant="outline"
+                className="h-10 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
+               >
+                 <Settings className="h-3.5 w-3.5" /> Manage Vault
+               </Button>
+             )}
              <div className="bg-primary/5 px-6 py-2 rounded-full border border-primary/10 flex items-center gap-2 shadow-sm">
                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Frequency: STABLE</span>

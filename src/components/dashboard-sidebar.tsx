@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -42,7 +41,10 @@ import {
   Layout,
   ArrowRight,
   Wifi,
-  Tv
+  Tv,
+  HelpCircle,
+  Activity,
+  Mic
 } from "lucide-react";
 
 import {
@@ -170,10 +172,20 @@ export function DashboardSidebar() {
           { name: "grid_security", href: "/dashboard/admin/security", icon: Lock, perspectives: ["CHURCH", "HUB"] },
           { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown, perspectives: ["CHURCH", "HUB"] },
           { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
+          { name: "ministry_requests_admin", href: "/dashboard/admin/ministry-requests", icon: Heart, perspectives: ["CHURCH", "HUB"] },
+          { name: "followup_management", href: "/dashboard/admin/follow-up", icon: Activity, perspectives: ["CHURCH", "HUB"] },
           { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck, perspectives: ["CHURCH", "HUB"] },
           { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings, perspectives: ["CHURCH", "HUB"] },
+          { name: "mentorship_admin", href: "/dashboard/admin/mentorship", icon: Crown, perspectives: ["CHURCH", "HUB"] },
+          { name: "warfare_training_admin", href: "/dashboard/admin/warfare", icon: Swords, perspectives: ["CHURCH", "HUB"] },
+          { name: "audio_vault_admin", href: "/dashboard/admin/audio-vault", icon: Volume2, perspectives: ["CHURCH", "HUB"] },
+          { name: "podcast_admin", href: "/dashboard/admin/podcasts", icon: Headphones, perspectives: ["CHURCH", "HUB"] },
+          { name: "devotional_admin", href: "/dashboard/admin/devotionals", icon: Zap, perspectives: ["CHURCH", "HUB"] },
+          { name: "preaching_admin", href: "/dashboard/admin/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
+          { name: "global_library_admin", href: "/dashboard/admin/vault", icon: Library, perspectives: ["CHURCH", "HUB"] },
           { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH"] },
           { name: "broadcasting_admin", href: "/dashboard/admin/broadcasting", icon: Tv, perspectives: ["CHURCH"] },
+          { name: "support_signals_admin", href: "/dashboard/admin/support", icon: HelpCircle, perspectives: ["CHURCH", "HUB"] },
         ]
     }
   ];

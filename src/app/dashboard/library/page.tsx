@@ -22,9 +22,10 @@ import {
   ExternalLink,
   History,
   Lock,
-  Crown
+  Crown,
+  Settings
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { useRouter } from "next/navigation";
 
 const TYPES = ["ALL", "PDF", "ARTICLE", "REFERENCE"];
 
@@ -53,6 +55,7 @@ export default function GlobalLibrary() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeType, setActiveType] = useState("ALL");
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -68,6 +71,10 @@ export default function GlobalLibrary() {
     [firestore, user]
   );
   const { data: userTransactions } = useCollection(txQuery);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   const isPartner = React.useMemo(() => {
     return userTransactions?.some(tx => ["GOLD", "PLATINUM", "SILVER", "BRONZE"].includes(tx.type));
@@ -122,11 +129,22 @@ export default function GlobalLibrary() {
             </p>
           </div>
           
-          {isPartner && (
-            <Badge className="bg-accent/20 text-accent border-none px-6 py-2 font-black text-[9px] uppercase rounded-full flex items-center gap-2 shadow-sm shrink-0">
-              <Crown className="h-3 w-3" /> Partner Decryption Active
-            </Badge>
-          )}
+          <div className="flex items-center gap-3">
+             {isAdmin && (
+               <Button 
+                onClick={() => router.push('/dashboard/admin/vault?tab=library')}
+                variant="outline"
+                className="h-10 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
+               >
+                 <Settings className="h-3.5 w-3.5" /> Manage Vault
+               </Button>
+             )}
+             {isPartner && (
+               <Badge className="bg-accent/20 text-accent border-none px-6 py-2 font-black text-[9px] uppercase rounded-full flex items-center gap-2 shadow-sm shrink-0">
+                 <Crown className="h-3 w-3" /> Partner Decryption Active
+               </Badge>
+             )}
+          </div>
         </div>
         
         <div className="flex flex-col md:flex-row gap-4 pt-4">

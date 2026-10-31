@@ -5,7 +5,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Loader2, PlayCircle, Lock, Calendar, Heart, Shield, Zap, Globe, Sparkles } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Loader2, PlayCircle, Lock, Calendar, Heart, Shield, Zap, Globe, Sparkles, Settings } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -81,6 +81,10 @@ export default function AcademyBrowser() {
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
   const { data: settings } = useDoc(settingsRef);
 
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
+
   // Filter courses based on active perspective
   const coursesQuery = useMemoFirebase(() => 
     user && firestore ? query(
@@ -133,7 +137,7 @@ export default function AcademyBrowser() {
   const themeIcon = isChurch ? <Shield className="h-4 w-4 text-accent" /> : <Heart className="h-4 w-4 text-emerald-500" />;
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="flex flex-col gap-6 px-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -148,6 +152,16 @@ export default function AcademyBrowser() {
           </div>
           
           <div className="flex items-center gap-3">
+            {isAdmin && (
+              <Button 
+                onClick={() => router.push('/dashboard/admin/academy')}
+                variant="outline"
+                className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
+              >
+                <Settings className="h-4 w-4" />
+                Academy Command
+              </Button>
+            )}
             <Button 
               onClick={() => router.push('/dashboard/academy/reading-plan')}
               className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"

@@ -23,10 +23,11 @@ import {
   BookOpen,
   Target,
   Wifi,
-  ArrowRight
+  ArrowRight,
+  Settings
 } from "lucide-react";
-import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, where, limit } from "firebase/firestore";
+import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, where, limit, doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,7 @@ function LivePodcastAlerter() {
 export default function PodcastLibrary() {
   const router = useRouter();
   const firestore = useFirestore();
+  const { user } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
 
   const podcastsQuery = useMemoFirebase(() => 
@@ -106,6 +108,10 @@ export default function PodcastLibrary() {
     [firestore]
   );
   const { data: podcasts, isLoading } = useCollection(podcastsQuery);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   const filteredPodcasts = (podcasts || []).filter(p => 
     p.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -128,6 +134,15 @@ export default function PodcastLibrary() {
           </div>
           
           <div className="flex items-center gap-3">
+             {isAdmin && (
+               <Button 
+                onClick={() => router.push('/dashboard/admin/podcasts')}
+                variant="outline"
+                className="h-10 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2"
+               >
+                 <Settings className="h-3.5 w-3.5" /> Manage Station
+               </Button>
+             )}
              <div className="bg-primary/5 px-6 py-2 rounded-full border border-primary/10 flex items-center gap-2">
                 <Radio className="h-4 w-4 text-red-500 animate-pulse" />
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Signal: BROADCASTING</span>
