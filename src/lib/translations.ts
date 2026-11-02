@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
@@ -49,6 +50,7 @@ export const translations = {
     live_streams: "Live Streams",
     royal_life_tv: "Royal Life TV",
     preaching_archive: "Sermon Archive",
+    bible_companion: "AI Companion",
     
     territorial_sectors: "Church Areas",
     local_hubs: "Local Hubs",
@@ -63,6 +65,7 @@ export const translations = {
     digital_store: "Shop",
     global_library: "Library",
     messages: "Messages",
+    ai_assistant: "AI Creator",
     
     apostolic_oversight: "Leadership",
     leadership_hub: "Leadership Hub",
@@ -194,6 +197,7 @@ export const translations = {
     live_streams: "Mitsinje ya Moyo",
     royal_life_tv: "TV ya Moyo Wachifumu",
     preaching_archive: "Zosungira Maulaliki",
+    bible_companion: "AI Companion",
     
     territorial_sectors: "Magulu a Teritome",
     local_hubs: "Malo a Local",
@@ -208,6 +212,7 @@ export const translations = {
     digital_store: "Sitolo ya Pakompyuta",
     global_library: "Layibulare ya Padziko Lonse",
     messages: "Mauthenga",
+    ai_assistant: "AI Assistant",
     
     apostolic_oversight: "Kuyang'anira kwa Atumwi",
     leadership_hub: "Malo a Utsogoleri",

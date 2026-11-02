@@ -32,11 +32,16 @@ import {
   Globe,
   Activity,
   LayoutGrid,
-  ShieldCheck
+  ShieldCheck,
+  BrainCircuit,
+  ShoppingBag,
+  Library,
+  Tv,
+  MapPin,
+  Swords
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -100,12 +105,20 @@ const COMMAND_ACTIONS = [
     accent: "bg-[#ff4b5c]"
   },
   { 
-    label: "MEDITATE", 
-    icon: Book, 
-    href: "/dashboard/bible", 
-    color: "from-[#3b82f6] to-[#2563eb]",
-    glow: "shadow-[0_0_40px_rgba(59,130,246,0.2)]",
-    accent: "bg-[#3b82f6]"
+    label: "CONSULT AI", 
+    icon: BrainCircuit, 
+    href: "/dashboard/bible-companion", 
+    color: "from-[#8b5cf6] to-[#6d28d9]",
+    glow: "shadow-[0_0_40px_rgba(139,92,246,0.2)]",
+    accent: "bg-[#8b5cf6]"
+  },
+  { 
+    label: "WATCH LIVE", 
+    icon: Tv, 
+    href: "/dashboard/live", 
+    color: "from-[#ef4444] to-[#991b1b]",
+    glow: "shadow-[0_0_40px_rgba(239,68,68,0.2)]",
+    accent: "bg-[#ef4444]"
   },
   { 
     label: "EQUIP", 
@@ -114,6 +127,30 @@ const COMMAND_ACTIONS = [
     color: "from-[#ff7a00] to-[#e66a00]",
     glow: "shadow-[0_0_40px_rgba(255,122,0,0.2)]",
     accent: "bg-[#ff7a00]"
+  },
+  { 
+    label: "MARKETPLACE", 
+    icon: ShoppingBag, 
+    href: "/dashboard/store", 
+    color: "from-[#0ea5e9] to-[#1e40af]",
+    glow: "shadow-[0_0_40px_rgba(14,165,233,0.2)]",
+    accent: "bg-[#0ea5e9]"
+  },
+  { 
+    label: "VAULT", 
+    icon: Library, 
+    href: "/dashboard/library", 
+    color: "from-[#10b981] to-[#047857]",
+    glow: "shadow-[0_0_40px_rgba(16,185,129,0.2)]",
+    accent: "bg-[#10b981]"
+  },
+  { 
+    label: "MAP VIEW", 
+    icon: MapPin, 
+    href: "/dashboard/hubs", 
+    color: "from-[#64748b] to-[#334155]",
+    glow: "shadow-[0_0_40px_rgba(100,116,139,0.2)]",
+    accent: "bg-[#64748b]"
   }
 ];
 

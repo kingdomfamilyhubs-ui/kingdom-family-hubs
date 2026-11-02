@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -44,7 +45,17 @@ import {
   Tv,
   HelpCircle,
   Activity,
-  Mic
+  Mic,
+  Search,
+  LayoutGrid,
+  FileText,
+  Star,
+  Compass,
+  ArrowUpRight,
+  FileBox,
+  Box,
+  ShoppingBag,
+  BrainCircuit
 } from "lucide-react";
 
 import {
@@ -140,12 +151,13 @@ export function DashboardSidebar() {
       title: "Prophetic Frequency",
       perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH"] },
-        { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv, perspectives: ["CHURCH"] },
+        { name: "bible_companion", href: "/dashboard/bible-companion", icon: BrainCircuit, perspectives: ["CHURCH", "HUB"] },
+        { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH", "HUB"] },
+        { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv, perspectives: ["CHURCH", "HUB"] },
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, perspectives: ["CHURCH", "HUB"] },
         { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, perspectives: ["CHURCH", "HUB"] },
         { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
-        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH"] },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH", "HUB"] },
         { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, perspectives: ["CHURCH", "HUB"] },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book, perspectives: ["CHURCH", "HUB"] },
         { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, perspectives: ["CHURCH", "HUB"] },
@@ -157,12 +169,17 @@ export function DashboardSidebar() {
       title: "Community",
       perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "home_feed", href: "/dashboard/feed", icon: Home, perspectives: ["HUB"] },
-        { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin, perspectives: ["HUB"] },
+        { name: "home_feed", href: "/dashboard/feed", icon: Home, perspectives: ["CHURCH", "HUB"] },
+        { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin, perspectives: ["CHURCH", "HUB"] },
         { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, perspectives: ["CHURCH", "HUB"] },
+        { name: "mentorship", href: "/dashboard/mentorship", icon: Crown, perspectives: ["CHURCH", "HUB"] },
         { name: "stewardship", href: "/dashboard/giving", icon: Wallet, perspectives: ["CHURCH", "HUB"] },
         { name: "messages", href: "/dashboard/communications", icon: MessageSquare, perspectives: ["CHURCH", "HUB"] },
-        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["HUB"] },
+        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["CHURCH", "HUB"] },
+        { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag, perspectives: ["CHURCH", "HUB"] },
+        { name: "global_library", href: "/dashboard/library", icon: Library, perspectives: ["CHURCH", "HUB"] },
+        { name: "ai_assistant", href: "/dashboard/ai-assistant", icon: Zap, perspectives: ["CHURCH", "HUB"] },
+        { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, perspectives: ["CHURCH", "HUB"] },
       ]
     },
     {
@@ -185,8 +202,8 @@ export function DashboardSidebar() {
           { name: "devotional_admin", href: "/dashboard/admin/devotionals", icon: Zap, perspectives: ["CHURCH", "HUB"] },
           { name: "preaching_admin", href: "/dashboard/admin/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
           { name: "global_library_admin", href: "/dashboard/admin/vault", icon: Library, perspectives: ["CHURCH", "HUB"] },
-          { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH"] },
-          { name: "broadcasting_admin", href: "/dashboard/admin/broadcasting", icon: Tv, perspectives: ["CHURCH"] },
+          { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH", "HUB"] },
+          { name: "broadcasting_admin", href: "/dashboard/admin/broadcasting", icon: Tv, perspectives: ["CHURCH", "HUB"] },
           { name: "support_signals_admin", href: "/dashboard/admin/support", icon: HelpCircle, perspectives: ["CHURCH", "HUB"] },
         ]
     }
@@ -231,7 +248,6 @@ export function DashboardSidebar() {
                     <SidebarMenu>
                       {section.items.map((item) => {
                         const isActive = pathname === item.href;
-                        // Sub-filter items within a permitted section based on perspective
                         if (!item.perspectives.includes(perspective)) return null;
 
                         return (
