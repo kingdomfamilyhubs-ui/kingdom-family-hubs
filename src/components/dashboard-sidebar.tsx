@@ -160,6 +160,7 @@ export function DashboardSidebar() {
         { name: "home_feed", href: "/dashboard/feed", icon: Home, perspectives: ["HUB"] },
         { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin, perspectives: ["HUB"] },
         { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, perspectives: ["CHURCH", "HUB"] },
+        { name: "stewardship", href: "/dashboard/giving", icon: Wallet, perspectives: ["CHURCH", "HUB"] },
         { name: "messages", href: "/dashboard/communications", icon: MessageSquare, perspectives: ["CHURCH", "HUB"] },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["HUB"] },
       ]
@@ -169,6 +170,7 @@ export function DashboardSidebar() {
         perspectives: ["CHURCH", "HUB"],
         items: [
           { name: "command_center", href: "/dashboard/admin/command-center", icon: Layout, perspectives: ["CHURCH", "HUB"] },
+          { name: "treasury", href: "/dashboard/admin/treasury", icon: Wallet, perspectives: ["CHURCH", "HUB"] },
           { name: "grid_security", href: "/dashboard/admin/security", icon: Lock, perspectives: ["CHURCH", "HUB"] },
           { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown, perspectives: ["CHURCH", "HUB"] },
           { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
