@@ -231,8 +231,20 @@ service cloud.firestore {
     match /mentorship_qa/{id} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isAdmin();
+      allow update: if isAdmin(); 
       allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /mentorship_applications/{appId} {
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    match /mentorship_requests/{requestId} {
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
 
     // ======================================================
@@ -471,6 +483,11 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isAdmin();
+    }
+
+    match /leadership_registry/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /global_library/{id} {
