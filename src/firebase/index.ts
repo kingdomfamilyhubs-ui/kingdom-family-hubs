@@ -19,14 +19,16 @@ let storageInstance: FirebaseStorage | undefined;
 export function initializeFirebase() {
   if (typeof window !== 'undefined') {
     // 1. APP AUTHENTICATION
-    if (!getApps().length) {
-      try {
-        firebaseAppInstance = initializeApp(firebaseConfig);
-      } catch (e) {
+    if (!firebaseAppInstance) {
+      if (!getApps().length) {
+        try {
+          firebaseAppInstance = initializeApp(firebaseConfig);
+        } catch (e) {
+          firebaseAppInstance = getApp();
+        }
+      } else {
         firebaseAppInstance = getApp();
       }
-    } else {
-      firebaseAppInstance = getApp();
     }
 
     // 2. SERVICE SYNCHRONIZATION

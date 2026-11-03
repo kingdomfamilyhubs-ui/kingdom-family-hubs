@@ -11,7 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { initializeFirebase, useFirestore } from '@/firebase';
 import { getPresignedUrlAction, uploadFileAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
@@ -164,11 +164,16 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook for high-fidelity cloud signal resolution.
+ * Re-engineered to prevent listener leaks by ensuring synchronous cleanup.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
+  const firestore = useFirestore();
 
   useEffect(() => {
+    let isMounted = true;
+    let unsub: (() => void) | undefined;
+
     if (!src) {
       setResolvedUrl(undefined);
       return;
@@ -184,30 +189,32 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
-    let isMounted = true;
+    // Attempt rapid resolution via one-time fetch
     getMediaUrl(src).then(url => {
-      if (url && isMounted) {
-        setResolvedUrl(url);
-      } else if (isMounted) {
-        const { firestore } = initializeFirebase();
-        if (firestore) {
-          const mediaRef = doc(firestore, "media_signals", src);
-          const unsubscribe = onSnapshot(mediaRef, (snap) => {
-            if (snap.exists() && isMounted) {
-              const cloudUrl = snap.data().url;
-              if (cloudUrl) {
-                setResolvedUrl(cloudUrl);
-                RESOLUTION_CACHE.set(src, cloudUrl);
-              }
-            }
-          });
-          return () => unsubscribe();
-        }
-      }
+      if (isMounted && url) setResolvedUrl(url);
     });
 
-    return () => { isMounted = false; };
-  }, [src]);
+    // Establish live listener if coordinate is not yet archived (e.g. during upload)
+    if (firestore) {
+      const mediaRef = doc(firestore, "media_signals", src);
+      unsub = onSnapshot(mediaRef, (snap) => {
+        if (snap.exists() && isMounted) {
+          const cloudUrl = snap.data().url;
+          if (cloudUrl) {
+            setResolvedUrl(cloudUrl);
+            RESOLUTION_CACHE.set(src, cloudUrl);
+          }
+        }
+      }, (err) => {
+        console.warn(`[VAULT] Signal monitoring interrupted for ${src}: ${err.message}`);
+      });
+    }
+
+    return () => { 
+      isMounted = false; 
+      if (unsub) unsub();
+    };
+  }, [src, firestore]);
 
   return resolvedUrl;
 }
