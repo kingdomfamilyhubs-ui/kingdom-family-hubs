@@ -25,7 +25,8 @@ import {
   Zap,
   ImageIcon,
   Camera,
-  ChevronRight
+  ChevronRight,
+  UserCheck
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -177,7 +178,7 @@ export default function AdultGroupsRoster() {
 
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Name</Label>
-                  <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" placeholder="e.g. Wednesday Warriors" />
+                  <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl w-full px-4" placeholder="e.g. Wednesday Warriors" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Leader</Label>
