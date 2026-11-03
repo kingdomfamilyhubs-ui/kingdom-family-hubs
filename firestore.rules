@@ -36,13 +36,42 @@ service cloud.firestore {
     }
 
     // ======================================================
+    // MINISTRY SECTORS (ADVANCED MANAGEMENT)
+    // ======================================================
+    
+    match /churches/{churchId}/ministries/adult/members/{memberId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    
+    match /churches/{churchId}/ministries/youth/members/{memberId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /churches/{churchId}/ministries/kids/children/{childId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /churches/{churchId}/ministries/{ministryId}/attendance/{recordId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /churches/{churchId}/roleAssignments/{assignmentId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ======================================================
     // LIVE BROADCAST PROTOCOLS
     // ======================================================
 
     match /liveSessions/{sessionId} {
       allow read: if isSignedIn();
       allow create: if isAdmin();
-      allow update: if isSignedIn(); // Allow viewer count and likes updates
+      allow update: if isSignedIn(); 
       allow delete: if isAdmin();
 
       match /messages/{msgId} {
@@ -94,7 +123,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Existing rules...
     match /users/{userId} {
       allow read: if isSignedIn();
       allow write: if isOwner(userId) || isAdmin();

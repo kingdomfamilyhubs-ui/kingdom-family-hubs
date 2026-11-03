@@ -4,24 +4,37 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, LayoutGrid, Calendar, FileText, Zap, ChevronRight, UserPlus, ShieldCheck } from "lucide-react";
+import { Users, LayoutGrid, Calendar, FileText, Zap, ChevronRight, UserPlus, ShieldCheck, Loader2 } from "lucide-react";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query } from "firebase/firestore";
 
+/**
+ * Adult Ministry Command Terminal
+ * Unified oversight for adult discipleship and coordination.
+ */
 export default function AdultMinistryDashboard() {
   const { t } = useTranslation();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const membersQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, "churches/global-grid/ministries/adult/members")) : null,
+    [firestore]
+  );
+  const { data: members, isLoading } = useCollection(membersQuery);
 
   const stats = [
-    { label: "Active Members", value: "1,240", icon: Users, color: "text-blue-500" },
+    { label: "Active Members", value: isLoading ? "..." : (members?.length || 0).toString(), icon: Users, color: "text-blue-500" },
     { label: "Growth Groups", value: "84", icon: LayoutGrid, color: "text-emerald-500" },
     { label: "Attendance (Avg)", value: "88%", icon: Zap, color: "text-amber-500" }
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 animate-fade-in">
+    <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-20">
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
           <ShieldCheck className="h-4 w-4" />
@@ -30,25 +43,29 @@ export default function AdultMinistryDashboard() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
             <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Adult Ministry</h2>
-            <p className="text-muted-foreground text-sm font-medium italic max-w-2xl">"Discipling, equipping and deploying mature Kingdom representatives."</p>
+            <p className="text-muted-foreground text-sm font-medium italic max-w-2xl italic leading-relaxed">
+              "Discipling, equipping and deploying mature Kingdom representatives into their territories."
+            </p>
           </div>
-          <Button onClick={() => router.push('/dashboard/ministries/adult/members')} className="h-14 px-8 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl gap-2">
+          <Button onClick={() => router.push('/dashboard/ministries/adult/members')} className="h-14 px-8 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl gap-2 hover:bg-black transition-all">
             <UserPlus className="h-4 w-4 text-primary" />
-            Enroll Member
+            Manage Members
           </Button>
         </div>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-2">
         {stats.map((s) => (
-          <Card key={s.label} className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 group hover:scale-[1.02] transition-all">
+          <Card key={s.label} className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 group hover:scale-[1.02] transition-all border border-slate-50">
              <div className="flex items-center gap-6">
                 <div className={cn("h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center shadow-inner", s.color)}>
                   <s.icon className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{s.label}</span>
-                   <h3 className="text-3xl font-black italic text-slate-900 leading-none">{s.value}</h3>
+                   <h3 className="text-3xl font-black italic text-slate-900 leading-none">
+                     {isLoading && s.label === "Active Members" ? <Loader2 className="h-6 w-6 animate-spin text-slate-200" /> : s.value}
+                   </h3>
                 </div>
              </div>
           </Card>
@@ -67,7 +84,7 @@ export default function AdultMinistryDashboard() {
                     <p className="text-sm font-black uppercase italic">Leadership Intensive</p>
                     <p className="text-[9px] font-bold text-slate-400 uppercase">SAT, OCT 25 • 09:00 AM</p>
                  </div>
-                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-primary" />
+                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-primary transition-all" />
               </div>
            </div>
         </Card>
