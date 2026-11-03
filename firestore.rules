@@ -364,14 +364,20 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    function isMember() {
+      return isSignedIn() && 
+        exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+    }
+
     match /followup_logs/{logId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin() || (isMember() && resource.data.memberId == request.auth.uid);
+      allow create, update, delete: if isAdmin();
     }
     
     match /membership_applications/{appId} {
       allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
       allow create: if isSignedIn();
-      allow update: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /prayer_requests/{reqId} {
