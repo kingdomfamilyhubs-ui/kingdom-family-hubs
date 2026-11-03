@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
@@ -22,32 +22,45 @@ import {
   MapPin,
   Clock,
   Layers,
-  Zap
+  Zap,
+  ImageIcon,
+  Camera,
+  ChevronRight
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 
 const CHURCH_ID = "global-grid";
+
+function GroupCover({ src, groupId }: { src?: string, groupId: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center opacity-20"><Users className="h-10 w-10 text-white" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
 
 export default function AdultGroupsRoster() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
     description: "",
     leaderName: "",
     location: "Online",
-    meetingTime: "18:00"
+    meetingTime: "18:00",
+    headerURL: ""
   });
 
   const groupsQuery = useMemoFirebase(() => 
@@ -55,6 +68,22 @@ export default function AdultGroupsRoster() {
     [firestore]
   );
   const { data: groups, isLoading } = useCollection(groupsQuery);
+
+  const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `group_header_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, headerURL: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleAddGroup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +105,7 @@ export default function AdultGroupsRoster() {
 
       toast({ title: "Group Established", description: `${form.name} is now active in the grid.` });
       setIsAdding(false);
-      setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00" });
+      setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00", headerURL: "" });
     } catch (err) {
       toast({ variant: "destructive", title: "Operation Failed" });
     } finally {
@@ -84,7 +113,8 @@ export default function AdultGroupsRoster() {
     }
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!confirm("Confirm termination of this group signal?")) return;
     deleteDocumentNonBlocking(doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, id));
     toast({ title: "Signal Rescinded" });
@@ -110,35 +140,58 @@ export default function AdultGroupsRoster() {
             <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Adult Groups</h2>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={setIsAdding}>
+          <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00", headerURL: "" }); }}>
             <DialogTrigger asChild>
               <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Establish Group
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">New Group Signal</DialogTitle>
                 <DialogDescription className="text-slate-500">Create a new specialized cohort within the Adult Ministry.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddGroup} className="space-y-6 pt-6">
                 <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Banner</Label>
+                  <div 
+                    className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {form.headerURL ? (
+                      <GroupCover src={form.headerURL} groupId="form" />
+                    ) : (
+                      <>
+                        <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                        <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                      </>
+                    )}
+                    {isUploading && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
+                  <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+                </div>
+
+                <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Name</Label>
-                  <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. Wednesday Warriors" />
+                  <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" placeholder="e.g. Wednesday Warriors" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Leader</Label>
-                  <Input required value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" />
+                  <Input required value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Location</Label><Input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Meeting Time</Label><Input type="time" value={form.meetingTime} onChange={e => setForm({...form, meetingTime: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Location</Label><Input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Meeting Time</Label><Input type="time" value={form.meetingTime} onChange={e => setForm({...form, meetingTime: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" /></div>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
                   <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl text-white text-xs h-24" />
                 </div>
-                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 mr-2 text-primary" />}
                   Finalize Induction
                 </Button>
@@ -153,34 +206,41 @@ export default function AdultGroupsRoster() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-1">
         {isLoading ? (
           <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
         ) : filteredGroups.length === 0 ? (
-          <Card className="col-span-full py-24 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+          <Card className="col-span-full py-24 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-1">
              <p className="text-[10px] font-black uppercase text-slate-400">No active group signals detected.</p>
           </Card>
         ) : filteredGroups.map(g => (
-          <Card key={g.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-8 space-y-6 hover:shadow-xl transition-all border border-slate-50 group">
-             <div className="flex justify-between items-start">
-                <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner group-hover:bg-primary group-hover:text-white transition-all">
-                  <Users className="h-7 w-7" />
+          <Card key={g.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden hover:shadow-xl transition-all border border-slate-50 group flex flex-col h-full cursor-pointer">
+             <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                <GroupCover src={g.headerURL} groupId={g.id} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute top-4 right-4 flex gap-2">
+                   <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg">ACTIVE</Badge>
+                   <Button variant="ghost" size="icon" onClick={(e) => handleDelete(g.id, e)} className="h-8 w-8 rounded-xl bg-red-600/20 backdrop-blur-md text-white border border-white/10 hover:bg-red-600">
+                     <Trash2 className="h-4 w-4" />
+                   </Button>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(g.id)} className="text-slate-200 hover:text-red-500 rounded-xl">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="absolute bottom-4 left-6 right-6">
+                   <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-lg"><AutoTranslate>{g.name}</AutoTranslate></h4>
+                </div>
              </div>
-             <div className="space-y-1">
-                <h4 className="text-xl font-black uppercase italic text-slate-900 leading-tight truncate"><AutoTranslate>{g.name}</AutoTranslate></h4>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Leader: {g.leaderName}</p>
-             </div>
-             <div className="pt-4 border-t border-slate-50 grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-500"><MapPin className="h-3 w-3" /> {g.location}</div>
-                <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-500"><Clock className="h-3 w-3" /> {g.meetingTime}</div>
-             </div>
-             <Button className="w-full h-11 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] gap-2">
-                Open Group Portal <ChevronRight className="h-3.5 w-3.5" />
-             </Button>
+
+             <CardContent className="p-8 space-y-6 flex-1 flex flex-col">
+                <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"{g.description || 'Sector group for adult mandate alignment.'}"</p>
+                <div className="space-y-3">
+                   <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400"><UserCheck className="h-3.5 w-3.5 text-primary" /> Leader: {g.leaderName}</div>
+                   <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400"><Clock className="h-3.5 w-3.5 text-primary" /> {g.meetingTime} • {g.location}</div>
+                </div>
+                <div className="pt-6 border-t border-slate-50 mt-auto">
+                   <Button className="w-full h-11 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] gap-2 hover:bg-black transition-all">
+                      Open Group Portal <ChevronRight className="h-3.5 w-3.5" />
+                   </Button>
+                </div>
+             </CardContent>
           </Card>
         ))}
       </div>
