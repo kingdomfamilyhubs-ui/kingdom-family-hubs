@@ -92,7 +92,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { SmartAvatar } from "@/components/smart-avatar";
-import { useResolvedMedia } from "@/lib/media-vault";
+import { useResolvedMedia, storeMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 import { 
   Dialog, 
@@ -141,8 +141,8 @@ function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   );
 }
 
-function TabHero({ id, title, subtitle, icon: Icon, color }: { id: string, title: string, subtitle: string, icon: any, color: string }) {
-  const resolved = useResolvedMedia(id);
+function TabHero({ id, title, subtitle, icon: Icon, color, imageId }: { id: string, title: string, subtitle: string, icon: any, color: string, imageId?: string }) {
+  const resolved = useResolvedMedia(imageId);
   return (
     <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group mb-10 border-t-4 border-primary">
        <div className="absolute inset-0 z-0">
@@ -178,6 +178,7 @@ export default function AdultGroupManagementPortal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [activeTab, setActiveTab] = useState("overview");
   const [searchTerm, setSearchTerm] = useState("");
@@ -186,16 +187,15 @@ export default function AdultGroupManagementPortal() {
   const [isSchedulingMeeting, setIsSchedulingMeeting] = useState(false);
   const [isRequestingPrayer, setIsRequestingPrayer] = useState(false);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
-  const [isAddingEvent, setIsAddingEvent] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
 
   // FORM STATES
   const [announcementForm, setAnnouncementForm] = useState({ title: "", content: "", isPinned: false });
   const [meetingForm, setMeetingForm] = useState({ title: "", date: "", time: "", location: "", agenda: "" });
   const [prayerForm, setPrayerForm] = useState({ title: "", description: "", isPrivate: false });
   const [studyForm, setStudyForm] = useState({ topic: "", reference: "", notes: "" });
-  const [eventForm, setEventForm] = useState({ title: "", date: "", description: "", location: "" });
 
   const groupRef = useMemoFirebase(() => 
     firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string) : null,
@@ -203,11 +203,19 @@ export default function AdultGroupManagementPortal() {
   );
   const { data: group, isLoading: groupLoading } = useDoc(groupRef);
 
-  const [settingsForm, setSettingsForm] = useState({
+  const [settingsForm, setSettingsForm] = useState<any>({
     name: "",
     location: "",
     description: "",
-    meetingTime: ""
+    meetingTime: "",
+    headerURL: "",
+    attendanceHeader: "",
+    meetingsHeader: "",
+    announcementsHeader: "",
+    prayersHeader: "",
+    studiesHeader: "",
+    reportsHeader: "",
+    settingsHeader: ""
   });
 
   useEffect(() => {
@@ -216,7 +224,15 @@ export default function AdultGroupManagementPortal() {
         name: group.name || "",
         location: group.location || "",
         description: group.description || "",
-        meetingTime: group.meetingTime || ""
+        meetingTime: group.meetingTime || "",
+        headerURL: group.headerURL || "",
+        attendanceHeader: group.attendanceHeader || "attendance-header",
+        meetingsHeader: group.meetingsHeader || "meetings-header",
+        announcementsHeader: group.announcementsHeader || "news-header",
+        prayersHeader: group.prayersHeader || "prayers-header",
+        studiesHeader: group.studiesHeader || "studies-header",
+        reportsHeader: group.reportsHeader || "reports-header",
+        settingsHeader: group.settingsHeader || "settings-header"
       });
     }
   }, [group]);
@@ -257,12 +273,6 @@ export default function AdultGroupManagementPortal() {
   );
   const { data: bibleStudies } = useCollection(studiesQuery);
 
-  const eventsQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "events"), orderBy("date", "desc")) : null,
-    [firestore, groupId]
-  );
-  const { data: groupEvents } = useCollection(eventsQuery);
-
   const profileRef = useMemoFirebase(() => user ? doc(firestore!, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
@@ -280,6 +290,22 @@ export default function AdultGroupManagementPortal() {
       toast({ title: "Sector Re-calibrated", description: "Group dossier updated in grid." });
     } finally {
       setSavingSettings(false);
+    }
+  };
+
+  const handleVisualUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingTarget(field);
+    try {
+      const signalId = `group_${field}_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setSettingsForm((prev: any) => ({ ...prev, [field]: signalId }));
+      toast({ title: "Visual Coordinate Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setUploadingTarget(null);
     }
   };
 
@@ -448,6 +474,7 @@ export default function AdultGroupManagementPortal() {
         <div className="min-h-[500px]">
           
           <TabsContent value="overview" className="animate-fade-in space-y-12">
+             <TabHero id="overview-hero" title="Sector Overview" subtitle="General dossier and mission brief for this localized Kingdom grid." icon={Layout} color="bg-primary" imageId={group.headerURL} />
              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-6 border border-slate-50">
                    <div className="flex items-center gap-4">
@@ -477,11 +504,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="members" className="animate-fade-in space-y-8">
-             <div className="flex justify-between items-center px-4">
-                <h3 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
-                   <Users className="h-6 w-6 text-primary" /> Aligned Personnel
-                </h3>
-             </div>
+             <TabHero id="members-hero" title="Sector Personnel" subtitle="Verified roster of Kingdom citizens aligned with this territory." icon={Users} color="bg-blue-600" imageId={group.membersHeader || "ministry-management"} />
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {(!groupMembers || groupMembers.length === 0) ? (
                    <div className="col-span-full py-24 text-center opacity-30">
@@ -503,13 +526,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="attendance" className="animate-fade-in space-y-8">
-             <TabHero 
-              id="attendance-header" 
-              title="Attendance Terminal" 
-              subtitle="Verify citizen presence and maintain the communal signal for today's gathering."
-              icon={ClipboardList}
-              color="bg-emerald-600"
-             />
+             <TabHero id="attendance-header" title="Attendance Terminal" subtitle="Verify citizen presence and maintain the communal signal for today's gathering." icon={ClipboardList} color="bg-emerald-600" imageId={group.attendanceHeader || "attendance-header"} />
              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
                    <Activity className="h-6 w-6 text-primary" /> Presence Register
@@ -547,13 +564,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="meetings" className="animate-fade-in space-y-8">
-             <TabHero 
-              id="meetings-header" 
-              title="Meeting Protocol" 
-              subtitle="Schedule briefings, define mission agendas, and archive outcomes for group alignments."
-              icon={Video}
-              color="bg-blue-600"
-             />
+             <TabHero id="meetings-header" title="Meeting Protocol" subtitle="Schedule briefings, define mission agendas, and archive outcomes for group alignments." icon={Video} color="bg-blue-600" imageId={group.meetingsHeader || "meetings-header"} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Schedules</h3>
                 {isLeader && (
@@ -588,13 +599,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="announcements" className="animate-fade-in space-y-8">
-             <TabHero 
-              id="news-header" 
-              title="Broadcast Station" 
-              subtitle="Dispatch critical alerts and updates directly to every citizen aligned with this sector."
-              icon={Megaphone}
-              color="bg-primary"
-             />
+             <TabHero id="news-header" title="Broadcast Station" subtitle="Dispatch critical alerts and updates directly to every citizen aligned with this sector." icon={Megaphone} color="bg-primary" imageId={group.announcementsHeader || "news-header"} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Sector News</h3>
                 {isLeader && (
@@ -626,13 +631,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="prayers" className="animate-fade-in space-y-8">
-             <TabHero 
-              id="prayers-header" 
-              title="Intercessory Force" 
-              subtitle="Share your requests and stand in the gap for other citizens. Your signal matters."
-              icon={Flame}
-              color="bg-red-500"
-             />
+             <TabHero id="prayers-header" title="Intercessory Force" subtitle="Share your requests and stand in the gap for other citizens. Your signal matters." icon={Flame} color="bg-red-500" imageId={group.prayersHeader || "prayers-header"} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Intercession</h3>
                 <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
@@ -666,13 +665,7 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="studies" className="animate-fade-in space-y-8">
-             <TabHero 
-              id="studies-header" 
-              title="Curriculum Vault" 
-              subtitle="Deepen your alignment with high-fidelity doctrinal texts and discipleship lessons."
-              icon={BookOpen}
-              color="bg-primary"
-             />
+             <TabHero id="studies-header" title="Curriculum Vault" subtitle="Deepen your alignment with high-fidelity doctrinal texts and discipleship lessons." icon={BookOpen} color="bg-primary" imageId={group.studiesHeader || "studies-header"} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Curriculum</h3>
                 {isLeader && (
@@ -706,22 +699,16 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="reports" className="animate-fade-in space-y-12">
-             <TabHero 
-              id="reports-header" 
-              title="Telemetry Briefing" 
-              subtitle="Monitor sector momentum, attendance trends, and mission effectiveness in real-time."
-              icon={BarChart3}
-              color="bg-emerald-500"
-             />
+             <TabHero id="reports-header" title="Telemetry Briefing" subtitle="Monitor sector momentum, attendance trends, and mission effectiveness in real-time." icon={BarChart3} color="bg-emerald-500" imageId={group.reportsHeader || "reports-header"} />
              <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 border border-slate-100">
                 <div className="space-y-10">
                    <div className="flex items-center justify-between"><h3 className="text-2xl font-black uppercase italic">Telemetry Report</h3><BarChart3 className="h-8 w-8 text-primary" /></div>
                    <div className="h-[300px] w-full">
                       <ResponsiveContainer width="100%" height="100%">
                          <BarChart data={[{n: 'M1', v: 12}, {n: 'M2', v: 18}, {n: 'M3', v: 24}]}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="n" />
-                            <YAxis />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                            <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{fontSize: 10, fontWeight: 'bold'}} />
+                            <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10, fontWeight: 'bold'}} />
                             <RechartsTooltip />
                             <Bar dataKey="v" fill="#ff7a00" radius={[4, 4, 0, 0]} />
                          </BarChart>
@@ -736,34 +723,82 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="settings" className="animate-fade-in space-y-10">
-             <TabHero 
-              id="settings-header" 
-              title="Command Override" 
-              subtitle="Re-calibrate sector coordinates, venue information, and mission directives."
-              icon={Settings}
-              color="bg-slate-800"
-             />
+             <TabHero id="settings-header" title="Command Override" subtitle="Re-calibrate sector coordinates, visual banners, and mission directives." icon={Settings} color="bg-slate-800" imageId={group.settingsHeader || "settings-header"} />
              {isLeader ? (
                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-100">
-                  <form onSubmit={handleUpdateGroupSettings} className="space-y-8">
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
-                          <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic" />
+                  <form onSubmit={handleUpdateGroupSettings} className="space-y-12">
+                     <div className="space-y-8">
+                        <div className="flex items-center gap-3 px-4">
+                          <Globe className="h-5 w-5 text-primary" />
+                          <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Mission Coordinates</h4>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                           <div className="space-y-2">
+                             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
+                             <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic" />
+                           </div>
+                           <div className="space-y-2">
+                             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Venue / Location</Label>
+                             <Input value={settingsForm.location} onChange={e => setSettingsForm({...settingsForm, location: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                           </div>
+                           <div className="space-y-2">
+                             <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
+                             <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                           </div>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Venue / Location</Label>
-                          <Input value={settingsForm.location} onChange={e => setSettingsForm({...settingsForm, location: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
-                          <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                           <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
+                           <Textarea value={settingsForm.description} onChange={e => setSettingsForm({...settingsForm, description: e.target.value})} className="min-h-[150px] bg-slate-50 border-none rounded-2xl p-6 italic font-medium" />
                         </div>
                      </div>
-                     <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
-                        <Textarea value={settingsForm.description} onChange={e => setSettingsForm({...settingsForm, description: e.target.value})} className="min-h-[150px] bg-slate-50 border-none rounded-2xl p-6 italic font-medium" />
+
+                     <div className="space-y-8 pt-10 border-t border-slate-100">
+                        <div className="flex items-center gap-3 px-4">
+                          <ImageIcon className="h-5 w-5 text-primary" />
+                          <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Visual Signals</h4>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                           {[
+                             { id: 'headerURL', label: 'Primary Group Cover' },
+                             { id: 'attendanceHeader', label: 'Attendance Banner' },
+                             { id: 'meetingsHeader', label: 'Meetings Banner' },
+                             { id: 'announcementsHeader', label: 'News Banner' },
+                             { id: 'prayersHeader', label: 'Prayers Banner' },
+                             { id: 'studiesHeader', label: 'Studies Banner' },
+                             { id: 'reportsHeader', label: 'Reports Banner' },
+                             { id: 'settingsHeader', label: 'Settings Banner' }
+                           ].map((visual) => (
+                             <div key={visual.id} className="space-y-3">
+                                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">{visual.label}</Label>
+                                <div 
+                                  onClick={() => { setUploadingTarget(visual.id); fileInputRef.current?.click(); }}
+                                  className="aspect-video rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-slate-100 transition-all overflow-hidden relative"
+                                >
+                                   {settingsForm[visual.id] ? (
+                                      <div className="w-full h-full relative">
+                                         <GroupHeroBanner src={settingsForm[visual.id]} groupId={groupId as string} />
+                                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                                            <Camera className="h-6 w-6 text-white" />
+                                         </div>
+                                      </div>
+                                   ) : (
+                                      <>
+                                         <Camera className="h-6 w-6 text-slate-300" />
+                                         <span className="text-[7px] font-black uppercase text-slate-400">Capture</span>
+                                      </>
+                                   )}
+                                   {uploadingTarget === visual.id && (
+                                      <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                                         <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                                      </div>
+                                   )}
+                                </div>
+                             </div>
+                           ))}
+                           <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => handleVisualUpload(e, uploadingTarget || 'headerURL')} />
+                        </div>
                      </div>
+
                      <Button 
                       type="submit" 
                       disabled={savingSettings}
