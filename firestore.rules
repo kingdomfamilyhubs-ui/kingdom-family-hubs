@@ -533,10 +533,5 @@ service cloud.firestore {
     match /membership_audit_logs/{id} {
       allow read, write: if isAdmin();
     }
-    
-    match /churches/{churchId}/roleAssignments/{assignmentId} {
-      allow read: if isSignedIn() && (isOwner(assignmentId) || isAdmin());
-      allow write: if false;
-    }
   }
 }
