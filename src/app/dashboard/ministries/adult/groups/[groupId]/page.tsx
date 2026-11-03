@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   ChevronLeft, 
@@ -50,7 +49,9 @@ import {
   ImageIcon,
   Camera,
   Library,
-  MonitorPlay
+  MonitorPlay,
+  HelpCircle,
+  Shield
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,7 +79,9 @@ import {
   getDocs,
   Timestamp,
   addDoc,
-  increment
+  increment,
+  arrayUnion,
+  arrayRemove
 } from "firebase/firestore";
 import { 
   setDocumentNonBlocking, 
@@ -105,8 +108,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+import { useTranslation } from "@/context/LanguageContext";
 
 const CHURCH_ID = "global-grid";
+
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleDateString('en-GB', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric' 
+    });
+  } catch (e) {
+    return "Recently";
+  }
+};
 
 function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   const resolved = useResolvedMedia(src);
@@ -125,7 +144,7 @@ function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
 function TabHero({ id, title, subtitle, icon: Icon, color }: { id: string, title: string, subtitle: string, icon: any, color: string }) {
   const resolved = useResolvedMedia(id);
   return (
-    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group mb-10 border-t-4 border-primary">
+    <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group mb-10 border-t-4 border-primary">
        <div className="absolute inset-0 z-0">
          {resolved ? (
            <img src={resolved} className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-1000" alt={title} />
@@ -158,6 +177,7 @@ export default function AdultGroupManagementPortal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   const [activeTab, setActiveTab] = useState("overview");
   const [searchTerm, setSearchTerm] = useState("");
