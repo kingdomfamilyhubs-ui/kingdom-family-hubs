@@ -47,19 +47,19 @@ export default function BibleCompanionLibrary() {
   const [activeTab, setActiveTab] = useState("scriptures");
 
   const scripturesQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "savedScriptures"), orderBy("savedAt", "desc")) : null,
+    (user && firestore) ? query(collection(firestore, "users", user.uid, "savedScriptures"), orderBy("savedAt", "desc")) : null,
     [firestore, user]
   );
   const { data: savedScriptures, isLoading: scLoading } = useCollection(scripturesQuery);
 
   const journalQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "journal"), orderBy("createdAt", "desc")) : null,
+    (user && firestore) ? query(collection(firestore, "users", user.uid, "journal"), orderBy("createdAt", "desc")) : null,
     [firestore, user]
   );
   const { data: journalEntries, isLoading: joLoading } = useCollection(journalQuery);
 
   const handleDelete = (collectionName: string, id: string) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     if (confirm("Confirm termination of this coordinate in your vault?")) {
       const ref = doc(firestore, "users", user.uid, collectionName, id);
       deleteDocumentNonBlocking(ref);
@@ -79,7 +79,7 @@ export default function BibleCompanionLibrary() {
     <div className="max-w-5xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.back()}>
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={() => router.back()}>
             <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
           <Badge className="bg-[#0b0e14] text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">Vault Terminal</Badge>

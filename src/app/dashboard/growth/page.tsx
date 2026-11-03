@@ -38,43 +38,43 @@ export default function GrowthDashboard() {
   const firestore = useFirestore();
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
 
   const txQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null,
+    (user && firestore) ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: transactions } = useCollection(txQuery);
 
   const progressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null,
+    (user && firestore) ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null,
     [firestore, user]
   );
   const { data: allProgress } = useCollection(progressQuery);
 
   const prayerQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "prayer_requests"), where("userId", "==", user.uid)) : null,
+    (user && firestore) ? query(collection(firestore, "prayer_requests"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: prayers } = useCollection(prayerQuery);
 
   const allPrayersQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "prayer_requests"), where("intercessors", "array-contains", user.uid)) : null,
+    (user && firestore) ? query(collection(firestore, "prayer_requests"), where("intercessors", "array-contains", user.uid)) : null,
     [firestore, user]
   );
   const { data: intercessions } = useCollection(allPrayersQuery);
 
   const postsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "posts"), where("userId", "==", user.uid)) : null,
+    (user && firestore) ? query(collection(firestore, "posts"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: posts } = useCollection(postsQuery);
 
   const readingProgressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "reading_progress", user.uid) : null,
+    (user && firestore) ? doc(firestore, "reading_progress", user.uid) : null,
     [firestore, user]
   );
   const { data: readingProgress } = useDoc(readingProgressRef);

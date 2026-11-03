@@ -117,7 +117,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user || !articleId) return;
+    if (!newComment.trim() || !user || !articleId || !firestore) return;
     try {
       await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
         userId: user.uid,
@@ -179,17 +179,17 @@ export default function ChurchMandatePage() {
   const { t } = useTranslation();
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => (firestore) ? doc(firestore, "settings", "landing") : null, [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
 
   const leadersQuery = useMemoFirebase(() => 
-    query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
+    (firestore) ? query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])) : null,
     [firestore]
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
 
   const studiesQuery = useMemoFirebase(() => 
-    firestore ? query(
+    (firestore) ? query(
       collection(firestore, "bible_studies"), 
       orderBy("createdAt", "desc"), 
       limit(20)
@@ -203,7 +203,7 @@ export default function ChurchMandatePage() {
   }, [rawStudies]);
 
   const articlesQuery = useMemoFirebase(() => 
-    firestore ? query(
+    (firestore) ? query(
       collection(firestore, "leadership_articles"), 
       orderBy("createdAt", "desc"), 
       limit(20)
@@ -217,7 +217,7 @@ export default function ChurchMandatePage() {
   }, [rawArticles]);
 
   const currentUserProfileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: currentUserProfile } = useDoc(currentUserProfileRef);

@@ -63,13 +63,13 @@ export default function BibleCompanionSanctuary() {
   const [isReading, setIsReading] = useState(false);
 
   const convoRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "bible_conversations", chatId as string) : null,
+    (user && firestore) ? doc(firestore, "users", user.uid, "bible_conversations", chatId as string) : null,
     [firestore, chatId, user]
   );
   const { data: conversation } = useDoc(convoRef);
 
   const messagesQuery = useMemoFirebase(() => 
-    user ? query(
+    (user && firestore) ? query(
       collection(firestore, "users", user.uid, "bible_conversations", chatId as string, "messages"),
       orderBy("createdAt", "asc")
     ) : null,
@@ -88,7 +88,7 @@ export default function BibleCompanionSanctuary() {
   }, [messages, initialPrompt]);
 
   const handleConsult = async (text: string) => {
-    if (!user || !text.trim() || isConsulting) return;
+    if (!user || !firestore || !text.trim() || isConsulting) return;
     
     setIsConsulting(true);
     const userText = text;
@@ -129,7 +129,7 @@ export default function BibleCompanionSanctuary() {
   };
 
   const handleSaveScripture = async (ref: string, text?: string) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
       await addDoc(collection(firestore, "users", user.uid, "savedScriptures"), {
         reference: ref,
@@ -141,9 +141,9 @@ export default function BibleCompanionSanctuary() {
   };
 
   const handleClear = async () => {
-    if (!user) return;
+    if (!user || !convoRef) return;
     if (confirm("Confirm termination of this conversation dossier?")) {
-      await deleteDoc(convoRef!);
+      await deleteDoc(convoRef);
       router.push('/dashboard/bible-companion');
       toast({ title: "Dossier Terminated" });
     }
@@ -270,7 +270,7 @@ function SanctuaryMessage({ msg, onSaveScripture }: { msg: any, onSaveScripture:
                    {content.scriptures.map((s, i) => (
                      <div key={i} className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
                         <div className="flex justify-between items-center mb-3">
-                           <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase px-3 py-1 rounded-full">{s.reference}</Badge>
+                           <Badge className="bg-primary text-white border-none font-black text-[8px] font-black uppercase px-3 py-1 rounded-full">{s.reference}</Badge>
                            <Button variant="ghost" size="icon" onClick={() => onSaveScripture(s.reference, s.text)} className="h-7 w-7 rounded-lg hover:bg-white"><Bookmark className="h-3 w-3" /></Button>
                         </div>
                         <p className="text-sm font-bold text-slate-700 italic"><AutoTranslate>{s.text || "Synchronizing scripture signal..."}</AutoTranslate></p>
@@ -307,7 +307,7 @@ function SanctuaryMessage({ msg, onSaveScripture }: { msg: any, onSaveScripture:
             )}
           </div>
         ) : (
-          <div className="text-base md:text-lg font-medium leading-relaxed italic prose prose-slate max-w-none">
+          <div className="text-base md:text-xl font-medium leading-relaxed italic prose prose-slate max-w-none">
             <ReactMarkdown>{rawText}</ReactMarkdown>
           </div>
         )}

@@ -66,11 +66,12 @@ export default function BibleCompanionDashboard() {
   const [loading, setLoading] = useState(false);
   const [maturity, setMaturity] = useState<any>(null);
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const profileRef = useMemoFirebase(() => 
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
   const historyQuery = useMemoFirebase(() => 
-    user ? query(
+    (user && firestore) ? query(
       collection(firestore, "users", user.uid, "bible_conversations"),
       orderBy("updatedAt", "desc"),
       limit(4)
@@ -80,13 +81,13 @@ export default function BibleCompanionDashboard() {
   const { data: conversations, isLoading: historyLoading } = useCollection(historyQuery);
 
   useEffect(() => {
-    if (user) {
+    if (user && firestore) {
       getMaturityProgress(firestore, user.uid).then(setMaturity);
     }
   }, [user, firestore]);
 
   const handleStartConversation = async (initialPrompt: string, mode: string = "CHAT") => {
-    if (!user || !initialPrompt.trim()) return;
+    if (!user || !firestore || !initialPrompt.trim()) return;
     setLoading(true);
     try {
       const chatId = await createCompanionConversation(firestore, user.uid, initialPrompt);
@@ -105,7 +106,7 @@ export default function BibleCompanionDashboard() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex items-center gap-3">
-              <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Bible Companion Hub</Badge>
+              <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">Bible Companion Hub</Badge>
               <div className="flex items-center gap-1 text-emerald-500 animate-pulse">
                 <ShieldCheck className="h-3 w-3" />
                 <span className="text-[8px] font-black uppercase">Secure Link Active</span>
