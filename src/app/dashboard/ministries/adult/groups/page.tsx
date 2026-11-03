@@ -215,12 +215,12 @@ export default function AdultGroupsRoster() {
              <p className="text-[10px] font-black uppercase text-slate-400">No active group signals detected.</p>
           </Card>
         ) : filteredGroups.map(g => (
-          <Card key={g.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden hover:shadow-xl transition-all border border-slate-50 group flex flex-col h-full cursor-pointer">
+          <Card key={g.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden hover:shadow-xl transition-all border border-slate-50 group flex flex-col h-full cursor-pointer" onClick={() => router.push(`/dashboard/ministries/adult/groups/${g.id}`)}>
              <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                 <GroupCover src={g.headerURL} groupId={g.id} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-4 right-4 flex gap-2">
-                   <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg">ACTIVE</Badge>
+                   <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-2 py-0.5 rounded-full shadow-lg">ACTIVE</Badge>
                    <Button variant="ghost" size="icon" onClick={(e) => handleDelete(g.id, e)} className="h-8 w-8 rounded-xl bg-red-600/20 backdrop-blur-md text-white border border-white/10 hover:bg-red-600">
                      <Trash2 className="h-4 w-4" />
                    </Button>
