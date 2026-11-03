@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   ChevronLeft, 
@@ -45,7 +46,11 @@ import {
   Gavel,
   Target,
   ChevronRight,
-  Star
+  Star,
+  ImageIcon,
+  Camera,
+  Library,
+  MonitorPlay
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -117,13 +122,35 @@ function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   );
 }
 
-const formatDate = (date: any) => {
-  if (!date) return "...";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch (e) { return "Recently"; }
-};
+function TabHero({ id, title, subtitle, icon: Icon, color }: { id: string, title: string, subtitle: string, icon: any, color: string }) {
+  const resolved = useResolvedMedia(id);
+  return (
+    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group mb-10 border-t-4 border-primary">
+       <div className="absolute inset-0 z-0">
+         {resolved ? (
+           <img src={resolved} className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-1000" alt={title} />
+         ) : (
+           <div className="w-full h-full bg-slate-900 opacity-20" />
+         )}
+         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent" />
+       </div>
+       <CardContent className="p-8 md:p-12 relative z-10 space-y-6">
+          <div className="flex items-center gap-4">
+             <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center text-white shadow-lg", color)}>
+                <Icon className="h-6 w-6" />
+             </div>
+             <div className="space-y-1">
+                <Badge className="bg-primary/20 text-primary border-none font-black text-[8px] uppercase tracking-[0.3em] px-3 py-1 rounded-full">Operational Hub</Badge>
+                <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">{title}</h3>
+             </div>
+          </div>
+          <p className="text-slate-400 text-sm md:text-base font-medium italic leading-relaxed max-w-xl">
+            "<AutoTranslate>{subtitle}</AutoTranslate>"
+          </p>
+       </CardContent>
+    </Card>
+  );
+}
 
 export default function AdultGroupManagementPortal() {
   const { groupId } = useParams();
@@ -456,9 +483,16 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="attendance" className="animate-fade-in space-y-8">
+             <TabHero 
+              id="attendance-header" 
+              title="Attendance Terminal" 
+              subtitle="Verify citizen presence and maintain the communal signal for today's gathering."
+              icon={ClipboardList}
+              color="bg-emerald-600"
+             />
              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
-                   <ClipboardList className="h-6 w-6 text-primary" /> Attendance Terminal
+                   <Activity className="h-6 w-6 text-primary" /> Presence Register
                 </h3>
                 <Input type="date" value={attendanceDate} onChange={e => setAttendanceDate(e.target.value)} className="w-full md:w-48 rounded-xl h-11" />
              </div>
@@ -493,6 +527,13 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="meetings" className="animate-fade-in space-y-8">
+             <TabHero 
+              id="meetings-header" 
+              title="Meeting Protocol" 
+              subtitle="Schedule briefings, define mission agendas, and archive outcomes for group alignments."
+              icon={Video}
+              color="bg-blue-600"
+             />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Schedules</h3>
                 {isLeader && (
@@ -527,6 +568,13 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="announcements" className="animate-fade-in space-y-8">
+             <TabHero 
+              id="news-header" 
+              title="Broadcast Station" 
+              subtitle="Dispatch critical alerts and updates directly to every citizen aligned with this sector."
+              icon={Megaphone}
+              color="bg-primary"
+             />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Sector News</h3>
                 {isLeader && (
@@ -558,6 +606,13 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="prayers" className="animate-fade-in space-y-8">
+             <TabHero 
+              id="prayers-header" 
+              title="Intercessory Force" 
+              subtitle="Share your requests and stand in the gap for other citizens. Your signal matters."
+              icon={Flame}
+              color="bg-red-500"
+             />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Intercession</h3>
                 <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
@@ -591,6 +646,13 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="studies" className="animate-fade-in space-y-8">
+             <TabHero 
+              id="studies-header" 
+              title="Curriculum Vault" 
+              subtitle="Deepen your alignment with high-fidelity doctrinal texts and discipleship lessons."
+              icon={BookOpen}
+              color="bg-primary"
+             />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Curriculum</h3>
                 {isLeader && (
@@ -624,6 +686,13 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
 
           <TabsContent value="reports" className="animate-fade-in space-y-12">
+             <TabHero 
+              id="reports-header" 
+              title="Telemetry Briefing" 
+              subtitle="Monitor sector momentum, attendance trends, and mission effectiveness in real-time."
+              icon={BarChart3}
+              color="bg-emerald-500"
+             />
              <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 border border-slate-100">
                 <div className="space-y-10">
                    <div className="flex items-center justify-between"><h3 className="text-2xl font-black uppercase italic">Telemetry Report</h3><BarChart3 className="h-8 w-8 text-primary" /></div>
@@ -646,7 +715,14 @@ export default function AdultGroupManagementPortal() {
              </Card>
           </TabsContent>
 
-          <TabsContent value="settings" className="animate-fade-in">
+          <TabsContent value="settings" className="animate-fade-in space-y-10">
+             <TabHero 
+              id="settings-header" 
+              title="Command Override" 
+              subtitle="Re-calibrate sector coordinates, venue information, and mission directives."
+              icon={Settings}
+              color="bg-slate-800"
+             />
              {isLeader ? (
                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-100">
                   <form onSubmit={handleUpdateGroupSettings} className="space-y-8">

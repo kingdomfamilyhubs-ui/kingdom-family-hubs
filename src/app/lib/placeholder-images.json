@@ -54,6 +54,48 @@
       "description": "A group of professional leaders sitting around a conference table in a modern church boardroom.",
       "imageUrl": "https://picsum.photos/seed/ministrylead/600/600",
       "imageHint": "leadership meeting"
+    },
+    {
+      "id": "attendance-header",
+      "description": "Close up of a checklist or professional roster.",
+      "imageUrl": "https://picsum.photos/seed/attendance_hq/1200/600",
+      "imageHint": "roster check"
+    },
+    {
+      "id": "meetings-header",
+      "description": "Modern corporate boardroom with sleek technology.",
+      "imageUrl": "https://picsum.photos/seed/meetings_hq/1200/600",
+      "imageHint": "modern office"
+    },
+    {
+      "id": "news-header",
+      "description": "A broadcast studio or news desk with multiple monitors.",
+      "imageUrl": "https://picsum.photos/seed/news_hq/1200/600",
+      "imageHint": "broadcast room"
+    },
+    {
+      "id": "prayers-header",
+      "description": "Soft light falling on hands folded in prayer.",
+      "imageUrl": "https://picsum.photos/seed/prayers_hq/1200/600",
+      "imageHint": "prayer hands"
+    },
+    {
+      "id": "studies-header",
+      "description": "A pile of books and a Bible under a warm lamp.",
+      "imageUrl": "https://picsum.photos/seed/studies_hq/1200/600",
+      "imageHint": "bible study"
+    },
+    {
+      "id": "reports-header",
+      "description": "Dynamic digital charts and data visualizations.",
+      "imageUrl": "https://picsum.photos/seed/reports_hq/1200/600",
+      "imageHint": "data analysis"
+    },
+    {
+      "id": "settings-header",
+      "description": "A high-tech control center or server room.",
+      "imageUrl": "https://picsum.photos/seed/settings_hq/1200/600",
+      "imageHint": "control center"
     }
   ]
 }
