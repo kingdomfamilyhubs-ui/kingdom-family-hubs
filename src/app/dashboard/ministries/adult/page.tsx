@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -9,6 +8,7 @@ import { Users, LayoutGrid, Calendar, FileText, Zap, ChevronRight, UserPlus, Shi
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function AdultMinistryDashboard() {
   const { t } = useTranslation();
