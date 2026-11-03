@@ -126,6 +126,44 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isSignedIn();
       allow write: if isOwner(userId) || isAdmin();
+
+      match /notifications/{notifId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isSignedIn();
+        allow update, delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /bible_conversations/{convoId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+        match /messages/{msgId} {
+          allow read, write: if isOwner(userId) || isAdmin();
+        }
+      }
+
+      match /savedScriptures/{id} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /journal/{id} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /following/{id} {
+        allow read: if isSignedIn();
+        allow write: if isOwner(userId) || isAdmin();
+      }
+
+      match /followers/{id} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+      
+      match /bible_conversations/{convoId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+        match /messages/{msgId} {
+          allow read, write: if isOwner(userId) || isAdmin();
+        }
+      }
     }
 
     match /profiles/{userId} {
@@ -139,8 +177,27 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     
+    match /visitors/{visitorId} {
+      allow read: if isOwner(visitorId) || isAdmin();
+      allow write: if isOwner(visitorId) || isAdmin();
+    }
+
+    match /ministry_requests/{reqId} {
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    match /followup_tasks/{taskId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /followup_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    
     match /membership_applications/{appId} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
       allow create: if isSignedIn();
       allow update: if isAdmin();
     }
@@ -148,7 +205,7 @@ service cloud.firestore {
     match /prayer_requests/{reqId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn();
+      allow update: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isOwner(resource.data.userId) || isAdmin();
       
       match /comments/{commentId} {
@@ -168,8 +225,13 @@ service cloud.firestore {
     }
 
     match /progress/{progId} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow write: if isOwner(resource.data.userId) || isAdmin();
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow write: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+    
+    match /reading_progress/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
     }
 
     match /podcasts/{podId} {
@@ -197,7 +259,7 @@ service cloud.firestore {
     }
 
     match /transactions/{txId} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
       allow create: if isSignedIn();
     }
   }
