@@ -9,6 +9,10 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
+
+    function signedIn() {
+      return request.auth != null;
+    }
     
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
@@ -19,6 +23,37 @@ service cloud.firestore {
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
         request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
       );
+    }
+
+    function validMinistry(ministryId) {
+      return ministryId in ['adult', 'youth', 'kids'];
+    }
+
+    function hasMinistryAccess(churchId, ministryId) {
+      return signedIn()
+        && exists(
+          /databases/$(database)/documents/churches/$(churchId)/roleAssignments/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/churches/$(churchId)/roleAssignments/$(request.auth.uid)
+        ).data.ministries[ ministryId ] == true;
+    }
+
+    // ======================================================
+    // MINISTRY SECTORS (ADVANCED MANAGEMENT)
+    // ======================================================
+    
+    match /churches/{churchId}/ministries/{ministryId}/{document=**} {
+      allow read: if validMinistry(ministryId)
+        && (hasMinistryAccess(churchId, ministryId) || isAdmin());
+
+      // Writes must be implemented with role-specific permissions via Admin SDK.
+      allow create, update, delete: if false;
+    }
+
+    match /churches/{churchId}/roleAssignments/{assignmentId} {
+      allow read: if isSignedIn() && (isOwner(assignmentId) || isAdmin());
+      allow write: if false;
     }
 
     // ======================================================
@@ -33,35 +68,6 @@ service cloud.firestore {
     match /media_signals/{signalId} {
       allow read: if true;
       allow write: if isSignedIn();
-    }
-
-    // ======================================================
-    // MINISTRY SECTORS (ADVANCED MANAGEMENT)
-    // ======================================================
-    
-    match /churches/{churchId}/ministries/adult/members/{memberId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-    
-    match /churches/{churchId}/ministries/youth/members/{memberId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    match /churches/{churchId}/ministries/kids/children/{childId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    match /churches/{churchId}/ministries/{ministryId}/attendance/{recordId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-    }
-
-    match /churches/{churchId}/roleAssignments/{assignmentId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
     }
 
     // ======================================================
@@ -526,6 +532,11 @@ service cloud.firestore {
 
     match /membership_audit_logs/{id} {
       allow read, write: if isAdmin();
+    }
+    
+    match /churches/{churchId}/roleAssignments/{assignmentId} {
+      allow read: if isSignedIn() && (isOwner(assignmentId) || isAdmin());
+      allow write: if false;
     }
   }
 }
