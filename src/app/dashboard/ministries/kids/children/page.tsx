@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
@@ -21,7 +22,10 @@ import {
   Heart,
   Calendar,
   Lock,
-  UserCheck
+  UserCheck,
+  Camera,
+  Users,
+  Target
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -37,6 +41,7 @@ import { SmartAvatar } from "@/components/smart-avatar";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { storeMedia } from "@/lib/media-vault";
 
 const CHURCH_ID = "global-grid";
 
@@ -45,14 +50,27 @@ export default function KidsRosterTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const guardian1InputRef = useRef<HTMLInputElement>(null);
+  const guardian2InputRef = useRef<HTMLInputElement>(null);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState<"PHOTO" | "G1" | "G2" | null>(null);
 
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
+    photoURL: "",
+    gender: "male" as "male" | "female",
     dateOfBirth: "",
+    city: "",
+    country: "Zambia",
+    guardian1Name: "",
+    guardian1Photo: "",
+    guardian2Name: "",
+    guardian2Photo: "",
     medicalInfo: "",
     status: "active" as "active" | "inactive"
   });
@@ -63,6 +81,24 @@ export default function KidsRosterTerminal() {
   );
   const { data: children, isLoading } = useCollection(childrenQuery);
 
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "PHOTO" | "G1" | "G2") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(type);
+    try {
+      const signalId = `kids_${type.toLowerCase()}_${Date.now()}`;
+      await storeMedia(signalId, file);
+      if (type === "PHOTO") setForm(prev => ({ ...prev, photoURL: signalId }));
+      if (type === "G1") setForm(prev => ({ ...prev, guardian1Photo: signalId }));
+      if (type === "G2") setForm(prev => ({ ...prev, guardian2Photo: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setUploading(null);
+    }
+  };
+
   const handleAddChild = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore || !user) return;
@@ -70,11 +106,15 @@ export default function KidsRosterTerminal() {
     
     try {
       const childId = doc(collection(firestore, `churches/${CHURCH_ID}/ministries/kids/children`)).id;
+      const { guardian1Name, guardian1Photo, guardian2Name, guardian2Photo, ...rest } = form;
+
       setDocumentNonBlocking(doc(firestore, `churches/${CHURCH_ID}/ministries/kids/children`, childId), {
-        ...form,
+        ...rest,
         id: childId,
         churchId: CHURCH_ID,
         ministryId: "kids",
+        guardianNames: [guardian1Name, guardian2Name].filter(Boolean),
+        guardianPhotos: [guardian1Photo, guardian2Photo].filter(Boolean),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         registeredBy: user.uid
@@ -82,7 +122,7 @@ export default function KidsRosterTerminal() {
 
       toast({ title: "Child Registered", description: `${form.firstName} has been synchronized with the safeguarding grid.` });
       setIsAdding(false);
-      setForm({ firstName: "", lastName: "", dateOfBirth: "", medicalInfo: "", status: "active" });
+      setForm({ firstName: "", lastName: "", photoURL: "", gender: "male", dateOfBirth: "", city: "", country: "Zambia", guardian1Name: "", guardian1Photo: "", guardian2Name: "", guardian2Photo: "", medicalInfo: "", status: "active" });
     } catch (err) {
       toast({ variant: "destructive", title: "Registration Failed" });
     } finally {
@@ -100,14 +140,6 @@ export default function KidsRosterTerminal() {
     c.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.lastName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const formatDate = (date: any) => {
-    if (!date) return "Syncing...";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    } catch (e) { return "Recently"; }
-  };
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -130,22 +162,93 @@ export default function KidsRosterTerminal() {
                 <Plus className="h-4 w-4 mr-2 text-white" /> Register Child
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Child Registration</DialogTitle>
                 <DialogDescription className="text-slate-500">Securely archive child information in the global grid.</DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleAddChild} className="space-y-6 pt-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">First Name</Label><Input required value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Last Name</Label><Input required value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
-                </div>
-                <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" required value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Medical Intelligence (Allergies, etc.)</Label>
-                  <Textarea value={form.medicalInfo} onChange={e => setForm({...form, medicalInfo: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs p-4 rounded-xl min-h-[80px]" placeholder="e.g. Nut allergy, asthma..." />
-                </div>
-                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
+              <form onSubmit={handleAddChild} className="space-y-8 pt-6">
+                
+                <section className="space-y-6">
+                   <div className="flex flex-col items-center gap-4">
+                      <div className="relative group cursor-pointer" onClick={() => !uploading && fileInputRef.current?.click()}>
+                        <SmartAvatar src={form.photoURL} fallback={<Camera className="h-6 w-6" />} className="h-24 w-24 rounded-3xl border-2 border-dashed border-white/20" />
+                        {uploading === "PHOTO" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-3xl"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
+                      </div>
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={e => handleMediaUpload(e, "PHOTO")} />
+                      <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Child Photo Signal</span>
+                   </div>
+
+                   <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">First Name</Label><Input required value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Last Name</Label><Input required value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                   </div>
+
+                   <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Gender</Label>
+                        <Select value={form.gender} onValueChange={(v: any) => setForm({...form, gender: v})}>
+                          <SelectTrigger className="bg-white/5 border-white/10 h-12 text-[10px] font-black uppercase text-white"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-[#0b0e14] text-white border-white/10"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Date of Birth</Label>
+                        <Input type="date" required value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 text-xs" />
+                      </div>
+                   </div>
+
+                   <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">City</Label><Input required value={form.city} onChange={e => setForm({...form, city: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Country</Label><Input required value={form.country} onChange={e => setForm({...form, country: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                   </div>
+                </section>
+
+                <section className="space-y-6 pt-6 border-t border-white/5">
+                   <div className="flex items-center gap-3">
+                      <ShieldCheck className="h-5 w-5 text-primary" />
+                      <h4 className="text-sm font-black uppercase italic">Guardian Oversight</h4>
+                   </div>
+
+                   <div className="grid grid-cols-1 gap-6">
+                      <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                         <div className="flex items-center gap-4">
+                            <div className="relative group cursor-pointer" onClick={() => !uploading && guardian1InputRef.current?.click()}>
+                               <SmartAvatar src={form.guardian1Photo} fallback={<Camera className="h-4 w-4" />} className="h-14 w-14 rounded-xl border border-white/10" />
+                               {uploading === "G1" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-xl"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>}
+                            </div>
+                            <input type="file" ref={guardian1InputRef} className="hidden" accept="image/*" onChange={e => handleMediaUpload(e, "G1")} />
+                            <div className="flex-1 space-y-2">
+                               <Label className="text-[9px] font-black uppercase text-slate-500">Primary Guardian Name</Label>
+                               <Input value={form.guardian1Name} onChange={e => setForm({...form, guardian1Name: e.target.value})} className="bg-white/5 border-white/5 h-10 text-white text-xs" />
+                            </div>
+                         </div>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                         <div className="flex items-center gap-4">
+                            <div className="relative group cursor-pointer" onClick={() => !uploading && guardian2InputRef.current?.click()}>
+                               <SmartAvatar src={form.guardian2Photo} fallback={<Camera className="h-4 w-4" />} className="h-14 w-14 rounded-xl border border-white/10" />
+                               {uploading === "G2" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-xl"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>}
+                            </div>
+                            <input type="file" ref={guardian2InputRef} className="hidden" accept="image/*" onChange={e => handleMediaUpload(e, "G2")} />
+                            <div className="flex-1 space-y-2">
+                               <Label className="text-[9px] font-black uppercase text-slate-500">Secondary Guardian Name</Label>
+                               <Input value={form.guardian2Name} onChange={e => setForm({...form, guardian2Name: e.target.value})} className="bg-white/5 border-white/5 h-10 text-white text-xs" />
+                            </div>
+                         </div>
+                      </div>
+                   </div>
+                </section>
+
+                <section className="space-y-6 pt-6 border-t border-white/5">
+                   <div className="space-y-2">
+                     <Label className="text-[10px] font-black uppercase text-slate-500">Medical Intelligence (Allergies, etc.)</Label>
+                     <Textarea value={form.medicalInfo} onChange={e => setForm({...form, medicalInfo: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs p-4 rounded-xl min-h-[80px]" placeholder="e.g. Nut allergy, asthma..." />
+                   </div>
+                </section>
+
+                <Button type="submit" disabled={submitting || !!uploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-emerald-600" />}
                   Authorize Entry
                 </Button>
@@ -165,7 +268,7 @@ export default function KidsRosterTerminal() {
           <TableHeader className="bg-slate-50/50">
             <TableRow>
               <TableHead className="py-6 pl-10 text-[10px] font-black uppercase tracking-widest">Child Dossier</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest">Medical / Safety</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest">Oversight (Guardians)</TableHead>
               <TableHead className="text-[10px] font-black uppercase tracking-widest text-right pr-10">Command</TableHead>
             </TableRow>
           </TableHeader>
@@ -178,25 +281,28 @@ export default function KidsRosterTerminal() {
               <TableRow key={c.id} className="hover:bg-slate-50 transition-colors border-slate-50">
                 <TableCell className="py-5 pl-10">
                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-inner font-black text-sm">{c.firstName[0]}</div>
+                      <SmartAvatar src={c.photoURL} fallback={c.firstName[0]} className="h-12 w-12 rounded-2xl ring-4 ring-slate-100 shadow-lg" />
                       <div>
                         <p className="font-black uppercase italic text-sm text-slate-900 leading-none">{c.firstName} {c.lastName}</p>
                         <div className="flex items-center gap-2 mt-2">
-                           <Calendar className="h-2.5 w-2.5 text-slate-300" />
-                           <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">DOB: {c.dateOfBirth}</span>
+                           <Badge variant="ghost" className="p-0 h-auto text-[7px] font-bold text-primary uppercase tracking-widest">{c.gender || 'GENDER UNKNOWN'}</Badge>
+                           <span className="text-[7px] font-black uppercase tracking-widest text-slate-400">• DOB: {c.dateOfBirth}</span>
                         </div>
                       </div>
                    </div>
                 </TableCell>
                 <TableCell>
-                   {c.medicalInfo ? (
-                     <div className="flex items-center gap-2 text-red-500 bg-red-50 px-3 py-1.5 rounded-xl border border-red-100 w-fit">
-                        <Lock className="h-3 w-3" />
-                        <span className="text-[8px] font-black uppercase tracking-widest truncate max-w-[120px]">{c.medicalInfo}</span>
-                     </div>
-                   ) : (
-                     <Badge variant="ghost" className="text-[8px] font-bold text-slate-400 uppercase border-slate-100">NO ALERTS</Badge>
-                   )}
+                   <div className="flex -space-x-2">
+                      {c.guardianPhotos?.map((p: string, i: number) => (
+                        <SmartAvatar key={i} src={p} fallback="G" className="h-8 w-8 rounded-full border-2 border-white shadow-sm" />
+                      ))}
+                      {(c.guardianNames || []).length > 0 && (
+                        <div className="pl-6 flex flex-col justify-center">
+                           <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest truncate max-w-[100px]">{c.guardianNames[0]}</span>
+                           {c.guardianNames.length > 1 && <span className="text-[7px] text-slate-300 font-bold uppercase">+{c.guardianNames.length - 1} More</span>}
+                        </div>
+                      )}
+                   </div>
                 </TableCell>
                 <TableCell className="text-right pr-10">
                    <div className="flex items-center justify-end gap-2">

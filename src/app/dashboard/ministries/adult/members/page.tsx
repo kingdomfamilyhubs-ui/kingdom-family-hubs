@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
@@ -22,7 +23,10 @@ import {
   Users,
   MoreVertical,
   Mail,
-  Phone
+  Phone,
+  Camera,
+  MapPin,
+  Globe
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { 
@@ -33,10 +37,12 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { storeMedia } from "@/lib/media-vault";
 
 const CHURCH_ID = "global-grid";
 
@@ -45,15 +51,23 @@ export default function AdultMembersRoster() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
+    photoURL: "",
+    gender: "male" as "male" | "female",
+    dateOfBirth: "",
+    city: "",
+    country: "Zambia",
     status: "active" as "active" | "visitor" | "new" | "inactive"
   });
 
@@ -62,6 +76,22 @@ export default function AdultMembersRoster() {
     [firestore]
   );
   const { data: members, isLoading } = useCollection(membersQuery);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const signalId = `adult_member_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, photoURL: signalId }));
+      toast({ title: "Photo Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +113,7 @@ export default function AdultMembersRoster() {
 
       toast({ title: "Member Enrolled", description: `${form.firstName} has been synchronized with the adult roster.` });
       setIsAdding(false);
-      setForm({ firstName: "", lastName: "", email: "", phone: "", status: "active" });
+      setForm({ firstName: "", lastName: "", email: "", phone: "", photoURL: "", gender: "male", dateOfBirth: "", city: "", country: "Zambia", status: "active" });
     } catch (err) {
       toast({ variant: "destructive", title: "Enrollment Failed" });
     } finally {
@@ -124,19 +154,52 @@ export default function AdultMembersRoster() {
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Enroll New Saint
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Member Enrollment</DialogTitle>
                 <DialogDescription className="text-slate-500">Add a new coordinate to the Adult Ministry grid.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddMember} className="space-y-6 pt-6">
+                <div className="space-y-4 flex flex-col items-center">
+                  <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                    <SmartAvatar src={form.photoURL} fallback={<Camera className="h-6 w-6" />} className="h-24 w-24 rounded-3xl border-2 border-dashed border-white/20" />
+                    {uploadingPhoto && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-3xl"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
+                  </div>
+                  <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                  <span className="text-[9px] font-black uppercase text-slate-500">Citizen Photo Signal</span>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">First Name</Label><Input required value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Last Name</Label><Input required value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Gender</Label>
+                    <Select value={form.gender} onValueChange={(v: any) => setForm({...form, gender: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 text-[10px] font-black uppercase text-white"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                        <SelectItem value="male">MALE</SelectItem>
+                        <SelectItem value="female">FEMALE</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Date of Birth</Label>
+                    <Input type="date" required value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 text-xs" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">City</Label><Input required value={form.city} onChange={e => setForm({...form, city: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Country</Label><Input required value={form.country} onChange={e => setForm({...form, country: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                </div>
+
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Email Dispatch</Label><Input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mobile Signal</Label><Input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
-                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                
+                <Button type="submit" disabled={submitting || uploadingPhoto} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
                   Authorize Enrollment
                 </Button>
@@ -156,7 +219,7 @@ export default function AdultMembersRoster() {
           <TableHeader className="bg-slate-50/50">
             <TableRow>
               <TableHead className="py-6 pl-10 text-[10px] font-black uppercase tracking-widest">Saint Identity</TableHead>
-              <TableHead className="text-[10px] font-black uppercase tracking-widest">Contact Signal</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-widest">Territorial Link</TableHead>
               <TableHead className="text-[10px] font-black uppercase tracking-widest text-right pr-10">Command</TableHead>
             </TableRow>
           </TableHeader>
@@ -169,17 +232,20 @@ export default function AdultMembersRoster() {
               <TableRow key={m.id} className="hover:bg-slate-50 transition-colors border-slate-50">
                 <TableCell className="py-5 pl-10">
                    <div className="flex items-center gap-4">
-                      <SmartAvatar fallback={m.firstName[0]} className="h-12 w-12 rounded-2xl ring-4 ring-slate-100 shadow-lg" />
+                      <SmartAvatar src={m.photoURL} fallback={m.firstName[0]} className="h-12 w-12 rounded-2xl ring-4 ring-slate-100 shadow-lg" />
                       <div>
                         <p className="font-black uppercase italic text-sm text-slate-900 leading-none">{m.firstName} {m.lastName}</p>
-                        <Badge variant="ghost" className="p-0 h-auto text-[7px] font-bold text-primary uppercase mt-2 tracking-widest">VERIFIED MEMBER</Badge>
+                        <div className="flex items-center gap-2 mt-2">
+                           <Badge variant="ghost" className="p-0 h-auto text-[7px] font-bold text-primary uppercase tracking-widest">{m.gender || 'GENDER UNKNOWN'}</Badge>
+                           <span className="text-[7px] text-slate-400 font-black uppercase tracking-widest">• DOB: {m.dateOfBirth || 'N/A'}</span>
+                        </div>
                       </div>
                    </div>
                 </TableCell>
                 <TableCell>
                    <div className="space-y-1 text-xs">
-                      <div className="flex items-center gap-2 text-slate-500"><Mail className="h-3 w-3" /> {m.email || 'N/A'}</div>
-                      <div className="flex items-center gap-2 text-slate-500"><Phone className="h-3 w-3" /> {m.phone || 'N/A'}</div>
+                      <div className="flex items-center gap-2 text-slate-500 font-bold uppercase text-[9px]"><MapPin className="h-3 w-3 text-primary" /> {m.city || 'GLOBAL'}, {m.country || 'ZAMBIA'}</div>
+                      <div className="flex items-center gap-2 text-slate-400 text-[8px] uppercase font-black"><Mail className="h-2.5 w-2.5" /> {m.email || 'SIGNAL MISSING'}</div>
                    </div>
                 </TableCell>
                 <TableCell className="text-right pr-10">
