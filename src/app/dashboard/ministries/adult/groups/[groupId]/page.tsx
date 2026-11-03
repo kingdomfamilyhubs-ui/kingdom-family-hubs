@@ -37,7 +37,11 @@ import {
   Save,
   ClipboardList,
   TrendingUp,
-  Activity
+  Activity,
+  Layout,
+  Flame,
+  Globe,
+  ShieldAlert
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
