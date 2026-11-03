@@ -315,6 +315,18 @@ export default function AdultGroupManagementPortal() {
 
   if (groupLoading) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>;
 
+  if (!group) return (
+    <div className="flex flex-col items-center justify-center py-40 gap-6 text-center px-6">
+       <div className="h-24 w-24 rounded-[3rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
+         <ShieldAlert className="h-10 w-10 text-slate-200 opacity-20" />
+       </div>
+       <h3 className="text-2xl font-black uppercase italic text-slate-900">Sector Coordinate Missing</h3>
+       <Button onClick={() => router.push('/dashboard/ministries/adult/groups')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest">
+         <ChevronLeft className="h-4 w-4 mr-2" /> Back to Roster
+       </Button>
+    </div>
+  );
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="flex items-center justify-between px-2">
@@ -450,7 +462,7 @@ export default function AdultGroupManagementPortal() {
                 </h3>
                 <Input type="date" value={attendanceDate} onChange={e => setAttendanceDate(e.target.value)} className="w-full md:w-48 rounded-xl h-11" />
              </div>
-             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
+             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
                 <Table>
                    <TableHeader className="bg-slate-50/50">
                       <TableRow>
@@ -506,7 +518,7 @@ export default function AdultGroupManagementPortal() {
                   <Card key={m.id} className="rounded-3xl bg-white p-6 border border-slate-100 shadow-sm flex items-center justify-between">
                      <div className="flex items-center gap-6">
                         <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-primary"><Calendar className="h-6 w-6" /></div>
-                        <div><h4 className="font-black uppercase italic text-sm">{m.title}</h4><p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{m.date} @ {m.time}</p></div>
+                        <div><h4 className="font-black uppercase italic text-sm">{m.title}</h4><p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{m.date} • {m.time}</p></div>
                      </div>
                      <Button variant="ghost" size="sm" className="h-9 rounded-xl font-black uppercase text-[8px] bg-slate-50 px-4">View Agenda</Button>
                   </Card>
