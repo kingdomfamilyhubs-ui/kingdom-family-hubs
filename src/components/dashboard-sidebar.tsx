@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -53,7 +54,9 @@ import {
   ArrowUpRight,
   FileBox,
   Box,
-  ShoppingBag
+  ShoppingBag,
+  BabyIcon,
+  Smile
 } from "lucide-react";
 
 import {
@@ -134,6 +137,15 @@ export function DashboardSidebar() {
         { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints, perspectives: ["VISITOR"] },
         { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap, perspectives: ["VISITOR"] },
         { name: "international_visitors", href: "/dashboard/visitor-centre/international", icon: Globe, perspectives: ["VISITOR"] },
+      ]
+    },
+    {
+      title: "Ministry Management",
+      perspectives: ["CHURCH", "HUB"],
+      items: [
+        { name: "Adult Ministry", href: "/dashboard/ministries/adult", icon: User, perspectives: ["CHURCH", "HUB"] },
+        { name: "Youth Ministry", href: "/dashboard/ministries/youth", icon: Smile, perspectives: ["CHURCH", "HUB"] },
+        { name: "Kids Ministry", href: "/dashboard/ministries/kids", icon: BabyIcon, perspectives: ["CHURCH", "HUB"] },
       ]
     },
     {

@@ -33,24 +33,78 @@
       },
       "required": ["id", "fullName", "accountType", "createdAt", "updatedAt"]
     },
-    "LiveSession": {
-      "title": "Live Session",
-      "description": "Metadata for a real-time broadcast signal within the hub grid.",
+    "AdultMember": {
+      "title": "Adult Ministry Member",
+      "description": "An adult member of the church grid.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "hostId": { "type": "string" },
-        "hostName": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "status": { "type": "string", "enum": ["SCHEDULED", "LIVE", "ENDED"] },
-        "type": { "type": "string", "enum": ["WEBRTC", "EXTERNAL"] },
-        "targetNetwork": { "type": "string", "enum": ["GLOBAL", "KIDS", "ROYAL_TV", "TRAINING", "PODCAST", "HEALING", "AUDIO_IMPARTATION"] },
-        "externalUrl": { "type": "string" },
-        "viewerCount": { "type": "number" },
-        "likes": { "type": "array", "items": { "type": "string" } },
+        "churchId": { "type": "string" },
+        "ministryId": { "type": "string", "enum": ["adult"] },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "membershipStatus": { "type": "string", "enum": ["visitor", "new", "active", "inactive"] },
+        "groupIds": { "type": "array", "items": { "type": "string" } },
+        "joinedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "YouthMember": {
+      "title": "Youth Ministry Member",
+      "description": "A youth member (minor or young adult) of the grid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "churchId": { "type": "string" },
+        "ministryId": { "type": "string", "enum": ["youth"] },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date-time" },
+        "ageGroup": { "type": "string", "enum": ["junior", "senior", "young-adult"] },
+        "guardianIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Child": {
+      "title": "Kids Ministry Child",
+      "description": "A child registered in the Kids Ministry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date-time" },
+        "guardianIds": { "type": "array", "items": { "type": "string" } },
+        "medicalInfo": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      }
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Presence verification for a ministry event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "memberId": { "type": "string" },
+        "ministryId": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent", "excused"] },
+        "recordedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "RoleAssignment": {
+      "title": "Ministry Role Assignment",
+      "description": "Assigns a specific role to a user within a ministry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "ministryId": { "type": "string" },
+        "role": { "type": "string" },
+        "active": { "type": "boolean" },
+        "assignedBy": { "type": "string" }
       }
     }
   },
@@ -59,9 +113,10 @@
   },
   "firestore": {
     "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Core identity and account status." },
-    "/liveSessions/{sessionId}": { "schema": { "$ref": "#/entities/LiveSession" }, "description": "Active and scheduled broadcast signals." },
-    "/liveSessions/{sessionId}/messages/{msgId}": { "schema": { "type": "object" }, "description": "Live chat signals." },
-    "/liveSessions/{sessionId}/reactions/{reactId}": { "schema": { "type": "object" }, "description": "Real-time floating reactions." },
-    "/liveSessions/{sessionId}/participants/{userId}": { "schema": { "type": "object" }, "description": "Presence tracking for broadcasts." }
+    "/churches/{churchId}/ministries/adult/members/{memberId}": { "schema": { "$ref": "#/entities/AdultMember" }, "description": "Adult ministry members." },
+    "/churches/{churchId}/ministries/youth/members/{memberId}": { "schema": { "$ref": "#/entities/YouthMember" }, "description": "Youth ministry members." },
+    "/churches/{churchId}/ministries/kids/children/{childId}": { "schema": { "$ref": "#/entities/Child" }, "description": "Kids ministry children." },
+    "/churches/{churchId}/ministries/{ministryId}/attendance/{recordId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Ministry attendance logs." },
+    "/churches/{churchId}/roleAssignments/{assignmentId}": { "schema": { "$ref": "#/entities/RoleAssignment" }, "description": "Access control assignments." }
   }
 }
