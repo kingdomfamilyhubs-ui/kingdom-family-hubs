@@ -7,24 +7,7 @@
  * Includes Simulation Protocol for prototype environments.
  */
 
-import * as admin from 'firebase-admin';
-
-// Initialize Admin SDK lazily
-function getAdminAuth() {
-  if (!admin.apps.length) {
-    try {
-      // In App Hosting / Vercel, this uses default credentials
-      admin.initializeApp();
-    } catch (e) {
-      console.warn("[ADMIN_AUTH] Auto-initialization failed. High-level signals restricted.");
-    }
-  }
-  try {
-    return admin.auth();
-  } catch (e) {
-    return null;
-  }
-}
+import { adminAuth } from "@/lib/firebase/admin";
 
 /**
  * Direct Password Override Signal
@@ -32,20 +15,15 @@ function getAdminAuth() {
 export async function adminUpdateUserPasswordAction(uid: string, password: string) {
   console.log(`[ADMIN_AUTH] Overriding password for UID: ${uid}`);
 
-  // PROTOTYPE BYPASS: If no service account is detected, we simulate success for visual integrity.
-  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS && !process.env.FIREBASE_CONFIG) {
+  // PROTOTYPE BYPASS: If no service account is detected and we aren't in a real cloud env, simulate.
+  if (!process.env.FIREBASE_PROJECT_ID && !process.env.FIREBASE_CONFIG && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     console.warn("[ADMIN_AUTH] No secure admin coordinate found. SIMULATING SUCCESS.");
     await new Promise(resolve => setTimeout(resolve, 800));
     return { success: true, simulated: true };
   }
 
-  const auth = getAdminAuth();
-  if (!auth) {
-    return { success: false, error: "Administrative grid off-line." };
-  }
-
   try {
-    await auth.updateUser(uid, { password });
+    await adminAuth.updateUser(uid, { password });
     return { success: true };
   } catch (e: any) {
     console.error("[ADMIN_AUTH_ERROR]", e);
@@ -59,17 +37,14 @@ export async function adminUpdateUserPasswordAction(uid: string, password: strin
 export async function adminCreateCitizenAuthAction(email: string, password: string, displayName: string) {
   console.log(`[ADMIN_AUTH] Creating new citizen auth: ${email}`);
 
-  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS && !process.env.FIREBASE_CONFIG) {
+  if (!process.env.FIREBASE_PROJECT_ID && !process.env.FIREBASE_CONFIG && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     console.warn("[ADMIN_AUTH] Simulation Active. Auth record simulated.");
     await new Promise(resolve => setTimeout(resolve, 800));
     return { success: true, uid: `SIM-${Math.random().toString(36).substring(7).toUpperCase()}`, simulated: true };
   }
 
-  const auth = getAdminAuth();
-  if (!auth) return { success: false, error: "Administrative grid off-line." };
-
   try {
-    const userRecord = await auth.createUser({
+    const userRecord = await adminAuth.createUser({
       email,
       password,
       displayName,
