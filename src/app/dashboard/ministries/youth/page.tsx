@@ -28,10 +28,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
-/**
- * Youth Ministry Command Terminal
- * Tactical oversight for the next generation of Kingdom intercessors.
- */
 export default function YouthMinistryDashboard() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -120,16 +116,37 @@ export default function YouthMinistryDashboard() {
         <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-50">
            <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
              <Calendar className="h-6 w-6 text-purple-600" />
-             Youth Programs
+             Administrative Actions
            </h3>
-           <div className="space-y-4">
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between group cursor-pointer hover:bg-purple-50 transition-all">
-                 <div className="space-y-1">
-                    <p className="text-sm font-black uppercase italic">Midnight Intercession</p>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase">FRIDAY • 11:30 PM</p>
-                 </div>
-                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-purple-600 transition-all" />
-              </div>
+           <div className="grid grid-cols-2 gap-4">
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/youth/groups')}
+                variant="ghost" 
+                className="h-16 rounded-2xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100 text-primary"
+              >
+                Manage Groups
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/youth/attendance')}
+                variant="ghost" 
+                className="h-16 rounded-2xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Log Attendance
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/youth/reports')}
+                variant="ghost" 
+                className="h-16 rounded-2xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Generate Reports
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/youth/settings')}
+                variant="ghost" 
+                className="h-16 rounded-2xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Ministry Settings
+              </Button>
            </div>
         </Card>
       </div>

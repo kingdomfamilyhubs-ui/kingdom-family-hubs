@@ -28,10 +28,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
-/**
- * Kids Ministry Command Terminal
- * Safeguarding-first oversight for raise Kingdom Heroes.
- */
 export default function KidsMinistryDashboard() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -106,11 +102,37 @@ export default function KidsMinistryDashboard() {
         <Card className="lg:col-span-4 rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-50">
            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-red-600">
              <ShieldAlert className="h-6 w-6" />
-             Safeguarding
+             Administrative Actions
            </h3>
-           <div className="space-y-6">
-              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"Authorized personnel only. Access safeguarded dossiers and medical intelligence."</p>
-              <Button variant="outline" className="w-full h-12 rounded-xl border-2 text-[9px] font-black uppercase shadow-sm">Enter Secure Portal</Button>
+           <div className="grid grid-cols-1 gap-3">
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/kids/groups')}
+                variant="ghost" 
+                className="h-12 rounded-xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100 text-primary"
+              >
+                Manage Classes
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/kids/attendance')}
+                variant="ghost" 
+                className="h-12 rounded-xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Log Attendance
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/kids/reports')}
+                variant="ghost" 
+                className="h-12 rounded-xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Generate Reports
+              </Button>
+              <Button 
+                onClick={() => router.push('/dashboard/ministries/kids/settings')}
+                variant="ghost" 
+                className="h-12 rounded-xl bg-slate-50 border border-slate-100 text-[9px] font-black uppercase tracking-widest hover:bg-slate-100"
+              >
+                Ministry Settings
+              </Button>
            </div>
         </Card>
 
@@ -120,11 +142,16 @@ export default function KidsMinistryDashboard() {
               <div className="space-y-4">
                  <Badge className="bg-emerald-600 text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg">Checkout System</Badge>
                  <h3 className="text-3xl font-black uppercase italic leading-none">Secure Collection</h3>
-                 <p className="text-slate-400 text-sm italic font-medium max-w-xl leading-relaxed">"Verify authorized pickup identity and close active attendance sessions using the institutional collect code protocol."</p>
+                 <p className="text-slate-400 text-sm italic font-medium max-xl:max-w-xl leading-relaxed">"Verify authorized pickup identity and close active attendance sessions using the institutional collect code protocol."</p>
               </div>
-              <Button onClick={() => router.push('/dashboard/ministries/kids/children')} className="h-16 px-10 bg-white text-emerald-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all">
-                 Authorize Child Collection <ChevronRight className="ml-2 h-4 w-4" />
-              </Button>
+              <div className="flex gap-4">
+                <Button onClick={() => router.push('/dashboard/ministries/kids/check-in')} className="h-16 px-10 bg-white text-emerald-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all">
+                  Check-In
+                </Button>
+                <Button onClick={() => router.push('/dashboard/ministries/kids/check-out')} className="h-16 px-10 bg-emerald-600 text-white hover:bg-emerald-700 rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all">
+                  Check-Out
+                </Button>
+              </div>
            </div>
         </Card>
       </div>

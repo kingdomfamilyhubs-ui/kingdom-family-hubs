@@ -1,0 +1,189 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { 
+  ChevronLeft, 
+  Plus, 
+  Search, 
+  Loader2, 
+  Trash2, 
+  Users, 
+  ShieldCheck,
+  Edit3,
+  MapPin,
+  Clock,
+  Layers,
+  Zap
+} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { AutoTranslate } from "@/components/auto-translate";
+import { cn } from "@/lib/utils";
+
+const CHURCH_ID = "global-grid";
+
+export default function AdultGroupsRoster() {
+  const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    leaderName: "",
+    location: "Online",
+    meetingTime: "18:00"
+  });
+
+  const groupsQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`), orderBy("name", "asc")) : null,
+    [firestore]
+  );
+  const { data: groups, isLoading } = useCollection(groupsQuery);
+
+  const handleAddGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firestore || !user) return;
+    setSubmitting(true);
+    
+    try {
+      const groupId = doc(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`)).id;
+      setDocumentNonBlocking(doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId), {
+        ...form,
+        id: groupId,
+        churchId: CHURCH_ID,
+        ministryId: "adult",
+        memberCount: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        createdBy: user.uid
+      }, { merge: true });
+
+      toast({ title: "Group Established", description: `${form.name} is now active in the grid.` });
+      setIsAdding(false);
+      setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Operation Failed" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm("Confirm termination of this group signal?")) return;
+    deleteDocumentNonBlocking(doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, id));
+    toast({ title: "Signal Rescinded" });
+  };
+
+  const filteredGroups = (groups || []).filter(g => 
+    g.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    g.leaderName?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
+      <header className="space-y-4 px-1">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-1">
+            <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 mb-4" onClick={() => router.push('/dashboard/ministries/adult')}>
+              <ChevronLeft className="h-4 w-4 mr-2" /> Back
+            </Button>
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+              <Layers className="h-5 w-5" />
+              Sector Roster
+            </div>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Adult Groups</h2>
+          </div>
+          
+          <Dialog open={isAdding} onOpenChange={setIsAdding}>
+            <DialogTrigger asChild>
+              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                <Plus className="h-4 w-4 mr-2 text-primary" /> Establish Group
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-black uppercase italic">New Group Signal</DialogTitle>
+                <DialogDescription className="text-slate-500">Create a new specialized cohort within the Adult Ministry.</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddGroup} className="space-y-6 pt-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Group Name</Label>
+                  <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. Wednesday Warriors" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Group Leader</Label>
+                  <Input required value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Location</Label><Input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Meeting Time</Label><Input type="time" value={form.meetingTime} onChange={e => setForm({...form, meetingTime: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
+                  <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl text-white text-xs h-24" />
+                </div>
+                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 mr-2 text-primary" />}
+                  Finalize Induction
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="relative group pt-4">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Input placeholder="Scan groups by name or leader..." className="h-14 bg-white border-slate-100 rounded-2xl pl-12 shadow-sm text-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-1">
+        {isLoading ? (
+          <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
+        ) : filteredGroups.length === 0 ? (
+          <Card className="col-span-full py-24 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+             <p className="text-[10px] font-black uppercase text-slate-400">No active group signals detected.</p>
+          </Card>
+        ) : filteredGroups.map(g => (
+          <Card key={g.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-8 space-y-6 hover:shadow-xl transition-all border border-slate-50 group">
+             <div className="flex justify-between items-start">
+                <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner group-hover:bg-primary group-hover:text-white transition-all">
+                  <Users className="h-7 w-7" />
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(g.id)} className="text-slate-200 hover:text-red-500 rounded-xl">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+             </div>
+             <div className="space-y-1">
+                <h4 className="text-xl font-black uppercase italic text-slate-900 leading-tight truncate"><AutoTranslate>{g.name}</AutoTranslate></h4>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Leader: {g.leaderName}</p>
+             </div>
+             <div className="pt-4 border-t border-slate-50 grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-500"><MapPin className="h-3 w-3" /> {g.location}</div>
+                <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-500"><Clock className="h-3 w-3" /> {g.meetingTime}</div>
+             </div>
+             <Button className="w-full h-11 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] gap-2">
+                Open Group Portal <ChevronRight className="h-3.5 w-3.5" />
+             </Button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
