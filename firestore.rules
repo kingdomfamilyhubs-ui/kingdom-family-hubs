@@ -47,13 +47,13 @@ service cloud.firestore {
       allow read: if validMinistry(ministryId)
         && (hasMinistryAccess(churchId, ministryId) || isAdmin());
 
-      // Writes must be implemented with role-specific permissions via Admin SDK.
-      allow create, update, delete: if false;
+      allow create, update, delete: if validMinistry(ministryId)
+        && (hasMinistryAccess(churchId, ministryId) || isAdmin());
     }
 
     match /churches/{churchId}/roleAssignments/{assignmentId} {
       allow read: if isSignedIn() && (isOwner(assignmentId) || isAdmin());
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     // ======================================================
