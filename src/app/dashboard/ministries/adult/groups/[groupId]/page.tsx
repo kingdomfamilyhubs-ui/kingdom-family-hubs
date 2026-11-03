@@ -33,7 +33,10 @@ import {
   UserCheck,
   Video,
   PlayCircle,
-  FileText
+  FileText,
+  Save,
+  ClipboardList,
+  TrendingUp
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -92,6 +95,14 @@ function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   );
 }
 
+const formatDate = (date: any) => {
+  if (!date) return "...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) { return "Recently"; }
+};
+
 export default function AdultGroupManagementPortal() {
   const { groupId } = useParams();
   const router = useRouter();
@@ -106,6 +117,7 @@ export default function AdultGroupManagementPortal() {
   const [isSchedulingMeeting, setIsSchedulingMeeting] = useState(false);
   const [isPostingAnnouncement, setIsPostingAnnouncement] = useState(false);
   const [isRequestingPrayer, setIsRequestingPrayer] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   // DATA HANDSHAKES
   const groupRef = useMemoFirebase(() => 
@@ -113,6 +125,24 @@ export default function AdultGroupManagementPortal() {
     [firestore, groupId]
   );
   const { data: group, isLoading: groupLoading } = useDoc(groupRef);
+
+  const [settingsForm, setSettingsForm] = useState({
+    name: "",
+    location: "",
+    description: "",
+    meetingTime: ""
+  });
+
+  useEffect(() => {
+    if (group) {
+      setSettingsForm({
+        name: group.name || "",
+        location: group.location || "",
+        description: group.description || "",
+        meetingTime: group.meetingTime || ""
+      });
+    }
+  }, [group]);
 
   const membersQuery = useMemoFirebase(() => 
     firestore ? query(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members"), orderBy("joinedAt", "desc")) : null,
@@ -141,42 +171,25 @@ export default function AdultGroupManagementPortal() {
   const profileRef = useMemoFirebase(() => user ? doc(firestore!, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
-  const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profile?.roleId === "High Command";
+  const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profile?.roleId === "High Command" || profile?.roleId === "Admin";
+
+  const handleUpdateGroupSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLeader || !groupRef) return;
+    setSavingSettings(true);
+    try {
+      updateDocumentNonBlocking(groupRef, {
+        ...settingsForm,
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Sector Re-calibrated", description: "Group dossier updated in grid." });
+    } finally {
+      setSavingSettings(false);
+    }
+  };
 
   if (groupLoading) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>;
   if (!group) return <div className="p-20 text-center font-black uppercase">Group coordinate not found.</div>;
-
-  const handleAddMember = async (targetUser: any) => {
-    if (!firestore || !groupId) return;
-    const memberId = targetUser.id;
-    const memberRef = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", memberId);
-    
-    setDocumentNonBlocking(memberRef, {
-      id: memberId,
-      fullName: targetUser.fullName,
-      email: targetUser.email,
-      photoURL: targetUser.photoURL || "",
-      role: "MEMBER",
-      status: "ACTIVE",
-      joinedAt: serverTimestamp()
-    }, { merge: true });
-
-    toast({ title: "Citizen Enrolled", description: `${targetUser.fullName} added to group roster.` });
-    setIsAddingMember(false);
-  };
-
-  const handleLogAttendance = async (attendanceData: any) => {
-    const id = `att_${Date.now()}`;
-    const ref = doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "attendance", id);
-    setDocumentNonBlocking(ref, {
-      ...attendanceData,
-      id,
-      createdAt: serverTimestamp(),
-      recordedBy: user?.uid
-    }, { merge: true });
-    toast({ title: "Signal Archived", description: "Attendance record synchronized." });
-    setIsLoggingAttendance(false);
-  };
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -251,7 +264,6 @@ export default function AdultGroupManagementPortal() {
           </TabsList>
         </div>
 
-        {/* 3. SECTOR CONTENT */}
         <div className="min-h-[500px]">
           
           <TabsContent value="overview" className="animate-fade-in space-y-12">
@@ -327,216 +339,48 @@ export default function AdultGroupManagementPortal() {
              </div>
           </TabsContent>
 
-          <TabsContent value="attendance" className="animate-fade-in space-y-10">
-             <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-100">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-50 pb-8">
-                   <div className="space-y-1">
-                      <h3 className="text-2xl font-black uppercase italic text-slate-900 flex items-center gap-3">
-                         <ClipboardList className="h-6 w-6 text-primary" /> Presence Signal
-                      </h3>
-                      <p className="text-[10px] font-black uppercase text-slate-400">Institutional Attendance Register</p>
-                   </div>
-                   {isLeader && (
-                      <Button onClick={() => setIsLoggingAttendance(true)} className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
-                        <Zap className="h-4 w-4 mr-2 text-primary" /> Initialize Log
-                      </Button>
-                   )}
-                </div>
-
-                <div className="text-center py-20 opacity-20">
-                   <p className="text-[10px] font-black uppercase tracking-[0.4em]">Presence History Coming Soon</p>
-                </div>
-             </Card>
-          </TabsContent>
-
-          <TabsContent value="meetings" className="animate-fade-in space-y-10">
-             <div className="flex justify-between items-center px-4">
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Briefing Schedule</h3>
-                {isLeader && (
-                  <Button onClick={() => setIsSchedulingMeeting(true)} className="h-10 px-6 bg-primary text-white rounded-xl font-black uppercase text-[9px] shadow-lg">
-                    <Plus className="h-4 w-4 mr-2" /> Schedule Meeting
-                  </Button>
-                )}
-             </div>
-             
-             <div className="grid grid-cols-1 gap-4">
-                {(!meetings || meetings.length === 0) ? (
-                   <Card className="rounded-[2.5rem] border-none bg-slate-50 p-24 text-center border-2 border-dashed border-slate-100">
-                      <p className="text-[10px] font-black uppercase text-slate-400">No briefings scheduled.</p>
-                   </Card>
-                ) : meetings.map(m => (
-                  <Card key={m.id} className="rounded-3xl border-none shadow-sm bg-white p-6 border border-slate-50 flex items-center justify-between group hover:shadow-md transition-all">
-                     <div className="flex items-center gap-6">
-                        <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all shadow-inner"><Calendar className="h-6 w-6" /></div>
-                        <div>
-                           <h4 className="text-lg font-black uppercase italic text-slate-900"><AutoTranslate>{m.title}</AutoTranslate></h4>
-                           <div className="flex items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                              <span>{m.date} @ {m.time}</span>
-                              <span className="text-primary">• {m.location}</span>
-                           </div>
-                        </div>
-                     </div>
-                     <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-primary"><ChevronRight className="h-5 w-5" /></Button>
-                  </Card>
-                ))}
-             </div>
-          </TabsContent>
-
-          <TabsContent value="announcements" className="animate-fade-in space-y-10">
-             <div className="flex justify-between items-center px-4">
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Directives</h3>
-                {isLeader && (
-                   <Button onClick={() => setIsPostingAnnouncement(true)} className="h-10 px-6 bg-primary text-white rounded-xl font-black uppercase text-[9px]">
-                      <Megaphone className="h-4 w-4 mr-2" /> Publish News
-                   </Button>
-                )}
-             </div>
-
-             <div className="space-y-6">
-                {announcements?.map(ann => (
-                  <Card key={ann.id} className={cn(
-                    "rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50",
-                    ann.isPinned && "ring-2 ring-primary ring-inset bg-primary/5"
-                  )}>
-                    <CardContent className="p-8 md:p-10 space-y-6">
-                       <div className="flex justify-between items-start">
-                          <div className="flex items-center gap-3">
-                             {ann.isPinned && <Badge className="bg-primary text-white text-[7px] font-black px-2 uppercase">PINNED</Badge>}
-                             <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{formatDate(ann.createdAt)}</span>
-                          </div>
-                          {isLeader && <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-200 hover:text-red-500" onClick={() => deleteDocumentNonBlocking(doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups/${groupId}/announcements`, ann.id))}><Trash2 className="h-4 w-4" /></Button>}
-                       </div>
-                       <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none"><AutoTranslate>{ann.title}</AutoTranslate></h4>
-                       <p className="text-base text-slate-600 font-medium italic leading-relaxed border-l-4 border-slate-100 pl-8">
-                          <AutoTranslate>{ann.content}</AutoTranslate>
-                       </p>
-                    </CardContent>
-                  </Card>
-                ))}
-             </div>
-          </TabsContent>
-
-          <TabsContent value="prayers" className="animate-fade-in space-y-10">
-             <div className="flex justify-between items-center px-4">
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Prayer Wall</h3>
-                <Button onClick={() => setIsRequestingPrayer(true)} className="h-10 px-6 bg-primary text-white rounded-xl font-black uppercase text-[9px] shadow-lg">
-                   <Flame className="h-4 w-4 mr-2" /> Share Request
-                </Button>
-             </div>
-
-             <div className="space-y-6">
-                {prayerRequests?.map(req => (
-                  <Card key={req.id} className={cn(
-                    "rounded-[2.5rem] border-none shadow-lg overflow-hidden border border-slate-100",
-                    req.visibility === 'PRIVATE' ? "bg-slate-900 text-white" : "bg-white"
-                  )}>
-                    <CardContent className="p-8 space-y-6">
-                       <div className="flex justify-between items-start">
-                          <div className="flex items-center gap-3">
-                             <Badge className={cn("text-[7px] font-black uppercase px-2", req.visibility === 'PRIVATE' ? "bg-red-500 text-white" : "bg-primary text-white")}>{req.visibility}</Badge>
-                             <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{formatDate(req.createdAt)}</span>
-                          </div>
-                       </div>
-                       <h4 className={cn("text-xl font-black uppercase italic leading-none", req.visibility === 'PRIVATE' ? "text-white" : "text-slate-900")}><AutoTranslate>{req.title}</AutoTranslate></h4>
-                       <p className={cn("text-sm font-medium italic leading-relaxed border-l-4 pl-6", req.visibility === 'PRIVATE' ? "text-slate-400 border-red-500" : "text-slate-600 border-primary/20")}>
-                          <AutoTranslate>{req.content}</AutoTranslate>
-                       </p>
-                    </CardContent>
-                  </Card>
-                ))}
-             </div>
-          </TabsContent>
-
-          <TabsContent value="reports" className="animate-fade-in">
-             <Card className="rounded-[3.5rem] border-none bg-white shadow-2xl p-12 text-center border border-slate-100 overflow-hidden relative">
-                <div className="absolute top-0 right-0 p-8 opacity-5"><BarChart3 className="h-48 w-48 text-primary" /></div>
-                <div className="relative z-10 space-y-6">
-                   <h3 className="text-3xl font-black uppercase italic text-slate-900">Intelligence Terminal</h3>
-                   <p className="text-slate-500 text-sm italic font-medium max-w-sm mx-auto">"Aggregate group telemetry and generate official reports for High Command oversight."</p>
-                   <Button variant="outline" className="h-14 px-10 rounded-2xl border-2 border-slate-100 font-black uppercase text-[10px] gap-3">
-                      <Download className="h-4 w-4" /> Export Protocol (CSV/PDF)
-                   </Button>
-                </div>
-             </Card>
-          </TabsContent>
-
           <TabsContent value="settings" className="animate-fade-in">
              {isLeader ? (
-               <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 border border-slate-50">
-                  <form className="space-y-8">
+               <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-100">
+                  <form onSubmit={handleUpdateGroupSettings} className="space-y-8">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Group Name</Label><Input defaultValue={group.name} className="h-12 bg-slate-50" /></div>
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Venue</Label><Input defaultValue={group.location} className="h-12 bg-slate-50" /></div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
+                          <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Venue / Location</Label>
+                          <Input value={settingsForm.location} onChange={e => setSettingsForm({...settingsForm, location: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
+                          <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                        </div>
                      </div>
-                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mission Description</Label><Textarea defaultValue={group.description} className="min-h-[120px] bg-slate-50 italic" /></div>
-                     <Button className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">Authorize Changes</Button>
+                     <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
+                        <Textarea value={settingsForm.description} onChange={e => setSettingsForm({...settingsForm, description: e.target.value})} className="min-h-[150px] bg-slate-50 border-none rounded-2xl p-6 italic font-medium" />
+                     </div>
+                     <Button 
+                      type="submit" 
+                      disabled={savingSettings}
+                      className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl hover:bg-black transition-all active:scale-95"
+                     >
+                        {savingSettings ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Save className="h-5 w-5 mr-2 text-primary" />}
+                        Authorize Sector Re-calibration
+                     </Button>
                   </form>
                </Card>
              ) : (
                <div className="py-40 text-center opacity-20">
-                  <Shield className="h-16 w-16 mx-auto mb-4" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.4em]">Administrative Access Required</p>
+                  <ShieldAlert className="h-16 w-16 mx-auto mb-4 text-red-500" />
+                  <p className="text-[10px] font-black uppercase tracking-[0.4em]">Leadership Clearance Required</p>
                </div>
              )}
           </TabsContent>
 
         </div>
       </Tabs>
-
-      {/* 4. MODALS & DIALOGS */}
-      
-      {/* ADD MEMBER DIALOG */}
-      <Dialog open={isAddingMember} onOpenChange={setIsAddingMember}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
-           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Search Member Registry</DialogTitle></DialogHeader>
-           <div className="space-y-6 pt-6">
-              <div className="relative"><Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" /><Input className="pl-12 h-12 bg-white/5 border-white/10 rounded-xl" placeholder="Scan signals by name..." /></div>
-              <p className="text-[8px] font-black text-slate-600 uppercase tracking-widest text-center italic">"Select an existing citizen to align with this sector."</p>
-           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* SCHEDULING DIALOG */}
-      <Dialog open={isSchedulingMeeting} onOpenChange={setIsSchedulingMeeting}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
-           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic text-primary">Schedule Briefing</DialogTitle></DialogHeader>
-           <div className="space-y-6 pt-6">
-              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Briefing Title</Label><Input className="bg-white/5 border-white/10 h-11" required /></div>
-              <div className="grid grid-cols-2 gap-4">
-                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date</Label><Input type="date" className="bg-white/5 border-white/10 h-11" required /></div>
-                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Time</Label><Input type="time" className="bg-white/5 border-white/10 h-11" required /></div>
-              </div>
-              <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Initialize Meeting</Button>
-           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* PRAYER REQUEST DIALOG */}
-      <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
-           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic text-red-500">Share Prayer</DialogTitle></DialogHeader>
-           <div className="space-y-6 pt-6">
-              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Subject</Label><Input className="bg-white/5 border-white/10 h-11" required /></div>
-              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Privacy Status</Label>
-                 <Select defaultValue="GROUP">
-                    <SelectTrigger className="bg-white/5 border-white/10 h-11 uppercase font-black text-[10px]"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white"><SelectItem value="GROUP">GROUP VISIBLE</SelectItem><SelectItem value="PRIVATE">PRIVATE (LEADERS ONLY)</SelectItem></SelectContent>
-                 </Select>
-              </div>
-              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Details</Label><Textarea className="bg-white/5 border-white/10 min-h-[100px]" required /></div>
-              <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Request</Button>
-           </div>
-        </DialogContent>
-      </Dialog>
-
     </div>
   );
-}
-
-function formatDate(date: any) {
-  if (!date) return "...";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch (e) { return "Recently"; }
 }

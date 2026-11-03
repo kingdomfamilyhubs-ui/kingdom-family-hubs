@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 const CHURCH_ID = "global-grid";
 
@@ -34,8 +35,9 @@ export default function AdultMinistrySettings() {
   const { toast } = useToast();
   
   const [loading, setLoading] = useState(false);
+  // CORRECTED: Even number of segments (6)
   const settingsRef = useMemoFirebase(() => 
-    firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult`, "settings") : null,
+    firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult/settings`, "config") : null,
     [firestore]
   );
   const { data: settings, isLoading } = useDoc(settingsRef);
@@ -61,11 +63,13 @@ export default function AdultMinistrySettings() {
         updatedAt: serverTimestamp(),
         updatedBy: user?.uid
       }, { merge: true });
-      toast({ title: "Grid Re-calibrated", description: "Sector settings successfully synchronized." });
+      toast({ title: "Grid Re-calibrated", description: "Adult sector settings successfully synchronized." });
     } finally {
       setLoading(false);
     }
   };
+
+  if (isLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" /></div>;
 
   return (
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
@@ -111,14 +115,22 @@ export default function AdultMinistrySettings() {
                      <span className="text-[8px] font-black text-slate-400 uppercase">Signal Status</span>
                      <p className="text-sm font-black uppercase italic">Ministry Active</p>
                   </div>
-                  <input type="checkbox" checked={form.isActive} onChange={e => setForm({...form, isActive: e.target.checked})} className="h-5 w-5 rounded-full border-slate-300" />
+                  <Switch 
+                    checked={form.isActive} 
+                    onCheckedChange={v => setForm({...form, isActive: v})}
+                    className="data-[state=checked]:bg-emerald-500"
+                  />
                </div>
                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                   <div className="space-y-1">
                      <span className="text-[8px] font-black text-slate-400 uppercase">Recruitment</span>
                      <p className="text-sm font-black uppercase italic">Open Enrollment</p>
                   </div>
-                  <input type="checkbox" checked={form.recruitmentOpen} onChange={e => setForm({...form, recruitmentOpen: e.target.checked})} className="h-5 w-5 rounded-full border-slate-300" />
+                  <Switch 
+                    checked={form.recruitmentOpen} 
+                    onCheckedChange={v => setForm({...form, recruitmentOpen: v})}
+                    className="data-[state=checked]:bg-primary"
+                  />
                </div>
             </div>
 
