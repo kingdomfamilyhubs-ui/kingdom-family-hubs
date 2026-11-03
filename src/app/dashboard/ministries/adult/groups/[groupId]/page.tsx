@@ -36,7 +36,8 @@ import {
   FileText,
   Save,
   ClipboardList,
-  TrendingUp
+  TrendingUp,
+  Activity
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -346,7 +347,7 @@ export default function AdultGroupManagementPortal() {
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
-                          <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase" />
+                          <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic" />
                         </div>
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Venue / Location</Label>
