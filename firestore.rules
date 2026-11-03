@@ -143,13 +143,12 @@ service cloud.firestore {
     match /bible_studies/{studyId} {
       allow read: if isSignedIn();
       allow create: if isAdmin();
-      allow update: if isSignedIn(); // Allow joining/leaving groups via memberIds array
-      allow delete: if isAdmin();
+      allow update: if isSignedIn(); 
 
       match /articles/{articleId} {
         allow read: if isSignedIn();
         allow write: if isAdmin();
-        allow update: if isSignedIn(); // For likes (arrayUnion/arrayRemove)
+        allow update: if isSignedIn(); 
 
         match /comments/{commentId} {
           allow read: if isSignedIn();
@@ -167,16 +166,73 @@ service cloud.firestore {
       match /polls/{pollId} {
         allow read: if isSignedIn();
         allow create: if isAdmin();
-        allow update: if isSignedIn(); // Allow voting
+        allow update: if isSignedIn(); 
         allow delete: if isAdmin();
       }
 
       match /qa/{qaId} {
         allow read: if isSignedIn();
         allow create: if isSignedIn();
-        allow update: if isAdmin(); // For providing answers
+        allow update: if isAdmin(); 
         allow delete: if isOwner(resource.data.userId) || isAdmin();
       }
+    }
+
+    // ======================================================
+    // MENTORSHIP HUB
+    // ======================================================
+
+    match /mentorship_programs/{trackId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+
+      match /resources/{resId} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+        
+        match /comments/{commentId} {
+          allow read: if isSignedIn();
+          allow create: if isSignedIn();
+          allow delete: if isOwner(resource.data.userId) || isAdmin();
+        }
+      }
+
+      match /forum/{postId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /mentorship_articles/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+      allow update: if isSignedIn();
+      match /comments/{cid} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isOwner(resource.data.userId) || isAdmin();
+      }
+    }
+
+    match /mentorship_discussions/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /mentorship_polls/{id} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /mentorship_qa/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
     }
 
     // ======================================================
@@ -272,6 +328,7 @@ service cloud.firestore {
     match /hubs/{hubId} {
       allow read: if true;
       allow write: if isAdmin();
+      allow update: if isSignedIn();
     }
     
     match /visitors/{visitorId} {
@@ -358,7 +415,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // MISSION & LOGISTICS GRID (NEW)
+    // MISSION & LOGISTICS GRID 
     // ======================================================
 
     match /church_programs/{id} {
@@ -394,6 +451,7 @@ service cloud.firestore {
     match /leadership_articles/{id} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
+      allow update: if isSignedIn();
       
       match /comments/{commentId} {
         allow read: if isSignedIn();
@@ -405,6 +463,7 @@ service cloud.firestore {
     match /leadership_polls/{id} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
+      allow update: if isSignedIn();
     }
 
     match /leadership_qa/{id} {
@@ -412,38 +471,6 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isAdmin();
-    }
-
-    match /mentorship_programs/{id} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-      
-      match /resources/{resId} {
-        allow read: if isSignedIn();
-        allow write: if isAdmin();
-        
-        match /comments/{commentId} {
-          allow read: if isSignedIn();
-          allow create: if isSignedIn();
-          allow delete: if isOwner(resource.data.userId) || isAdmin();
-        }
-      }
-
-      match /forum/{postId} {
-        allow read: if isSignedIn();
-        allow create: if isSignedIn();
-        allow delete: if isAdmin();
-      }
-    }
-
-    match /mentorship_applications/{id} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow write: if isOwner(request.resource.data.userId) || isAdmin();
-    }
-
-    match /mentorship_requests/{id} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow write: if isOwner(request.resource.data.userId) || isAdmin();
     }
 
     match /global_library/{id} {
