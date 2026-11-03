@@ -56,7 +56,8 @@ import {
   Box,
   ShoppingBag,
   BabyIcon,
-  Smile
+  Smile,
+  User
 } from "lucide-react";
 
 import {
