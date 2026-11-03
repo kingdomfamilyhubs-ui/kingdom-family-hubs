@@ -1,16 +1,32 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, LayoutGrid, Calendar, FileText, Zap, ChevronRight, UserPlus, ShieldCheck, Loader2 } from "lucide-react";
+import { Users, LayoutGrid, Calendar, Zap, ChevronRight, UserPlus, ShieldCheck, Loader2 } from "lucide-react";
 import { useTranslation } from "@/context/LanguageContext";
-import { AutoTranslate } from "@/components/auto-translate";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
+import { collection, query, doc } from "firebase/firestore";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 /**
  * Adult Ministry Command Terminal
@@ -20,12 +36,22 @@ export default function AdultMinistryDashboard() {
   const { t } = useTranslation();
   const router = useRouter();
   const firestore = useFirestore();
+  const { user } = useUser();
+
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null, 
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const membersQuery = useMemoFirebase(() => 
     firestore ? query(collection(firestore, "churches/global-grid/ministries/adult/members")) : null,
     [firestore]
   );
   const { data: members, isLoading } = useCollection(membersQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
+                  ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   const stats = [
     { label: "Active Members", value: isLoading ? "..." : (members?.length || 0).toString(), icon: Users, color: "text-blue-500" },
@@ -47,10 +73,12 @@ export default function AdultMinistryDashboard() {
               "Discipling, equipping and deploying mature Kingdom representatives into their territories."
             </p>
           </div>
-          <Button onClick={() => router.push('/dashboard/ministries/adult/members')} className="h-14 px-8 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl gap-2 hover:bg-black transition-all">
-            <UserPlus className="h-4 w-4 text-primary" />
-            Manage Members
-          </Button>
+          {isAdmin && (
+            <Button onClick={() => router.push('/dashboard/ministries/adult/members')} className="h-14 px-8 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl gap-2 hover:bg-black transition-all">
+              <UserPlus className="h-4 w-4 text-primary" />
+              Manage Members
+            </Button>
+          )}
         </div>
       </header>
 

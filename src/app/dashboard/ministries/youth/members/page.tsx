@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -45,6 +44,24 @@ import { storeMedia } from "@/lib/media-vault";
 
 const CHURCH_ID = "global-grid";
 
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (["High Command", "Admin", "Coordinator"].includes(roleId || "")) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
+
 export default function YouthRosterTerminal() {
   const router = useRouter();
   const { user } = useUser();
@@ -75,11 +92,20 @@ export default function YouthRosterTerminal() {
     status: "active" as "active" | "inactive"
   });
 
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null, 
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   const membersQuery = useMemoFirebase(() => 
     firestore ? query(collection(firestore, `churches/${CHURCH_ID}/ministries/youth/members`), orderBy("createdAt", "desc")) : null,
     [firestore]
   );
   const { data: members, isLoading } = useCollection(membersQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "PHOTO" | "G1" | "G2") => {
     const file = e.target.files?.[0];
@@ -142,14 +168,6 @@ export default function YouthRosterTerminal() {
     m.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     m.lastName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const formatDate = (date: any) => {
-    if (!date) return "...";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    } catch (e) { return "..."; }
-  };
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">

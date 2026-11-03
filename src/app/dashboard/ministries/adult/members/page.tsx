@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -17,16 +16,12 @@ import {
   Search, 
   Loader2, 
   Trash2, 
-  UserPlus, 
-  CheckCircle2, 
+  Users, 
   ShieldCheck,
-  Users,
-  MoreVertical,
   Mail,
   Phone,
   Camera,
-  MapPin,
-  Globe
+  MapPin
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { 
@@ -41,10 +36,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
-import { cn } from "@/lib/utils";
 import { storeMedia } from "@/lib/media-vault";
 
 const CHURCH_ID = "global-grid";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (["High Command", "Admin", "Coordinator"].includes(roleId || "")) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 export default function AdultMembersRoster() {
   const router = useRouter();
@@ -71,11 +83,20 @@ export default function AdultMembersRoster() {
     status: "active" as "active" | "visitor" | "new" | "inactive"
   });
 
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null, 
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   const membersQuery = useMemoFirebase(() => 
     firestore ? query(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/members`), orderBy("lastName", "asc")) : null,
     [firestore]
   );
   const { data: members, isLoading } = useCollection(membersQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -161,7 +182,7 @@ export default function AdultMembersRoster() {
               </DialogHeader>
               <form onSubmit={handleAddMember} className="space-y-6 pt-6">
                 <div className="space-y-4 flex flex-col items-center">
-                  <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                  <div className="relative group cursor-pointer" onClick={() => !uploadingPhoto && fileInputRef.current?.click()}>
                     <SmartAvatar src={form.photoURL} fallback={<Camera className="h-6 w-6" />} className="h-24 w-24 rounded-3xl border-2 border-dashed border-white/20" />
                     {uploadingPhoto && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-3xl"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
                   </div>
@@ -237,7 +258,7 @@ export default function AdultMembersRoster() {
                         <p className="font-black uppercase italic text-sm text-slate-900 leading-none">{m.firstName} {m.lastName}</p>
                         <div className="flex items-center gap-2 mt-2">
                            <Badge variant="ghost" className="p-0 h-auto text-[7px] font-bold text-primary uppercase tracking-widest">{m.gender || 'GENDER UNKNOWN'}</Badge>
-                           <span className="text-[7px] text-slate-400 font-black uppercase tracking-widest">• DOB: {m.dateOfBirth || 'N/A'}</span>
+                           <span className="text-[7px] font-black uppercase tracking-widest text-slate-400">• DOB: {m.dateOfBirth || 'N/A'}</span>
                         </div>
                       </div>
                    </div>
