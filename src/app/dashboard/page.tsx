@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -33,7 +32,6 @@ import {
   Activity,
   LayoutGrid,
   ShieldCheck,
-  BrainCircuit,
   ShoppingBag,
   Library,
   Tv,
@@ -103,14 +101,6 @@ const COMMAND_ACTIONS = [
     color: "from-[#ff4b5c] to-[#d93a4a]",
     glow: "shadow-[0_0_40px_rgba(255,75,92,0.2)]",
     accent: "bg-[#ff4b5c]"
-  },
-  { 
-    label: "CONSULT AI", 
-    icon: BrainCircuit, 
-    href: "/dashboard/bible-companion", 
-    color: "from-[#8b5cf6] to-[#6d28d9]",
-    glow: "shadow-[0_0_40px_rgba(139,92,246,0.2)]",
-    accent: "bg-[#8b5cf6]"
   },
   { 
     label: "WATCH LIVE", 

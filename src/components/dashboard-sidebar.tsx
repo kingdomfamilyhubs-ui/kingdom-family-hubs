@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -54,8 +53,7 @@ import {
   ArrowUpRight,
   FileBox,
   Box,
-  ShoppingBag,
-  BrainCircuit
+  ShoppingBag
 } from "lucide-react";
 
 import {
@@ -151,7 +149,6 @@ export function DashboardSidebar() {
       title: "Prophetic Frequency",
       perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "bible_companion", href: "/dashboard/bible-companion", icon: BrainCircuit, perspectives: ["CHURCH", "HUB"] },
         { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH", "HUB"] },
         { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv, perspectives: ["CHURCH", "HUB"] },
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, perspectives: ["CHURCH", "HUB"] },
@@ -178,7 +175,6 @@ export function DashboardSidebar() {
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["CHURCH", "HUB"] },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag, perspectives: ["CHURCH", "HUB"] },
         { name: "global_library", href: "/dashboard/library", icon: Library, perspectives: ["CHURCH", "HUB"] },
-        { name: "ai_assistant", href: "/dashboard/ai-assistant", icon: Zap, perspectives: ["CHURCH", "HUB"] },
         { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, perspectives: ["CHURCH", "HUB"] },
       ]
     },
