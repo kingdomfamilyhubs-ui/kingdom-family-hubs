@@ -144,6 +144,7 @@ export function DashboardSidebar() {
       title: "Ministry Management",
       perspectives: ["CHURCH", "HUB"],
       items: [
+        { name: "Ministries Hub", href: "/dashboard/ministries", icon: LayoutGrid, perspectives: ["CHURCH", "HUB"] },
         { name: "Adult Ministry", href: "/dashboard/ministries/adult", icon: User, perspectives: ["CHURCH", "HUB"] },
         { name: "Youth Ministry", href: "/dashboard/ministries/youth", icon: Smile, perspectives: ["CHURCH", "HUB"] },
         { name: "Kids Ministry", href: "/dashboard/ministries/kids", icon: BabyIcon, perspectives: ["CHURCH", "HUB"] },

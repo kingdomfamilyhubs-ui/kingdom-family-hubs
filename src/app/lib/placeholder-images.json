@@ -48,6 +48,12 @@
       "description": "A vibrant and warm image of a diverse Christian family connecting in a modern hub setting.",
       "imageUrl": "https://picsum.photos/seed/hubcover99/1200/600",
       "imageHint": "family connection"
+    },
+    {
+      "id": "ministry-management",
+      "description": "A group of professional leaders sitting around a conference table in a modern church boardroom.",
+      "imageUrl": "https://picsum.photos/seed/ministrylead/600/600",
+      "imageHint": "leadership meeting"
     }
   ]
 }
