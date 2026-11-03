@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   ChevronLeft, 
@@ -43,7 +43,9 @@ import {
   Globe,
   ShieldAlert,
   Gavel,
-  Target
+  Target,
+  ChevronRight,
+  Star
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,6 +53,14 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { 
   doc, 
@@ -62,7 +72,8 @@ import {
   deleteDoc, 
   getDocs,
   Timestamp,
-  addDoc
+  addDoc,
+  increment
 } from "firebase/firestore";
 import { 
   setDocumentNonBlocking, 
@@ -88,7 +99,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 
 const CHURCH_ID = "global-grid";
 
@@ -123,7 +134,6 @@ export default function AdultGroupManagementPortal() {
   
   const [activeTab, setActiveTab] = useState("overview");
   const [searchTerm, setSearchTerm] = useState("");
-  const [isAddingMember, setIsAddingMember] = useState(false);
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
   const [isPostingAnnouncement, setIsPostingAnnouncement] = useState(false);
   const [isSchedulingMeeting, setIsSchedulingMeeting] = useState(false);
@@ -140,7 +150,6 @@ export default function AdultGroupManagementPortal() {
   const [studyForm, setStudyForm] = useState({ topic: "", reference: "", notes: "" });
   const [eventForm, setEventForm] = useState({ title: "", date: "", description: "", location: "" });
 
-  // DATA HANDSHAKES
   const groupRef = useMemoFirebase(() => 
     firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string) : null,
     [firestore, groupId]
@@ -212,7 +221,6 @@ export default function AdultGroupManagementPortal() {
 
   const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profile?.roleId === "High Command" || profile?.roleId === "Admin";
 
-  // ACTIONS
   const handleUpdateGroupSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLeader || !groupRef) return;
@@ -306,7 +314,6 @@ export default function AdultGroupManagementPortal() {
   };
 
   if (groupLoading) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>;
-  if (!group) return <div className="p-20 text-center font-black uppercase">Group coordinate not found.</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -614,7 +621,7 @@ export default function AdultGroupManagementPortal() {
                             <CartesianGrid strokeDasharray="3 3" vertical={false} />
                             <XAxis dataKey="n" />
                             <YAxis />
-                            <Tooltip />
+                            <RechartsTooltip />
                             <Bar dataKey="v" fill="#ff7a00" radius={[4, 4, 0, 0]} />
                          </BarChart>
                       </ResponsiveContainer>
