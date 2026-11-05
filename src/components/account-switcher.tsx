@@ -95,7 +95,7 @@ export function AccountSwitcher() {
         <div className="flex items-center gap-3 pl-2 md:pl-4 border-l border-slate-100 cursor-pointer group">
           <div className="flex flex-col items-end text-right hidden md:flex">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
+              <span className="text-xs font-black uppercase italic text-black group-hover:text-primary transition-colors leading-none">
                 {displayName}
               </span>
               {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full animate-pulse">ADMIN</Badge>}
@@ -114,7 +114,7 @@ export function AccountSwitcher() {
               <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-12 w-12 rounded-2xl shadow-md" />
               <div className="min-w-0">
                  <div className="flex items-center gap-2">
-                   <h4 className="font-black uppercase italic text-sm text-slate-900 truncate">{displayName}</h4>
+                   <h4 className="font-black uppercase italic text-sm text-black truncate">{displayName}</h4>
                    {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full">ADMIN</Badge>}
                  </div>
                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{user?.email}</p>
@@ -157,7 +157,7 @@ export function AccountSwitcher() {
                     )}>
                       {isAuthorized ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                     </div>
-                    <span className={cn("text-xs font-black uppercase italic", isActive ? "text-slate-900" : "text-slate-500")}>
+                    <span className={cn("text-xs font-black uppercase italic", isActive ? "text-black" : "text-slate-500")}>
                       {acc.name}
                     </span>
                   </div>
@@ -181,10 +181,10 @@ export function AccountSwitcher() {
         <DropdownMenuSeparator className="bg-slate-100" />
         
         <div className="p-4 space-y-1">
-          <DropdownMenuItem onClick={() => router.push('/dashboard/profile/edit')} className="rounded-xl h-11 text-[9px] font-black uppercase tracking-widest gap-3 focus:bg-slate-50 cursor-pointer">
+          <DropdownMenuItem onClick={() => router.push('/dashboard/profile/edit')} className="rounded-xl h-11 text-[9px] font-black uppercase tracking-widest gap-3 focus:bg-slate-50 cursor-pointer text-black">
             <Settings className="h-4 w-4 text-slate-400" /> Account Settings
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => router.push('/privacy')} className="rounded-xl h-11 text-[9px] font-black uppercase tracking-widest gap-3 focus:bg-slate-50 cursor-pointer">
+          <DropdownMenuItem onClick={() => router.push('/privacy')} className="rounded-xl h-11 text-[9px] font-black uppercase tracking-widest gap-3 focus:bg-slate-50 cursor-pointer text-black">
             <ShieldAlert className="h-4 w-4 text-slate-400" /> Privacy & Security
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleLogout} className="rounded-xl h-11 text-[9px] font-black uppercase tracking-widest gap-3 text-red-500 focus:bg-red-50 cursor-pointer mt-2">

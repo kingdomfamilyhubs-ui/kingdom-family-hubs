@@ -90,14 +90,14 @@ export default function FoundationClassHub() {
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
       <div className="space-y-6">
         <div className="flex justify-between items-end">
-           <h2 className="text-xl font-black uppercase italic text-slate-900 leading-none">{masteredCount} / {FOUNDATION_CURRICULUM.length} lessons completed</h2>
-           <span className="text-xl font-black text-[#0047ab]">{totalPercent}%</span>
+           <h2 className="text-xl font-black uppercase italic text-black leading-none">{masteredCount} / {FOUNDATION_CURRICULUM.length} lessons completed</h2>
+           <span className="text-xl font-black text-black">{totalPercent}%</span>
         </div>
         <Progress value={totalPercent} className="h-2.5 bg-slate-100" />
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-sm font-black uppercase tracking-widest text-[#0047ab] ml-1">Modules</h3>
+        <h3 className="text-sm font-black uppercase tracking-widest text-black ml-1">Modules</h3>
         <div className="space-y-3">
           {FOUNDATION_CURRICULUM.map((lesson, idx) => {
             const isDone = progress?.completedLessons?.includes(lesson.id);
@@ -121,7 +121,7 @@ export default function FoundationClassHub() {
                    </div>
                    <h5 className={cn(
                      "text-xs font-black uppercase italic truncate max-w-[220px]",
-                     isDone ? "text-slate-900" : isNext ? "text-[#0047ab]" : "text-slate-400"
+                     isDone ? "text-black" : isNext ? "text-black" : "text-slate-400"
                    )}>
                       <AutoTranslate>{lesson.title}</AutoTranslate>
                    </h5>
@@ -135,7 +135,7 @@ export default function FoundationClassHub() {
 
       <div className="pt-8 space-y-4">
         {!isAllComplete ? (
-          <Button className="w-full h-16 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
+          <Button className="w-full h-16 bg-primary text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
              CONTINUE CLASS
           </Button>
         ) : (
@@ -146,7 +146,7 @@ export default function FoundationClassHub() {
                </div>
                <h4 className="text-xl font-black uppercase italic text-emerald-700 leading-none">FOUNDATION CLASS COMPLETED</h4>
             </div>
-            <Button onClick={() => router.push('/dashboard/leadership')} className="w-full h-16 bg-[#ff8c00] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
+            <Button onClick={() => router.push('/dashboard/leadership')} className="w-full h-16 bg-primary text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
                BEGIN MEMBERSHIP PATHWAY
             </Button>
           </div>
@@ -172,7 +172,7 @@ export default function FoundationClassHub() {
                   <section className="space-y-6">
                     <div className="flex items-center gap-3">
                       <Target className="h-7 w-7 text-primary" />
-                      <h4 className="text-2xl font-black uppercase italic">Lesson Objective</h4>
+                      <h4 className="text-2xl font-black uppercase italic text-black">Lesson Objective</h4>
                     </div>
                     <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary shadow-sm italic text-slate-600 font-medium leading-relaxed">
                        "<AutoTranslate>{selectedLesson.objective}</AutoTranslate>"
@@ -182,10 +182,10 @@ export default function FoundationClassHub() {
                   <section className="space-y-6">
                     <div className="flex items-center gap-4">
                       <BookOpen className="h-7 w-7 text-primary" />
-                      <h4 className="text-2xl font-black uppercase italic">Scriptural Anchor</h4>
+                      <h4 className="text-2xl font-black uppercase italic text-black">Scriptural Anchor</h4>
                     </div>
                     <div className="space-y-4">
-                       <p className="text-xl md:text-3xl font-black italic text-slate-900 leading-tight">"{selectedLesson.scripture}"</p>
+                       <p className="text-xl md:text-3xl font-black italic text-black leading-tight">"{selectedLesson.scripture}"</p>
                        <Badge variant="outline" className="text-xs font-black border-slate-200 px-4 py-2 rounded-full">{selectedLesson.reference}</Badge>
                     </div>
                   </section>
@@ -193,7 +193,7 @@ export default function FoundationClassHub() {
                   <section className="space-y-6">
                     <div className="flex items-center gap-4">
                       <FileText className="h-7 w-7 text-primary" />
-                      <h4 className="text-2xl font-black uppercase italic">Teaching Context</h4>
+                      <h4 className="text-2xl font-black uppercase italic text-black">Teaching Context</h4>
                     </div>
                     <div className="text-base md:text-xl text-slate-700 leading-loose italic whitespace-pre-wrap">
                       <AutoTranslate>{selectedLesson.content}</AutoTranslate>

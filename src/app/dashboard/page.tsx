@@ -328,16 +328,16 @@ export default function Dashboard() {
              <div className="flex justify-between items-start mb-12 relative z-10">
                 <div className="flex items-center gap-4">
                    <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner">
-                      <FileText className="h-7 w-7 text-slate-900" />
+                      <FileText className="h-7 w-7 text-black" />
                    </div>
-                   <h4 className="text-xl font-black uppercase italic text-slate-900">Task Mastery</h4>
+                   <h4 className="text-xl font-black uppercase italic text-black">Task Mastery</h4>
                 </div>
                 <Button variant="ghost" size="icon" className="text-slate-200"><MoreHorizontal /></Button>
              </div>
 
              <div className="space-y-8 relative z-10">
                 <div className="flex items-end justify-between">
-                   <h3 className="text-7xl md:text-9xl font-black italic tracking-tighter leading-none text-slate-900">{metrics.totalScore}%</h3>
+                   <h3 className="text-7xl md:text-9xl font-black italic tracking-tighter leading-none text-black">{metrics.totalScore}%</h3>
                    <div className="flex items-center gap-2 text-xs font-black text-primary mb-4 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
                       <TrendingUp className="h-4 w-4" /> GROWTH INDEX
                    </div>
@@ -380,7 +380,7 @@ export default function Dashboard() {
                               <EventThumb src={event.imageUrl} id={event.id} alt={event.title} />
                            </div>
                            <div className="space-y-1 min-w-0">
-                              <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
+                              <h4 className="text-lg font-black uppercase italic text-black leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
                               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date} • {event.location || 'Online'}</p>
                            </div>
                         </div>
@@ -405,7 +405,7 @@ export default function Dashboard() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  {programsLoading ? (
-                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="h-6 w-6 mx-auto text-primary" /></div>
                  ) : (activePrograms && activePrograms.length > 0) ? activePrograms.map(prog => (
                    <Card key={prog.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/leadership/programs`)}>
                       <div className="aspect-video relative overflow-hidden bg-slate-950">
@@ -413,7 +413,7 @@ export default function Dashboard() {
                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-10 transition-opacity" />
                       </div>
                       <div className="p-4 space-y-2">
-                         <h4 className="text-xs font-black uppercase italic text-slate-900 truncate leading-tight"><AutoTranslate>{prog.title}</AutoTranslate></h4>
+                         <h4 className="text-xs font-black uppercase italic text-black truncate leading-tight"><AutoTranslate>{prog.title}</AutoTranslate></h4>
                          <p className="text-[8px] font-bold text-slate-400 uppercase truncate">{prog.phase} PHASE</p>
                       </div>
                    </Card>
@@ -449,7 +449,7 @@ export default function Dashboard() {
                          <StudyImage src={study.headerURL} studyId={study.id} />
                       </div>
                       <div className="p-4 space-y-2">
-                         <h4 className="text-xs font-black uppercase italic text-slate-900 truncate leading-tight"><AutoTranslate>{study.title}</AutoTranslate></h4>
+                         <h4 className="text-xs font-black uppercase italic text-black truncate leading-tight"><AutoTranslate>{study.title}</AutoTranslate></h4>
                          <p className="text-[8px] font-bold text-slate-400 uppercase truncate">BY {study.leaderName}</p>
                       </div>
                    </Card>

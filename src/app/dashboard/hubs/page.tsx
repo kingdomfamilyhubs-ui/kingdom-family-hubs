@@ -24,7 +24,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 /**
  * HUB DIRECTORY (REFINED)
- * Streamlined interface without redundant redundant navigation.
+ * Cleaned interface without redundant redundant navigation.
  */
 export default function HubDirectory() {
   const { user } = useUser();
@@ -49,21 +49,21 @@ export default function HubDirectory() {
          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">Country</Label>
-               <Select defaultValue="Zambia"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Zambia">Zambia</SelectItem></SelectContent></Select>
+               <Select defaultValue="Zambia"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase text-black"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Zambia">Zambia</SelectItem></SelectContent></Select>
             </div>
             <div className="space-y-1">
                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">Province</Label>
-               <Select defaultValue="Lusaka"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent></Select>
+               <Select defaultValue="Lusaka"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase text-black"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent></Select>
             </div>
          </div>
          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">District</Label>
-               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
+               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase text-black"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
             </div>
             <div className="space-y-1">
                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">City</Label>
-               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
+               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase text-black"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
             </div>
          </div>
       </div>
@@ -87,12 +87,12 @@ export default function HubDirectory() {
                 <div className="min-w-0 flex-1 space-y-3">
                    <div className="space-y-0.5">
                       <div className="flex items-center justify-between">
-                         <h4 className="text-base font-black uppercase italic text-slate-900 truncate pr-4">{hub.name}</h4>
+                         <h4 className="text-base font-black uppercase italic text-black truncate pr-4">{hub.name}</h4>
                          <span className="text-[8px] font-black text-slate-400 uppercase shrink-0">5.1 km</span>
                       </div>
-                      <p className="text-[9px] font-bold text-[#0047ab] uppercase tracking-widest truncate">Leader: {hub.leaderName}</p>
+                      <p className="text-[9px] font-bold text-black uppercase tracking-widest truncate">Leader: {hub.leaderName}</p>
                    </div>
-                   <Button onClick={() => router.push(`/dashboard/hubs/${hub.id}`)} className="h-10 w-full bg-[#0047ab] text-white rounded-xl font-black uppercase text-[8px] shadow-sm active:scale-95 transition-all">
+                   <Button onClick={() => router.push(`/dashboard/hubs/${hub.id}`)} className="h-10 w-full bg-primary text-white rounded-xl font-black uppercase text-[8px] shadow-sm active:scale-95 transition-all">
                       Request to Join
                    </Button>
                 </div>
