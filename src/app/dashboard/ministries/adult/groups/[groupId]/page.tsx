@@ -107,6 +107,22 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -196,6 +212,10 @@ export default function AdultGroupManagementPortal() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+
+  // PRAYER MANAGEMENT STATES
+  const [editingPrayer, setEditingPrayer] = useState<any>(null);
+  const [prayerToDelete, setPrayerToDelete] = useState<any>(null);
 
   // FORM STATES
   const [announcementForm, setAnnouncementForm] = useState({ title: "", content: "", isPinned: false });
@@ -435,17 +455,46 @@ export default function AdultGroupManagementPortal() {
     e.preventDefault();
     if (!user || !firestore) return;
     setSubmitting(true);
-    const ref = collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "prayer_requests");
-    addDocumentNonBlocking(ref, {
+    
+    const prayerId = editingPrayer ? editingPrayer.id : doc(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "prayer_requests")).id;
+    const prayerRef = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "prayer_requests", prayerId);
+
+    setDocumentNonBlocking(prayerRef, {
       ...prayerForm,
-      userId: user.uid,
-      userName: profile?.fullName || user.displayName || "Member",
-      status: "PENDING",
-      createdAt: serverTimestamp()
-    });
+      id: prayerId,
+      userId: editingPrayer ? editingPrayer.userId : user.uid,
+      userName: editingPrayer ? editingPrayer.userName : (profile?.fullName || user.displayName || "Member"),
+      status: editingPrayer ? editingPrayer.status : "PENDING",
+      createdAt: editingPrayer ? editingPrayer.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
     setIsRequestingPrayer(false);
+    setEditingPrayer(null);
     setSubmitting(false);
-    toast({ title: "Prayer Signal Logged" });
+    setPrayerForm({ 
+      title: "", 
+      description: "", 
+      isPrivate: false,
+      targetName: "",
+      location: "",
+      age: "",
+      maritalStatus: "SINGLE",
+      gender: "male",
+      phone: "",
+      situation: "",
+      occupation: "",
+      photoURL: ""
+    });
+    toast({ title: editingPrayer ? "Signal Corrected" : "Prayer Signal Logged" });
+  };
+
+  const handleDeletePrayer = () => {
+    if (!prayerToDelete || !firestore) return;
+    const ref = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "prayer_requests", prayerToDelete.id);
+    deleteDocumentNonBlocking(ref);
+    toast({ title: "Signal Terminated" });
+    setPrayerToDelete(null);
   };
 
   const handleAddStudy = (e: React.FormEvent) => {
@@ -795,13 +844,17 @@ export default function AdultGroupManagementPortal() {
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Intercession</h3>
                 <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
-                  <DialogTrigger asChild><Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg"><Plus className="h-3 w-3 mr-2" /> Share Request</Button></DialogTrigger>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg" onClick={() => { setEditingPrayer(null); setPrayerForm({ title: "", description: "", isPrivate: false, targetName: "", location: "", age: "", maritalStatus: "SINGLE", gender: "male", phone: "", situation: "", occupation: "", photoURL: "" }); }}>
+                      <Plus className="h-3 w-3 mr-2" /> Share Request
+                    </Button>
+                  </DialogTrigger>
                   <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                       <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
                         <Zap className="h-4 w-4" /> Request Authorization
                       </div>
-                      <DialogTitle className="text-3xl font-black uppercase italic">New Prayer Signal</DialogTitle>
+                      <DialogTitle className="text-3xl font-black uppercase italic">{editingPrayer ? 'Correct Signal' : 'New Prayer Signal'}</DialogTitle>
                       <DialogDescription className="text-slate-400">Dispatch a detailed dossier for intercessory alignment.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handlePostPrayer} className="space-y-10 pt-6">
@@ -882,14 +935,19 @@ export default function AdultGroupManagementPortal() {
 
                        <Button type="submit" disabled={submitting || !!uploadingTarget} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
                           {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Flame className="h-5 w-5 text-primary mr-2" />}
-                          Authorize Prayer Dispatch
+                          {editingPrayer ? 'Sync Corrected Signal' : 'Authorize Prayer Dispatch'}
                        </Button>
                     </form>
                   </DialogContent>
                 </Dialog>
              </div>
              <div className="grid gap-4">
-                {prayerRequests?.map(p => (
+                {(!prayerRequests || prayerRequests.length === 0) ? (
+                   <div className="py-24 text-center opacity-30">
+                      <Flame className="h-12 w-12 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase">No active intercessory signals.</p>
+                   </div>
+                ) : prayerRequests.map(p => (
                   <Card key={p.id} className="rounded-3xl bg-white p-8 border border-slate-100 shadow-sm space-y-6 group hover:shadow-xl transition-all">
                      <div className="flex justify-between items-start gap-4">
                         <div className="flex items-center gap-6 flex-1 min-w-0">
@@ -906,7 +964,50 @@ export default function AdultGroupManagementPortal() {
                               </div>
                            </div>
                         </div>
-                        <Badge className="bg-red-50 text-red-600 border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{p.status}</Badge>
+                        
+                        <div className="flex gap-1">
+                           <Badge className="bg-red-50 text-red-600 border-none font-black text-[7px] uppercase px-3 py-1 rounded-full h-fit">{p.status}</Badge>
+                           {(p.userId === user?.uid || isLeader) && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                    <MoreVertical className="h-4 w-4 text-slate-300" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                                  <DropdownMenuItem 
+                                    onClick={() => {
+                                      setEditingPrayer(p);
+                                      setPrayerForm({
+                                        title: p.title || "",
+                                        description: p.description || "",
+                                        isPrivate: p.isPrivate || false,
+                                        targetName: p.targetName || "",
+                                        location: p.location || "",
+                                        age: p.age || "",
+                                        maritalStatus: p.maritalStatus || "SINGLE",
+                                        gender: p.gender || "male",
+                                        phone: p.phone || "",
+                                        situation: p.situation || "",
+                                        occupation: p.occupation || "",
+                                        photoURL: p.photoURL || ""
+                                      });
+                                      setIsRequestingPrayer(true);
+                                    }}
+                                    className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem 
+                                    onClick={() => setPrayerToDelete(p)}
+                                    className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                           )}
+                        </div>
                      </div>
 
                      <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium">
@@ -1079,6 +1180,25 @@ export default function AdultGroupManagementPortal() {
 
         </div>
       </Tabs>
+
+      {/* DELETE CONFIRMATION DIALOG */}
+      <AlertDialog open={!!prayerToDelete} onOpenChange={(v) => !v && setPrayerToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
+          <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
+              "This action will permanently remove this intercessory record from the hub. This cannot be undone."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePrayer} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate Signal</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
