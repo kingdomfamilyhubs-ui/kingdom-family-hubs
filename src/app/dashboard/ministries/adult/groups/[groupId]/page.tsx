@@ -51,7 +51,11 @@ import {
   Library,
   MonitorPlay,
   HelpCircle,
-  Shield
+  Shield,
+  Briefcase,
+  User,
+  Phone,
+  Scale
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -179,6 +183,7 @@ export default function AdultGroupManagementPortal() {
   const { toast } = useToast();
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prayerPhotoInputRef = useRef<HTMLInputElement>(null);
   
   const [activeTab, setActiveTab] = useState("overview");
   const [searchTerm, setSearchTerm] = useState("");
@@ -194,7 +199,20 @@ export default function AdultGroupManagementPortal() {
   // FORM STATES
   const [announcementForm, setAnnouncementForm] = useState({ title: "", content: "", isPinned: false });
   const [meetingForm, setMeetingForm] = useState({ title: "", date: "", time: "", location: "", agenda: "" });
-  const [prayerForm, setPrayerForm] = useState({ title: "", description: "", isPrivate: false });
+  const [prayerForm, setPrayerForm] = useState({ 
+    title: "", 
+    description: "", 
+    isPrivate: false,
+    targetName: "",
+    location: "",
+    age: "",
+    maritalStatus: "SINGLE",
+    gender: "male",
+    phone: "",
+    situation: "",
+    occupation: "",
+    photoURL: ""
+  });
   const [studyForm, setStudyForm] = useState({ topic: "", reference: "", notes: "" });
 
   const groupRef = useMemoFirebase(() => 
@@ -309,6 +327,22 @@ export default function AdultGroupManagementPortal() {
     }
   };
 
+  const handlePrayerPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingTarget("prayer_photo");
+    try {
+      const signalId = `prayer_target_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setPrayerForm(prev => ({ ...prev, photoURL: signalId }));
+      toast({ title: "Target Visual Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
+
   const handleToggleAttendance = (memberId: string) => {
     if (!isLeader || !attendanceRef) return;
     const current = attendanceData?.presentIds || [];
@@ -365,7 +399,11 @@ export default function AdultGroupManagementPortal() {
       status: "PENDING",
       createdAt: serverTimestamp()
     });
-    setPrayerForm({ title: "", description: "", isPrivate: false });
+    setPrayerForm({ 
+      title: "", description: "", isPrivate: false, targetName: "", 
+      location: "", age: "", maritalStatus: "SINGLE", gender: "male", 
+      phone: "", situation: "", occupation: "", photoURL: "" 
+    });
     setIsRequestingPrayer(false);
     setSubmitting(false);
     toast({ title: "Prayer Signal Logged" });
@@ -636,28 +674,128 @@ export default function AdultGroupManagementPortal() {
                 <h3 className="text-xl font-black uppercase italic text-slate-900">Intercession</h3>
                 <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
                   <DialogTrigger asChild><Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg"><Plus className="h-3 w-3 mr-2" /> Share Request</Button></DialogTrigger>
-                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
-                    <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Prayer Request</DialogTitle></DialogHeader>
-                    <form onSubmit={handlePostPrayer} className="space-y-6 pt-4">
-                       <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Subject</Label><Input required value={prayerForm.title} onChange={e => setPrayerForm({...prayerForm, title: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                       <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Details</Label><Textarea required value={prayerForm.description} onChange={e => setPrayerForm({...prayerForm, description: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                       <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Signal</Button>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
+                        <Zap className="h-4 w-4" /> Request Authorization
+                      </div>
+                      <DialogTitle className="text-3xl font-black uppercase italic">New Prayer Signal</DialogTitle>
+                      <DialogDescription className="text-slate-400">Dispatch a detailed dossier for intercessory alignment.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handlePostPrayer} className="space-y-10 pt-6">
+                       
+                       <section className="space-y-6">
+                          <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                             <Target className="h-5 w-5 text-primary" />
+                             <h4 className="text-sm font-black uppercase italic">Subject & Visual</h4>
+                          </div>
+                          <div className="space-y-4">
+                             <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Prayer Subject Title</Label><Input required value={prayerForm.title} onChange={e => setPrayerForm({...prayerForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                             <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Target Image (Person in Need)</Label>
+                                <div 
+                                  onClick={() => prayerPhotoInputRef.current?.click()}
+                                  className="h-32 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-white/10 transition-all relative overflow-hidden"
+                                >
+                                  {prayerForm.photoURL ? (
+                                    <div className="w-full h-full relative">
+                                       <SmartAvatar src={prayerForm.photoURL} fallback="?" className="h-full w-full rounded-none" />
+                                       <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"><Camera className="h-6 w-6 text-white" /></div>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <Camera className="h-8 w-8 text-slate-600" />
+                                      <span className="text-[9px] font-black uppercase text-slate-500">Capture Visual Signal</span>
+                                    </>
+                                  )}
+                                  {uploadingTarget === "prayer_photo" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
+                                </div>
+                                <input ref={prayerPhotoInputRef} type="file" className="hidden" accept="image/*" onChange={handlePrayerPhotoUpload} />
+                             </div>
+                          </div>
+                       </section>
+
+                       <section className="space-y-6">
+                          <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                             <User className="h-5 w-5 text-primary" />
+                             <h4 className="text-sm font-black uppercase italic">Target Identity Coordinates</h4>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={prayerForm.targetName} onChange={e => setPrayerForm({...prayerForm, targetName: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location / Sector</Label><Input value={prayerForm.location} onChange={e => setPrayerForm({...prayerForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Age / Generation</Label><Input value={prayerForm.age} onChange={e => setPrayerForm({...prayerForm, age: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label>
+                                <Select value={prayerForm.gender} onValueChange={v => setPrayerForm({...prayerForm, gender: v})}>
+                                   <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
+                                   <SelectContent className="bg-[#0b0e14] text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent>
+                                </Select>
+                             </div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label>
+                                <Select value={prayerForm.maritalStatus} onValueChange={v => setPrayerForm({...prayerForm, maritalStatus: v})}>
+                                   <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
+                                   <SelectContent className="bg-[#0b0e14] text-white">
+                                      {["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                                   </SelectContent>
+                                </Select>
+                             </div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Phone Signal</Label><Input value={prayerForm.phone} onChange={e => setPrayerForm({...prayerForm, phone: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                             <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation / Assignment</Label><Input value={prayerForm.occupation} onChange={e => setPrayerForm({...prayerForm, occupation: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                          </div>
+                       </section>
+
+                       <section className="space-y-6">
+                          <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                             <ShieldAlert className="h-5 w-5 text-primary" />
+                             <h4 className="text-sm font-black uppercase italic">Situation Intelligence</h4>
+                          </div>
+                          <div className="space-y-4">
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Briefing (What is the current situation?)</Label><Textarea required value={prayerForm.situation} onChange={e => setPrayerForm({...prayerForm, situation: e.target.value})} className="bg-white/5 border-white/10 min-h-[120px] text-white text-sm italic" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Intercessory Details</Label><Textarea value={prayerForm.description} onChange={e => setPrayerForm({...prayerForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-white text-xs" /></div>
+                             <div className="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/10">
+                                <Checkbox id="is-private" checked={prayerForm.isPrivate} onCheckedChange={v => setPrayerForm({...prayerForm, isPrivate: !!v})} className="border-white/20" />
+                                <Label htmlFor="is-private" className="text-[10px] font-black uppercase text-slate-300">Confidential Signal (HQ Access Only)</Label>
+                             </div>
+                          </div>
+                       </section>
+
+                       <Button type="submit" disabled={submitting || !!uploadingTarget} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
+                          {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Flame className="h-5 w-5 text-primary mr-2" />}
+                          Authorize Prayer Dispatch
+                       </Button>
                     </form>
                   </DialogContent>
                 </Dialog>
              </div>
              <div className="grid gap-4">
                 {prayerRequests?.map(p => (
-                  <Card key={p.id} className="rounded-3xl bg-white p-6 border border-slate-100 shadow-sm space-y-3">
-                     <div className="flex justify-between items-start">
-                        <Badge className="bg-red-50 text-red-600 border-none font-black text-[7px] uppercase">{p.status}</Badge>
-                        <span className="text-[8px] font-bold text-slate-400 uppercase">{formatDate(p.createdAt)}</span>
+                  <Card key={p.id} className="rounded-3xl bg-white p-8 border border-slate-100 shadow-sm space-y-6 group hover:shadow-xl transition-all">
+                     <div className="flex justify-between items-start gap-4">
+                        <div className="flex items-center gap-6 flex-1 min-w-0">
+                           <SmartAvatar src={p.photoURL} fallback={p.targetName?.[0] || '?'} className="h-16 w-16 md:h-20 md:w-20 rounded-2xl ring-4 ring-slate-50 shadow-lg shrink-0" />
+                           <div className="min-w-0">
+                              <div className="flex items-center gap-3 mb-1">
+                                 <h4 className="text-xl font-black uppercase italic text-slate-900 truncate"><AutoTranslate>{p.targetName || p.title}</AutoTranslate></h4>
+                                 {p.isPrivate && <Badge className="bg-[#0b0e14] text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1.5"><Lock className="h-3 w-3" /> PRIVATE</Badge>}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                 <span className="text-primary flex items-center gap-1.5"><Target className="h-3 w-3" /> Subject: {p.title}</span>
+                                 <span>•</span>
+                                 <span className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {p.location || 'Global'}</span>
+                              </div>
+                           </div>
+                        </div>
+                        <Badge className="bg-red-50 text-red-600 border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{p.status}</Badge>
                      </div>
-                     <h4 className="font-black uppercase italic text-sm">{p.title}</h4>
-                     <p className="text-xs text-slate-500 italic">"{p.description}"</p>
-                     <div className="pt-2 border-t border-slate-50 flex items-center gap-2">
-                        <SmartAvatar src={p.authorPhoto} fallback={p.userName[0]} className="h-5 w-5" />
-                        <span className="text-[9px] font-black uppercase text-slate-400">By {p.userName}</span>
+
+                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium">
+                        "<AutoTranslate>{p.situation || p.description}</AutoTranslate>"
+                     </div>
+
+                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-slate-50">
+                        <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Mantle</span><p className="text-[10px] font-bold uppercase truncate">{p.occupation || 'N/A'}</p></div>
+                        <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Gender</span><p className="text-[10px] font-bold uppercase">{p.gender}</p></div>
+                        <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Marital</span><p className="text-[10px] font-bold uppercase">{p.maritalStatus}</p></div>
+                        <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Phone</span><p className="text-[10px] font-bold">{p.phone || 'N/A'}</p></div>
                      </div>
                   </Card>
                 ))}
@@ -691,7 +829,7 @@ export default function AdultGroupManagementPortal() {
                            <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary"><BookOpen className="h-6 w-6" /></div>
                            <div><h4 className="text-xl font-black uppercase italic leading-none">{s.topic}</h4><Badge variant="ghost" className="p-0 h-auto text-[8px] font-bold text-slate-400 uppercase tracking-widest">{s.reference}</Badge></div>
                         </div>
-                        <p className="text-sm text-slate-600 italic leading-relaxed">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
+                        <p className="text-sm text-slate-600 leading-relaxed italic">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
                      </div>
                   </Card>
                 ))}
