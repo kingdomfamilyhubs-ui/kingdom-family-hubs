@@ -11,13 +11,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
     --primary: 29 100% 50%; /* #ff7a00 - Apostolic Orange */
-    --primary-foreground: 0 0% 0%; /* High contrast black on orange */
+    --primary-foreground: 0 0% 100%; /* White text on orange for maximum contrast */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 29 100% 50%;
-    --accent-foreground: 0 0% 0%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 214.3 31.8% 91.4%;
@@ -27,7 +27,7 @@
     --sidebar-background: 0 0% 2%; /* Midnight Black */
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 29 100% 50%;
-    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 7%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 0 0% 10%;

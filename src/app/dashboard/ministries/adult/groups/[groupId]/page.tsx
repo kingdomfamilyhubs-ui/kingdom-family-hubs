@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { useDoc, useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase";
 import { 
   doc, 
   collection, 
@@ -785,7 +785,7 @@ export default function AdultGroupManagementPortal() {
                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Input required value={meetingForm.title} onChange={e => setMeetingForm({...meetingForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date</Label><Input required type="date" value={meetingForm.date} onChange={e => setMeetingForm({...meetingForm, date: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...time: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...meetingForm, time: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           </div>
                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location / Link</Label><Input required value={meetingForm.location} onChange={e => setMeetingForm({...meetingForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Authorize Schedule</Button>
@@ -1010,7 +1010,7 @@ export default function AdultGroupManagementPortal() {
                         </div>
                      </div>
 
-                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium">
+                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium shadow-inner">
                         "<AutoTranslate>{p.situation || p.description}</AutoTranslate>"
                      </div>
 
@@ -1052,7 +1052,7 @@ export default function AdultGroupManagementPortal() {
                            <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary"><BookOpen className="h-6 w-6" /></div>
                            <div><h4 className="text-xl font-black uppercase italic leading-none text-black">{s.topic}</h4><Badge variant="ghost" className="p-0 h-auto text-[8px] font-bold text-slate-400 uppercase tracking-widest">{s.reference}</Badge></div>
                         </div>
-                        <p className="text-sm text-slate-600 leading-relaxed italic">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
+                        <p className="text-sm text-slate-600 font-medium italic leading-relaxed shadow-inner">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
                      </div>
                   </Card>
                 ))}
@@ -1194,7 +1194,7 @@ export default function AdultGroupManagementPortal() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeletePrayer} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate Signal</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1202,4 +1202,3 @@ export default function AdultGroupManagementPortal() {
     </div>
   );
 }
-
