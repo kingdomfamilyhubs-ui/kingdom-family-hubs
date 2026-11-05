@@ -2,6 +2,28 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { 
+  doc, 
+  collection, 
+  query, 
+  orderBy, 
+  where, 
+  serverTimestamp, 
+  deleteDoc, 
+  getDocs,
+  Timestamp,
+  addDoc,
+  increment,
+  arrayUnion,
+  arrayRemove
+} from "firebase/firestore";
+import { 
+  setDocumentNonBlocking, 
+  updateDocumentNonBlocking, 
+  deleteDocumentNonBlocking, 
+  addDocumentNonBlocking 
+} from "@/firebase/non-blocking-updates";
 import { 
   ChevronLeft, 
   Users, 
@@ -71,28 +93,6 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { 
-  doc, 
-  collection, 
-  query, 
-  orderBy, 
-  where, 
-  serverTimestamp, 
-  deleteDoc, 
-  getDocs,
-  Timestamp,
-  addDoc,
-  increment,
-  arrayUnion,
-  arrayRemove
-} from "firebase/firestore";
-import { 
-  setDocumentNonBlocking, 
-  updateDocumentNonBlocking, 
-  deleteDocumentNonBlocking, 
-  addDocumentNonBlocking 
-} from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { SmartAvatar } from "@/components/smart-avatar";
