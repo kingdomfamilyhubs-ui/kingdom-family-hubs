@@ -371,6 +371,22 @@ export default function AdultGroupManagementPortal() {
     }
   };
 
+  const handlePrayerPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingTarget("prayer_photo");
+    try {
+      const signalId = `prayer_target_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setPrayerForm(prev => ({ ...prev, photoURL: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
+
   const handleToggleAttendance = (memberId: string) => {
     if (!isLeader || !attendanceRef) return;
     const current = attendanceData?.presentIds || [];
@@ -523,7 +539,7 @@ export default function AdultGroupManagementPortal() {
               <TabsTrigger 
                 key={tab.id} 
                 value={tab.id} 
-                className="flex-1 min-w-[100px] rounded-xl font-black uppercase italic text-[9px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all gap-2"
+                className="flex-1 rounded-xl font-black uppercase italic text-[9px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all gap-2"
               >
                 <tab.icon className="h-3.5 w-3.5" />
                 {tab.label}
