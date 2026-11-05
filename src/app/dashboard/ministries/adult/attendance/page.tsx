@@ -89,7 +89,7 @@ export default function AdultAttendanceTerminal() {
               <CalendarCheck className="h-5 w-5" />
               Attendance Command
             </div>
-            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Presence Log</h2>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-black">Presence Log</h2>
           </div>
           
           <div className="flex gap-4 flex-wrap">
@@ -145,7 +145,7 @@ export default function AdultAttendanceTerminal() {
                   <div className="flex items-center gap-4 min-w-0">
                      <SmartAvatar src={m.photoURL} fallback={m.firstName[0]} className="h-10 w-10 rounded-xl" />
                      <div className="min-w-0">
-                        <p className="text-[11px] font-black uppercase italic text-slate-900 truncate">{m.firstName} {m.lastName}</p>
+                        <p className="text-[11px] font-black uppercase italic text-black truncate">{m.firstName} {m.lastName}</p>
                         <p className="text-[8px] font-bold text-slate-400 uppercase truncate">{m.city}</p>
                      </div>
                   </div>

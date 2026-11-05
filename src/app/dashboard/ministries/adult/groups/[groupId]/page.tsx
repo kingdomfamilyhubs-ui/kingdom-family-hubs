@@ -588,7 +588,7 @@ export default function AdultGroupManagementPortal() {
               <TabsTrigger 
                 key={tab.id} 
                 value={tab.id} 
-                className="flex-1 rounded-xl font-black uppercase italic text-[9px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all gap-2"
+                className="flex-1 rounded-xl h-full data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all gap-2"
               >
                 <tab.icon className="h-3.5 w-3.5" />
                 {tab.label}
@@ -785,7 +785,7 @@ export default function AdultGroupManagementPortal() {
                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Input required value={meetingForm.title} onChange={e => setMeetingForm({...meetingForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date</Label><Input required type="date" value={meetingForm.date} onChange={e => setMeetingForm({...meetingForm, date: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...meetingForm, time: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...time: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           </div>
                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location / Link</Label><Input required value={meetingForm.location} onChange={e => setMeetingForm({...meetingForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Authorize Schedule</Button>
@@ -945,7 +945,7 @@ export default function AdultGroupManagementPortal() {
                 {(!prayerRequests || prayerRequests.length === 0) ? (
                    <div className="py-24 text-center opacity-30">
                       <Flame className="h-12 w-12 mx-auto mb-4" />
-                      <p className="text-[10px] font-black uppercase">No active intercessory signals.</p>
+                      <p className="text-[10px] font-black uppercase text-black">No active intercessory signals.</p>
                    </div>
                 ) : prayerRequests.map(p => (
                   <Card key={p.id} className="rounded-3xl bg-white p-8 border border-slate-100 shadow-sm space-y-6 group hover:shadow-xl transition-all">
@@ -1202,3 +1202,4 @@ export default function AdultGroupManagementPortal() {
     </div>
   );
 }
+
