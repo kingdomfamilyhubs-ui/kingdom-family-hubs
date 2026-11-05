@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +52,8 @@ export default function AdultGroupsRoster() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -86,27 +88,31 @@ export default function AdultGroupsRoster() {
     }
   };
 
-  const handleAddGroup = async (e: React.FormEvent) => {
+  const handleSaveGroup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore || !user) return;
     setSubmitting(true);
     
     try {
-      const groupId = doc(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`)).id;
-      setDocumentNonBlocking(doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId), {
+      const groupId = isEditing && selectedGroup ? selectedGroup.id : doc(collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`)).id;
+      
+      const payload = {
         ...form,
         id: groupId,
         churchId: CHURCH_ID,
         ministryId: "adult",
-        memberCount: 0,
-        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-        createdBy: user.uid
-      }, { merge: true });
+        createdAt: isEditing && selectedGroup ? selectedGroup.createdAt : serverTimestamp(),
+        createdBy: isEditing && selectedGroup ? selectedGroup.createdBy : user.uid
+      };
 
-      toast({ title: "Group Established", description: `${form.name} is now active in the grid.` });
+      setDocumentNonBlocking(doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId), payload, { merge: true });
+
+      toast({ title: isEditing ? "Group Updated" : "Group Established", description: `${form.name} coordinates synchronized.` });
       setIsAdding(false);
-      setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00", headerURL: "" });
+      setIsEditing(false);
+      setSelectedGroup(null);
+      resetForm();
     } catch (err) {
       toast({ variant: "destructive", title: "Operation Failed" });
     } finally {
@@ -116,9 +122,28 @@ export default function AdultGroupsRoster() {
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Confirm termination of this group signal?")) return;
+    if (!confirm("Confirm termination of this group signal? This action is irreversible.")) return;
     deleteDocumentNonBlocking(doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, id));
     toast({ title: "Signal Rescinded" });
+  };
+
+  const startEdit = (group: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedGroup(group);
+    setForm({
+      name: group.name,
+      description: group.description || "",
+      leaderName: group.leaderName || "",
+      location: group.location || "Online",
+      meetingTime: group.meetingTime || "18:00",
+      headerURL: group.headerURL || ""
+    });
+    setIsEditing(true);
+    setIsAdding(true);
+  };
+
+  const resetForm = () => {
+    setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00", headerURL: "" });
   };
 
   const filteredGroups = (groups || []).filter(g => 
@@ -141,18 +166,18 @@ export default function AdultGroupsRoster() {
             <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Adult Groups</h2>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) setForm({ name: "", description: "", leaderName: "", location: "Online", meetingTime: "18:00", headerURL: "" }); }}>
+          <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) { setIsEditing(false); setSelectedGroup(null); resetForm(); } }}>
             <DialogTrigger asChild>
-              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+              <Button onClick={() => { setIsEditing(false); resetForm(); }} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Establish Group
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">New Group Signal</DialogTitle>
-                <DialogDescription className="text-slate-500">Create a new specialized cohort within the Adult Ministry.</DialogDescription>
+                <DialogTitle className="text-3xl font-black uppercase italic">{isEditing ? 'Correct Signal' : 'New Group Signal'}</DialogTitle>
+                <DialogDescription className="text-slate-500">Archive group coordinates within the Adult Ministry grid.</DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleAddGroup} className="space-y-6 pt-6">
+              <form onSubmit={handleSaveGroup} className="space-y-6 pt-6">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Banner</Label>
                   <div 
@@ -178,15 +203,15 @@ export default function AdultGroupsRoster() {
 
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Name</Label>
-                  <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl w-full px-4" placeholder="e.g. Wednesday Warriors" />
+                  <Input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Group Leader</Label>
-                  <Input required value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
+                  <Input required value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Location</Label><Input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Meeting Time</Label><Input type="time" value={form.meetingTime} onChange={e => setForm({...form, meetingTime: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Location</Label><Input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Meeting Time</Label><Input type="time" value={form.meetingTime} onChange={e => setForm({...form, meetingTime: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" /></div>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
@@ -194,7 +219,7 @@ export default function AdultGroupsRoster() {
                 </div>
                 <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 mr-2 text-primary" />}
-                  Finalize Induction
+                  {isEditing ? 'Authorize Overwrite' : 'Finalize Induction'}
                 </Button>
               </form>
             </DialogContent>
@@ -220,10 +245,15 @@ export default function AdultGroupsRoster() {
                 <GroupCover src={g.headerURL} groupId={g.id} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-4 right-4 flex gap-2">
-                   <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-2 py-0.5 rounded-full shadow-lg">ACTIVE</Badge>
-                   <Button variant="ghost" size="icon" onClick={(e) => handleDelete(g.id, e)} className="h-8 w-8 rounded-xl bg-red-600/20 backdrop-blur-md text-white border border-white/10 hover:bg-red-600">
-                     <Trash2 className="h-4 w-4" />
-                   </Button>
+                   <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg">ACTIVE</Badge>
+                   <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" onClick={(e) => startEdit(g, e)} className="h-8 w-8 rounded-xl bg-white/10 backdrop-blur-md text-white border border-white/10 hover:bg-white/20">
+                        <Edit3 className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={(e) => handleDelete(g.id, e)} className="h-8 w-8 rounded-xl bg-red-600/20 backdrop-blur-md text-white border border-white/10 hover:bg-red-600">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                   </div>
                 </div>
                 <div className="absolute bottom-4 left-6 right-6">
                    <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-lg"><AutoTranslate>{g.name}</AutoTranslate></h4>

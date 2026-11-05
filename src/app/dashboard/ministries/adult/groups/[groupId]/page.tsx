@@ -192,6 +192,7 @@ export default function AdultGroupManagementPortal() {
   const [isSchedulingMeeting, setIsSchedulingMeeting] = useState(false);
   const [isRequestingPrayer, setIsRequestingPrayer] = useState(false);
   const [isAddingStudy, setIsAddingStudy] = useState(false);
+  const [isEnrollingMember, setIsEnrollingMember] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
@@ -214,6 +215,7 @@ export default function AdultGroupManagementPortal() {
     photoURL: ""
   });
   const [studyForm, setStudyForm] = useState({ topic: "", reference: "", notes: "" });
+  const [memberEnrollmentForm, setMemberEnrollmentForm] = useState({ userId: "", role: "MEMBER" });
 
   const groupRef = useMemoFirebase(() => 
     firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string) : null,
@@ -260,6 +262,12 @@ export default function AdultGroupManagementPortal() {
     [firestore, groupId]
   );
   const { data: groupMembers } = useCollection(membersQuery);
+
+  const globalProfilesQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, "profiles"), orderBy("fullName", "asc")) : null,
+    [firestore]
+  );
+  const { data: allProfiles } = useCollection(globalProfilesQuery);
 
   const attendanceRef = useMemoFirebase(() => 
     firestore ? doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "attendance", attendanceDate) : null,
@@ -311,6 +319,42 @@ export default function AdultGroupManagementPortal() {
     }
   };
 
+  const handleEnrollMember = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLeader || !memberEnrollmentForm.userId || !firestore) return;
+    
+    const profile = allProfiles?.find(p => p.id === memberEnrollmentForm.userId);
+    if (!profile) return;
+
+    const memberRef = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", profile.id);
+    setDocumentNonBlocking(memberRef, {
+      id: profile.id,
+      fullName: profile.fullName,
+      photoURL: profile.photoURL || "",
+      role: memberEnrollmentForm.role,
+      joinedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    toast({ title: "Citizen Aligned", description: `${profile.fullName} is now on the group roster.` });
+    setIsEnrollingMember(false);
+    setMemberEnrollmentForm({ userId: "", role: "MEMBER" });
+  };
+
+  const handleRemoveMember = (memberId: string) => {
+    if (!isLeader || !confirm("Confirm termination of this member's alignment with the group?")) return;
+    const ref = doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", memberId);
+    deleteDocumentNonBlocking(ref);
+    toast({ title: "Alignment Rescinded" });
+  };
+
+  const handleUpdateMemberRole = (memberId: string, newRole: string) => {
+    if (!isLeader) return;
+    const ref = doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", memberId);
+    updateDocumentNonBlocking(ref, { role: newRole, updatedAt: serverTimestamp() });
+    toast({ title: "Mantle Adjusted" });
+  };
+
   const handleVisualUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -320,22 +364,6 @@ export default function AdultGroupManagementPortal() {
       await storeMedia(signalId, file);
       setSettingsForm((prev: any) => ({ ...prev, [field]: signalId }));
       toast({ title: "Visual Coordinate Captured" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Upload Failed" });
-    } finally {
-      setUploadingTarget(null);
-    }
-  };
-
-  const handlePrayerPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingTarget("prayer_photo");
-    try {
-      const signalId = `prayer_target_${Date.now()}`;
-      await storeMedia(signalId, file);
-      setPrayerForm(prev => ({ ...prev, photoURL: signalId }));
-      toast({ title: "Target Visual Captured" });
     } catch (err) {
       toast({ variant: "destructive", title: "Upload Failed" });
     } finally {
@@ -398,11 +426,6 @@ export default function AdultGroupManagementPortal() {
       userName: profile?.fullName || user.displayName || "Member",
       status: "PENDING",
       createdAt: serverTimestamp()
-    });
-    setPrayerForm({ 
-      title: "", description: "", isPrivate: false, targetName: "", 
-      location: "", age: "", maritalStatus: "SINGLE", gender: "male", 
-      phone: "", situation: "", occupation: "", photoURL: "" 
     });
     setIsRequestingPrayer(false);
     setSubmitting(false);
@@ -543,19 +566,102 @@ export default function AdultGroupManagementPortal() {
 
           <TabsContent value="members" className="animate-fade-in space-y-8">
              <TabHero id="members-hero" title="Sector Personnel" subtitle="Verified roster of Kingdom citizens aligned with this territory." icon={Users} color="bg-blue-600" imageId={group.membersHeader || "ministry-management"} />
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+             
+             <div className="flex justify-between items-center px-4">
+                <h3 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                   <Users className="h-6 w-6 text-primary" /> Sector Saints
+                </h3>
+                {isLeader && (
+                  <Dialog open={isEnrollingMember} onOpenChange={setIsEnrollingMember}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg">
+                        <UserPlus className="h-4 w-4 mr-2" /> Align Citizen
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                      <DialogHeader>
+                        <DialogTitle className="text-2xl font-black uppercase italic text-white">Enroll New Citizen</DialogTitle>
+                        <DialogDescription className="text-slate-400">Search and align a verified church member with this sector.</DialogDescription>
+                      </DialogHeader>
+                      <form onSubmit={handleEnrollMember} className="space-y-6 pt-6">
+                        <div className="space-y-2">
+                           <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Select Personnel</Label>
+                           <Select value={memberEnrollmentForm.userId} onValueChange={v => setMemberEnrollmentForm({...memberEnrollmentForm, userId: v})}>
+                              <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white font-bold uppercase text-xs italic">
+                                <SelectValue placeholder="Search Profiles..." />
+                              </SelectTrigger>
+                              <SelectContent className="bg-[#0b0e14] border-white/10 text-white max-h-[300px]">
+                                {allProfiles?.filter(p => !groupMembers?.some(gm => gm.id === p.id)).map(p => (
+                                  <SelectItem key={p.id} value={p.id} className="uppercase font-black italic py-4">
+                                     {p.fullName}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                           </Select>
+                        </div>
+                        <div className="space-y-2">
+                           <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Designated Mantle (Role)</Label>
+                           <Select value={memberEnrollmentForm.role} onValueChange={v => setMemberEnrollmentForm({...memberEnrollmentForm, role: v})}>
+                              <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white font-bold uppercase text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                                <SelectItem value="MEMBER">MEMBER</SelectItem>
+                                <SelectItem value="ASSISTANT_LEADER">ASSISTANT LEADER</SelectItem>
+                                <SelectItem value="LEADER">LEADER</SelectItem>
+                              </SelectContent>
+                           </Select>
+                        </div>
+                        <Button type="submit" disabled={!memberEnrollmentForm.userId} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Authorize Alignment</Button>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                )}
+             </div>
+
+             <div className="grid grid-cols-1 gap-4">
                 {(!groupMembers || groupMembers.length === 0) ? (
-                   <div className="col-span-full py-24 text-center opacity-30">
+                   <div className="py-24 text-center opacity-30">
                       <Users className="h-12 w-12 mx-auto mb-4" />
                       <p className="text-[10px] font-black uppercase">No citizens aligned with this sector.</p>
                    </div>
                 ) : groupMembers.map((m) => (
-                  <Card key={m.id} className="rounded-3xl border-none shadow-md bg-white p-6 border border-slate-50">
-                     <div className="flex items-center gap-4">
-                        <SmartAvatar src={m.photoURL} fallback={m.fullName[0]} className="h-12 w-12 rounded-xl" />
-                        <div>
-                          <h4 className="font-black uppercase italic text-sm">{m.fullName}</h4>
-                          <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase">{m.role || 'MEMBER'}</Badge>
+                  <Card key={m.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 border border-slate-50 group hover:shadow-xl transition-all">
+                     <div className="flex items-center justify-between gap-6">
+                        <div className="flex items-center gap-4 flex-1 min-w-0">
+                           <SmartAvatar src={m.photoURL} fallback={m.fullName[0]} className="h-14 w-14 rounded-2xl ring-4 ring-slate-50 shadow-lg shrink-0" />
+                           <div className="min-w-0 flex-1">
+                              <h4 className="text-lg font-black uppercase italic text-slate-900 truncate">{m.fullName}</h4>
+                              <div className="flex items-center gap-2 mt-1">
+                                 <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase px-2 py-0.5 rounded-full">{m.role || 'MEMBER'}</Badge>
+                                 <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Aligned {formatDate(m.joinedAt)}</span>
+                              </div>
+                           </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <Button variant="ghost" size="icon" onClick={() => router.push(`/dashboard/user/${m.id}`)} className="h-9 w-9 text-slate-300 hover:text-primary rounded-xl">
+                              <User className="h-4 w-4" />
+                           </Button>
+                           {isLeader && (
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                   <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-slate-900 rounded-xl">
+                                      <MoreVertical className="h-4 w-4" />
+                                   </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                                   <DropdownMenuItem onClick={() => handleUpdateMemberRole(m.id, 'LEADER')} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                      <Crown className="h-3.5 w-3.5 text-amber-500" /> Make Leader
+                                   </DropdownMenuItem>
+                                   <DropdownMenuItem onClick={() => handleUpdateMemberRole(m.id, 'ASSISTANT_LEADER')} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                      <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Make Assistant
+                                   </DropdownMenuItem>
+                                   <DropdownMenuItem onClick={() => handleRemoveMember(m.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                                      <Trash2 className="h-3.5 w-3.5" /> Terminate Alignment
+                                   </DropdownMenuItem>
+                                </DropdownMenuContent>
+                             </DropdownMenu>
+                           )}
                         </div>
                      </div>
                   </Card>

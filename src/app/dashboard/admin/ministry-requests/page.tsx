@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, updateDoc, where } from "firebase/firestore";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -131,6 +131,12 @@ export default function AdminMinistryRequests() {
     }
   };
 
+  const handleDeleteRequest = (id: string) => {
+    if (!confirm("Confirm termination of this ministry request?")) return;
+    deleteDocumentNonBlocking(doc(firestore, "ministry_requests", id));
+    toast({ title: "Signal Terminated" });
+  };
+
   const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
@@ -210,6 +216,9 @@ export default function AdminMinistryRequests() {
                       <DropdownMenuItem onClick={() => handleUpdateStatus(req.id, "COMPLETED")} className="rounded-xl h-10 font-bold text-[10px] gap-3 px-4 focus:bg-white/5 cursor-pointer uppercase italic">
                         <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Mark Completed
                       </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDeleteRequest(req.id)} className="rounded-xl h-10 font-bold text-[10px] gap-3 px-4 focus:bg-red-500/10 text-red-500 cursor-pointer uppercase italic">
+                        <Trash2 className="h-4 w-4" /> Terminate Signal
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -238,7 +247,7 @@ export default function AdminMinistryRequests() {
           </DialogHeader>
           <div className="space-y-6 pt-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Worker Name</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Worker Name</Label>
               <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={workerName} onChange={e => setWorkerName(e.target.value)} placeholder="Enter name..." />
             </div>
             <Button onClick={handleAssign} disabled={!workerName.trim()} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
