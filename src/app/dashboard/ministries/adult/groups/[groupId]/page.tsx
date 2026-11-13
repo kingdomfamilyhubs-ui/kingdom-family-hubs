@@ -10,10 +10,6 @@ import {
   orderBy, 
   where, 
   serverTimestamp, 
-  deleteDoc, 
-  getDocs,
-  Timestamp,
-  addDoc,
   increment,
   arrayUnion,
   arrayRemove
@@ -46,7 +42,6 @@ import {
   Trash2, 
   Edit3, 
   MoreVertical,
-  Flag,
   Filter,
   ArrowRight,
   Download,
@@ -64,7 +59,6 @@ import {
   Flame,
   Globe,
   ShieldAlert,
-  Gavel,
   Target,
   ChevronRight,
   Star,
@@ -80,7 +74,7 @@ import {
   Scale,
   Quote
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -114,21 +108,10 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { useTranslation } from "@/context/LanguageContext";
 
 const CHURCH_ID = "global-grid";
@@ -360,20 +343,6 @@ export default function AdultGroupManagementPortal() {
     setMemberEnrollmentForm({ userId: "", role: "MEMBER" });
   };
 
-  const handleRemoveMember = (memberId: string) => {
-    if (!isLeader || !confirm("Confirm termination of this member's alignment with the group?")) return;
-    const ref = doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", memberId);
-    deleteDocumentNonBlocking(ref);
-    toast({ title: "Alignment Rescinded" });
-  };
-
-  const handleUpdateMemberRole = (memberId: string, newRole: string) => {
-    if (!isLeader) return;
-    const ref = doc(firestore!, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", memberId);
-    updateDocumentNonBlocking(ref, { role: newRole, updatedAt: serverTimestamp() });
-    toast({ title: "Mantle Adjusted" });
-  };
-
   const handleVisualUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -477,14 +446,6 @@ export default function AdultGroupManagementPortal() {
     toast({ title: editingPrayer ? "Signal Corrected" : "Prayer Signal Logged" });
   };
 
-  const handleDeletePrayer = () => {
-    if (!prayerToDelete || !firestore) return;
-    const ref = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "prayer_requests", prayerToDelete.id);
-    deleteDocumentNonBlocking(ref);
-    toast({ title: "Signal Terminated" });
-    setPrayerToDelete(null);
-  };
-
   const handleAddStudy = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLeader || !firestore) return;
@@ -569,7 +530,6 @@ export default function AdultGroupManagementPortal() {
               { id: "announcements", label: "News", icon: Megaphone },
               { id: "prayers", label: "Prayers", icon: Flame },
               { id: "studies", label: "Bible Study", icon: BookOpen },
-              { id: "reports", label: "Reports", icon: BarChart3 },
               { id: "settings", label: "Settings", icon: Settings }
             ].map((tab) => (
               <TabsTrigger 
@@ -691,11 +651,11 @@ export default function AdultGroupManagementPortal() {
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
-                        <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic" />
+                        <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic text-black" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
-                        <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                        <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl text-black" />
                       </div>
                    </div>
                    <Button type="submit" disabled={savingSettings} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">

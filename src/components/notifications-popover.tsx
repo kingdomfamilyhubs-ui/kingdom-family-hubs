@@ -40,7 +40,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "firebase/firestore";
+import { collection, query, orderBy, limit, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -71,7 +71,7 @@ export function NotificationsPopover() {
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    // Institutional Policy: Strict update rule compliance
+    // Institutional Policy: Strict update rule compliance (isRead and readAt only)
     await updateDoc(notificationRef, { 
       isRead: true,
       readAt: serverTimestamp()
@@ -88,6 +88,7 @@ export function NotificationsPopover() {
   /**
    * Actionable Intelligence Mapper
    * Re-engineered to resolve exact grid coordinates for deep-linking.
+   * Hardened against null access crashes.
    */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
@@ -104,11 +105,10 @@ export function NotificationsPopover() {
       case 'event': 
         return `/dashboard/visitor-centre/events`;
       case 'chat': 
+      case 'message':
         return `/dashboard/communications/chat/${n.destinationId}`;
       case 'profile':
         return `/dashboard/user/${n.destinationId}`;
-      case 'message':
-        return `/dashboard/communications/chat/${n.destinationId}`;
       case 'church_announcement':
         return `/dashboard/feed?post=${n.destinationId}`;
       case 'prayer':
