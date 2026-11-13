@@ -88,7 +88,7 @@ export function NotificationsPopover() {
   /**
    * Actionable Intelligence Mapper
    * Re-engineered to resolve exact grid coordinates for deep-linking.
-   * Hardened against null access crashes.
+   * Hardened with null-guard to prevent signal crashes.
    */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;

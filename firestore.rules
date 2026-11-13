@@ -20,8 +20,9 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
-        request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
+        (exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator']) ||
+        request.auth.token.email.toLowerCase() in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
       );
     }
 
@@ -45,7 +46,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // ACADEMY & COURSES (RECOVERED)
+    // ACADEMY & COURSES (HARDENED)
     // ======================================================
 
     match /courses/{courseId} {

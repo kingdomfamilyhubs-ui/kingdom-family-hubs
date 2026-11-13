@@ -281,7 +281,7 @@ export default function CourseOverview() {
               )}
             </div>
           </div>
-          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words text-white">
             <AutoTranslate>{course.title}</AutoTranslate>
           </h1>
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">
@@ -314,10 +314,10 @@ export default function CourseOverview() {
                         <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
                           <Zap className="h-4 w-4" /> Protocol Acquisition
                         </div>
-                        <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Purchase Module</DialogTitle>
+                        <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words text-white">Purchase Module</DialogTitle>
                         <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-2">Unlock the full coordinates for {course.title}.</DialogDescription>
                       </DialogHeader>
-                      <div className="mt-8">
+                      <div className="mt-8 text-black">
                         <PaymentForm 
                           defaultType="COURSE" 
                           metadata={{ courseId, courseTitle: course.title }}
@@ -380,7 +380,7 @@ export default function CourseOverview() {
                     <ShieldCheck className="h-4 w-4" />
                     Strategic Alignment
                   </div>
-                  <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Module Commitment</DialogTitle>
+                  <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words text-white">Module Commitment</DialogTitle>
                   <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-3">
                     Review the institutional standards for the <strong>{course.title}</strong> protocol before finalizing alignment.
                   </DialogDescription>
@@ -433,7 +433,7 @@ export default function CourseOverview() {
                             onCheckedChange={(v) => setHasCommitted(!!v)} 
                             className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary shrink-0"
                           />
-                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1">
+                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1 text-white">
                             I commit to the rigorous mastery of this institutional protocol.
                           </Label>
                         </div>
