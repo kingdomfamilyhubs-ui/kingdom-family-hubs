@@ -77,7 +77,8 @@ import {
   Briefcase,
   User,
   Phone,
-  Scale
+  Scale,
+  Quote
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -343,20 +344,20 @@ export default function AdultGroupManagementPortal() {
     e.preventDefault();
     if (!isLeader || !memberEnrollmentForm.userId || !firestore) return;
     
-    const profile = allProfiles?.find(p => p.id === memberEnrollmentForm.userId);
-    if (!profile) return;
+    const targetProfile = allProfiles?.find(p => p.id === memberEnrollmentForm.userId);
+    if (!targetProfile) return;
 
-    const memberRef = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", profile.id);
+    const memberRef = doc(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "members", targetProfile.id);
     setDocumentNonBlocking(memberRef, {
-      id: profile.id,
-      fullName: profile.fullName,
-      photoURL: profile.photoURL || "",
+      id: targetProfile.id,
+      fullName: targetProfile.fullName,
+      photoURL: targetProfile.photoURL || "",
       role: memberEnrollmentForm.role,
       joinedAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     }, { merge: true });
 
-    toast({ title: "Citizen Aligned", description: `${profile.fullName} is now on the group roster.` });
+    toast({ title: "Citizen Aligned", description: `${targetProfile.fullName} is now on the group roster.` });
     setIsEnrollingMember(false);
     setMemberEnrollmentForm({ userId: "", role: "MEMBER" });
   };
@@ -529,7 +530,7 @@ export default function AdultGroupManagementPortal() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="flex items-center justify-between px-2">
-        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 text-black" onClick={() => router.back()}>
+        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 text-black border border-slate-100" onClick={() => router.back()}>
           <ChevronLeft className="h-4 w-4 mr-2" /> Back
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">Sector Control</Badge>
@@ -538,7 +539,7 @@ export default function AdultGroupManagementPortal() {
       {/* SECTOR HERO */}
       <div className="relative rounded-[3rem] overflow-hidden bg-[#0b0e14] text-white p-10 md:p-16 shadow-2xl border-t-4 border-primary">
         <GroupHeroBanner src={group.headerURL} groupId={groupId as string} />
-        <div className="relative z-10 space-y-10">
+        <div className="relative z-10 space-y-10 text-left">
            <div className="space-y-6">
               <div className="flex items-center gap-3">
                  <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -601,8 +602,8 @@ export default function AdultGroupManagementPortal() {
           
           <TabsContent value="overview" className="animate-fade-in space-y-12">
              <TabHero id="overview-hero" title="Sector Overview" subtitle="General dossier and mission brief for this localized Kingdom grid." icon={Layout} color="bg-primary" imageId={group.headerURL} />
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-6 border border-slate-50">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-6 border border-slate-100">
                    <div className="flex items-center gap-4">
                       <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><FileText className="h-6 w-6" /></div>
                       <h3 className="text-xl font-black uppercase italic text-black">Sector Dossier</h3>
@@ -611,8 +612,8 @@ export default function AdultGroupManagementPortal() {
                       "<AutoTranslate>{group.description || 'No specific mission brief recorded.'}</AutoTranslate>"
                    </div>
                    <div className="pt-6 border-t border-slate-50 space-y-4">
-                      <div className="flex justify-between items-center"><span className="text-[9px] font-black uppercase text-slate-400">Venue</span><Badge variant="outline" className="text-[9px] font-bold uppercase text-black">{group.location}</Badge></div>
-                      <div className="flex justify-between items-center"><span className="text-[9px] font-black uppercase text-slate-400">Mandate Since</span><Badge variant="outline" className="text-[9px] font-bold uppercase text-black">{formatDate(group.createdAt)}</Badge></div>
+                      <div className="flex justify-between items-center"><span className="text-[9px] font-black uppercase text-slate-400">Venue</span><Badge variant="outline" className="text-[9px] font-bold uppercase text-black border-slate-200">{group.location}</Badge></div>
+                      <div className="flex justify-between items-center"><span className="text-[9px] font-black uppercase text-slate-400">Mandate Since</span><Badge variant="outline" className="text-[9px] font-bold uppercase text-black border-slate-200">{formatDate(group.createdAt)}</Badge></div>
                    </div>
                 </Card>
 
@@ -648,7 +649,7 @@ export default function AdultGroupManagementPortal() {
                         <DialogTitle className="text-2xl font-black uppercase italic text-white">Enroll New Citizen</DialogTitle>
                         <DialogDescription className="text-slate-400">Search and align a verified church member with this sector.</DialogDescription>
                       </DialogHeader>
-                      <form onSubmit={handleEnrollMember} className="space-y-6 pt-6 text-white">
+                      <form onSubmit={handleEnrollMember} className="space-y-6 pt-6 text-white text-left">
                         <div className="space-y-2">
                            <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Select Personnel</Label>
                            <Select value={memberEnrollmentForm.userId} onValueChange={v => setMemberEnrollmentForm({...memberEnrollmentForm, userId: v})}>
@@ -691,11 +692,11 @@ export default function AdultGroupManagementPortal() {
                       <p className="text-[10px] font-black uppercase text-black">No citizens aligned with this sector.</p>
                    </div>
                 ) : groupMembers.map((m) => (
-                  <Card key={m.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 border border-slate-50 group hover:shadow-xl transition-all">
+                  <Card key={m.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 border border-slate-100 group hover:shadow-xl transition-all">
                      <div className="flex items-center justify-between gap-6">
                         <div className="flex items-center gap-4 flex-1 min-w-0">
                            <SmartAvatar src={m.photoURL} fallback={m.fullName[0]} className="h-14 w-14 rounded-2xl ring-4 ring-slate-50 shadow-lg shrink-0" />
-                           <div className="min-w-0 flex-1">
+                           <div className="min-w-0 flex-1 text-left">
                               <h4 className="text-lg font-black uppercase italic text-black truncate">{m.fullName}</h4>
                               <div className="flex items-center gap-2 mt-1">
                                  <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase px-2 py-0.5 rounded-full">{m.role || 'MEMBER'}</Badge>
@@ -740,9 +741,9 @@ export default function AdultGroupManagementPortal() {
                 <h3 className="text-xl font-black uppercase italic text-black flex items-center gap-3">
                    <Activity className="h-6 w-6 text-primary" /> Presence Register
                 </h3>
-                <Input type="date" value={attendanceDate} onChange={e => setAttendanceDate(e.target.value)} className="w-full md:w-48 rounded-xl h-11 text-black" />
+                <Input type="date" value={attendanceDate} onChange={e => setAttendanceDate(e.target.value)} className="w-full md:w-48 rounded-xl h-11 text-black border-slate-200" />
              </div>
-             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
+             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100 text-left">
                 <Table>
                    <TableHeader className="bg-slate-50/50">
                       <TableRow>
@@ -772,7 +773,7 @@ export default function AdultGroupManagementPortal() {
              </Card>
           </TabsContent>
 
-          <TabsContent value="meetings" className="animate-fade-in space-y-8">
+          <TabsContent value="meetings" className="animate-fade-in space-y-8 text-left">
              <TabHero id="meetings-header" title="Meeting Protocol" subtitle="Schedule briefings, define mission agendas, and archive outcomes for group alignments." icon={Video} color="bg-blue-600" imageId={group.meetingsHeader} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-black">Schedules</h3>
@@ -781,13 +782,13 @@ export default function AdultGroupManagementPortal() {
                     <DialogTrigger asChild><Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg"><Plus className="h-3 w-3 mr-2" /> Schedule</Button></DialogTrigger>
                     <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic text-white">Schedule Meeting</DialogTitle></DialogHeader>
-                       <form onSubmit={handleScheduleMeeting} className="space-y-6 pt-4 text-white">
-                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Input required value={meetingForm.title} onChange={e => setMeetingForm({...meetingForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                       <form onSubmit={handleScheduleMeeting} className="space-y-6 pt-4 text-white text-left">
+                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Input required value={meetingForm.title} onChange={e => setMeetingForm({...meetingForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
                           <div className="grid grid-cols-2 gap-4">
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date</Label><Input required type="date" value={meetingForm.date} onChange={e => setMeetingForm({...meetingForm, date: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...meetingForm, time: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date</Label><Input required type="date" value={meetingForm.date} onChange={e => setMeetingForm({...meetingForm, date: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" /></div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Time</Label><Input required type="time" value={meetingForm.time} onChange={e => setMeetingForm({...meetingForm, time: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" /></div>
                           </div>
-                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location / Link</Label><Input required value={meetingForm.location} onChange={e => setMeetingForm({...meetingForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location / Link</Label><Input required value={meetingForm.location} onChange={e => setMeetingForm({...meetingForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Authorize Schedule</Button>
                        </form>
                     </DialogContent>
@@ -807,7 +808,7 @@ export default function AdultGroupManagementPortal() {
              </div>
           </TabsContent>
 
-          <TabsContent value="announcements" className="animate-fade-in space-y-8">
+          <TabsContent value="announcements" className="animate-fade-in space-y-8 text-left">
              <TabHero id="news-header" title="Broadcast Station" subtitle="Dispatch critical alerts and updates directly to every citizen aligned with this sector." icon={Megaphone} color="bg-primary" imageId={group.announcementsHeader} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-black">Sector News</h3>
@@ -816,9 +817,9 @@ export default function AdultGroupManagementPortal() {
                     <DialogTrigger asChild><Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg"><Plus className="h-3 w-3 mr-2" /> Dispatch</Button></DialogTrigger>
                     <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic text-white">New Announcement</DialogTitle></DialogHeader>
-                       <form onSubmit={handleDispatchAnnouncement} className="space-y-6 pt-4 text-white">
-                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Subject</Label><Input required value={announcementForm.title} onChange={e => setAnnouncementForm({...announcementForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Content</Label><Textarea required value={announcementForm.content} onChange={e => setAnnouncementForm({...announcementForm, content: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                       <form onSubmit={handleDispatchAnnouncement} className="space-y-6 pt-4 text-white text-left">
+                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Subject</Label><Input required value={announcementForm.title} onChange={e => setAnnouncementForm({...announcementForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                          <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Content</Label><Textarea required value={announcementForm.content} onChange={e => setAnnouncementForm({...announcementForm, content: e.target.value})} className="bg-white/5 border-white/10 text-white p-6" /></div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Broadcast Signal</Button>
                        </form>
                     </DialogContent>
@@ -839,7 +840,7 @@ export default function AdultGroupManagementPortal() {
              </div>
           </TabsContent>
 
-          <TabsContent value="prayers" className="animate-fade-in space-y-8">
+          <TabsContent value="prayers" className="animate-fade-in space-y-8 text-left">
              <TabHero id="prayers-header" title="Intercessory Force" subtitle="Share your requests and stand in the gap for other citizens. Your signal matters." icon={Flame} color="bg-red-500" imageId={group.prayersHeader} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-black">Intercession</h3>
@@ -857,7 +858,7 @@ export default function AdultGroupManagementPortal() {
                       <DialogTitle className="text-3xl font-black uppercase italic text-white">{editingPrayer ? 'Correct Signal' : 'New Prayer Signal'}</DialogTitle>
                       <DialogDescription className="text-slate-400 font-medium pt-2 italic">Dispatch a detailed dossier for intercessory alignment.</DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handlePostPrayer} className="space-y-10 pt-6 text-white">
+                    <form onSubmit={handlePostPrayer} className="space-y-10 pt-6 text-white text-left">
                        <section className="space-y-6">
                           <div className="flex items-center gap-3 border-b border-white/10 pb-4">
                              <Target className="h-5 w-5 text-primary" />
@@ -1024,7 +1025,7 @@ export default function AdultGroupManagementPortal() {
              </div>
           </TabsContent>
 
-          <TabsContent value="studies" className="animate-fade-in space-y-8">
+          <TabsContent value="studies" className="animate-fade-in space-y-8 text-left">
              <TabHero id="studies-header" title="Curriculum Vault" subtitle="Deepen your alignment with high-fidelity doctrinal texts and discipleship lessons." icon={BookOpen} color="bg-primary" imageId={group.studiesHeader} />
              <div className="flex justify-between items-center px-4">
                 <h3 className="text-xl font-black uppercase italic text-black">Curriculum</h3>
@@ -1033,10 +1034,10 @@ export default function AdultGroupManagementPortal() {
                       <DialogTrigger asChild><Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl shadow-lg"><Plus className="h-3 w-3 mr-2" /> Add Lesson</Button></DialogTrigger>
                       <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
                         <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic text-white">New Lesson</DialogTitle></DialogHeader>
-                        <form onSubmit={handleAddStudy} className="space-y-6 pt-4 text-white">
-                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Topic</Label><Input required value={studyForm.topic} onChange={e => setStudyForm({...studyForm, topic: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Scriptural Reference</Label><Input required value={studyForm.reference} onChange={e => setStudyForm({...studyForm, reference: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Summary / Notes</Label><Textarea required value={studyForm.notes} onChange={e => setStudyForm({...studyForm, notes: e.target.value})} className="bg-white/5 border-white/10 text-white p-4" /></div>
+                        <form onSubmit={handleAddStudy} className="space-y-6 pt-4 text-white text-left">
+                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Topic</Label><Input required value={studyForm.topic} onChange={e => setStudyForm({...studyForm, topic: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Scriptural Reference</Label><Input required value={studyForm.reference} onChange={e => setStudyForm({...studyForm, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" /></div>
+                           <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Summary / Notes</Label><Textarea required value={studyForm.notes} onChange={e => setStudyForm({...studyForm, notes: e.target.value})} className="bg-white/5 border-white/10 text-white p-6" /></div>
                            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Archive Intel</Button>
                         </form>
                       </DialogContent>
@@ -1049,9 +1050,9 @@ export default function AdultGroupManagementPortal() {
                      <div className="space-y-6">
                         <div className="flex items-center gap-4">
                            <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary shadow-sm"><BookOpen className="h-6 w-6" /></div>
-                           <div><h4 className="text-xl font-black uppercase italic leading-none text-black">{s.topic}</h4><Badge variant="ghost" className="p-0 h-auto text-[8px] font-bold text-slate-400 uppercase tracking-widest">{s.reference}</Badge></div>
+                           <div className="text-left"><h4 className="text-xl font-black uppercase italic leading-none text-black">{s.topic}</h4><Badge variant="ghost" className="p-0 h-auto text-[8px] font-bold text-slate-400 uppercase tracking-widest">{s.reference}</Badge></div>
                         </div>
-                        <p className="text-sm text-slate-600 font-medium italic leading-relaxed">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
+                        <p className="text-sm text-slate-600 font-medium italic leading-relaxed text-left">"<AutoTranslate>{s.notes}</AutoTranslate>"</p>
                      </div>
                   </Card>
                 ))}
@@ -1082,7 +1083,7 @@ export default function AdultGroupManagementPortal() {
              </Card>
           </TabsContent>
 
-          <TabsContent value="settings" className="animate-fade-in space-y-10">
+          <TabsContent value="settings" className="animate-fade-in space-y-10 text-left">
              <TabHero id="settings-header" title="Command Override" subtitle="Re-calibrate sector coordinates, visual banners, and mission directives." icon={Settings} color="bg-slate-800" imageId={group.settingsHeader} />
              {isLeader ? (
                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-100">

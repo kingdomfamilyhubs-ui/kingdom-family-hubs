@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -75,7 +74,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     const saved = localStorage.getItem('gifgc_perspective') as Perspective;
     
     if ((isCitizen || isAdmin) && perspective === 'VISITOR' && !saved) {
-      setPerspectiveState('HUB');
+      setPerspectiveState('CHURCH');
     } else if (saved && availablePerspectives.includes(saved)) {
       setPerspectiveState(saved);
     } else if (!isEligible && !isAdmin && perspective !== 'VISITOR') {
@@ -108,7 +107,8 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     setIsSwitching(true);
     setPerspectiveState(p);
     localStorage.setItem('gifgc_perspective', p);
-    setTimeout(() => setIsSwitching(false), 600);
+    // Instant update, but show a tiny blur for transition feel
+    setTimeout(() => setIsSwitching(false), 200);
   };
 
   return (
@@ -122,7 +122,9 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
       eligibilityDate,
       countdownText
     }}>
-      {children}
+      <div className={cn("transition-all duration-300", isSwitching ? "blur-md scale-95" : "blur-0 scale-100")}>
+        {children}
+      </div>
     </PerspectiveContext.Provider>
   );
 }

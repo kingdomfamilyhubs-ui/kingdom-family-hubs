@@ -82,7 +82,7 @@ export default function AdultAttendanceTerminal() {
       <header className="space-y-4 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
-            <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 mb-4" onClick={() => router.push('/dashboard/ministries/adult')}>
+            <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 mb-4 text-black border border-slate-100" onClick={() => router.push('/dashboard/ministries/adult')}>
               <ChevronLeft className="h-4 w-4 mr-2" /> Back
             </Button>
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
@@ -95,12 +95,12 @@ export default function AdultAttendanceTerminal() {
           <div className="flex gap-4 flex-wrap">
              <div className="space-y-1">
                 <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">Grid Date</Label>
-                <Input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="h-10 rounded-xl bg-white border-slate-200" />
+                <Input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="h-10 rounded-xl bg-white border-slate-200 text-black" />
              </div>
              <div className="space-y-1">
                 <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">Service Signal</Label>
                 <Select value={selectedService} onValueChange={setSelectedService}>
-                   <SelectTrigger className="h-10 rounded-xl bg-white border-slate-200 text-[10px] font-black uppercase w-44"><SelectValue /></SelectTrigger>
+                   <SelectTrigger className="h-10 rounded-xl bg-white border-slate-200 text-[10px] font-black uppercase w-44 text-black"><SelectValue /></SelectTrigger>
                    <SelectContent>
                       <SelectItem value="SUNDAY">Sunday Service</SelectItem>
                       <SelectItem value="WEDNESDAY">Mid-Week</SelectItem>
@@ -116,7 +116,7 @@ export default function AdultAttendanceTerminal() {
         <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-6">
            <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-              <Input placeholder="Scan roster..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-xs" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              <Input placeholder="Scan roster..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-xs text-black" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
            </div>
            <div className="flex items-center gap-6">
               <div className="text-right">
@@ -144,7 +144,7 @@ export default function AdultAttendanceTerminal() {
                >
                   <div className="flex items-center gap-4 min-w-0">
                      <SmartAvatar src={m.photoURL} fallback={m.firstName[0]} className="h-10 w-10 rounded-xl" />
-                     <div className="min-w-0">
+                     <div className="min-w-0 text-left">
                         <p className="text-[11px] font-black uppercase italic text-black truncate">{m.firstName} {m.lastName}</p>
                         <p className="text-[8px] font-bold text-slate-400 uppercase truncate">{m.city}</p>
                      </div>

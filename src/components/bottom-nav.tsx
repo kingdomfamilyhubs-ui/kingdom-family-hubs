@@ -1,22 +1,16 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
   Home, 
-  Shield, 
   User, 
   Book, 
   Waypoints, 
   MapPin, 
   LayoutGrid, 
-  GraduationCap,
   Users,
   Package,
-  Building,
-  Settings,
-  MessageCircle,
   Flame
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +26,7 @@ const visitorTabs = [
 
 const hubTabs = [
   { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Bible", href: "/dashboard/bible", icon: Book },
   { label: "Community", href: "/dashboard/feed", icon: Users },
   { label: "Courses", href: "/dashboard/academy", icon: Package },
   { label: "Profile", href: "/dashboard/profile", icon: User },
@@ -39,8 +34,8 @@ const hubTabs = [
 
 const churchTabs = [
   { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Church", href: "/dashboard/mandate", icon: Building },
   { label: "Bible", href: "/dashboard/bible", icon: Book },
+  { label: "Community", href: "/dashboard/feed", icon: Users },
   { label: "Prayer", href: "/dashboard/prayer-wall", icon: Flame },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
