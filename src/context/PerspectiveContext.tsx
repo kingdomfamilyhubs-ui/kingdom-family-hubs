@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
+import { cn } from "@/lib/utils";
 
 export type Perspective = 'VISITOR' | 'HUB' | 'CHURCH';
 
