@@ -63,7 +63,7 @@ export function BottomNav() {
               <tab.icon
                 className={cn(
                   "h-6 w-6 transition-colors duration-200",
-                  isActive ? "text-primary" : "text-slate-50"
+                  isActive ? "text-primary" : "text-white"
                 )}
               />
             </div>

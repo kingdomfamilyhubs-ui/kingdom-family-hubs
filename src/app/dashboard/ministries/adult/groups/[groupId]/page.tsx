@@ -517,7 +517,7 @@ export default function AdultGroupManagementPortal() {
 
   if (!group) return (
     <div className="flex flex-col items-center justify-center py-40 gap-6 text-center px-6">
-       <div className="h-24 w-24 rounded-[3rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
+       <div className="h-24 w-24 rounded-[2.5rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
          <ShieldAlert className="h-10 w-10 text-slate-200 opacity-20" />
        </div>
        <h3 className="text-2xl font-black uppercase italic text-black">Sector Coordinate Missing</h3>

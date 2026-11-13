@@ -34,7 +34,8 @@ import {
   UserPlus,
   MonitorPlay,
   Calendar,
-  BookOpen
+  BookOpen,
+  MessageCircle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -48,7 +49,7 @@ import { cn } from "@/lib/utils";
 /**
  * Actionable Intelligence Terminal
  * Re-engineered for deep-link synchronization and high-contrast legibility.
- * Matches the backend schema: isRead, body, destination, destinationId.
+ * Fixed: TypeError on null destination check.
  */
 export function NotificationsPopover() {
   const { user } = useUser();
@@ -90,7 +91,7 @@ export function NotificationsPopover() {
    * Converts destination signals into precise grid coordinates.
    */
   const getDestinationUrl = (n: any) => {
-    if (!n.destination || !n.destinationId) return null;
+    if (!n || !n.destination || !n.destinationId) return null;
     
     switch (n.destination) {
       case 'post': 
@@ -299,10 +300,10 @@ export function NotificationsPopover() {
           <div 
             className={cn(
               "mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group",
-              getDestinationUrl(selectedNotification) && "cursor-pointer hover:bg-white/10 transition-all"
+              selectedNotification && getDestinationUrl(selectedNotification) && "cursor-pointer hover:bg-white/10 transition-all"
             )}
             onClick={() => {
-              if (getDestinationUrl(selectedNotification)) {
+              if (selectedNotification && getDestinationUrl(selectedNotification)) {
                 executeAction(selectedNotification);
               }
             }}
@@ -313,7 +314,7 @@ export function NotificationsPopover() {
             <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
               "<AutoTranslate>{selectedNotification?.body || selectedNotification?.message}</AutoTranslate>"
             </p>
-            {getDestinationUrl(selectedNotification) && (
+            {selectedNotification && getDestinationUrl(selectedNotification) && (
               <div className="mt-4 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="text-[7px] font-black uppercase text-primary tracking-[0.4em]">Tap to Execute Action</span>
               </div>
@@ -321,7 +322,7 @@ export function NotificationsPopover() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-3 relative z-10">
-            {getDestinationUrl(selectedNotification) ? (
+            {selectedNotification && getDestinationUrl(selectedNotification) ? (
               <Button 
                 className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all flex items-center justify-center gap-3"
                 onClick={() => executeAction(selectedNotification)}
