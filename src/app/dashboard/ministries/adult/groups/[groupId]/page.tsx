@@ -184,7 +184,7 @@ function TabHero({ id, title, subtitle, icon: Icon, color, imageId }: { id: stri
                 <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none text-white">{title}</h3>
              </div>
           </div>
-          <p className="text-slate-400 text-sm md:text-base font-medium italic leading-relaxed max-w-xl">
+          <p className="text-slate-400 text-sm md:text-base font-medium italic leading-relaxed max-xl:max-w-xl">
             "<AutoTranslate>{subtitle}</AutoTranslate>"
           </p>
        </CardContent>
@@ -319,9 +319,9 @@ export default function AdultGroupManagementPortal() {
   const { data: bibleStudies } = useCollection(studiesQuery);
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore!, "profiles", user.uid) : null, [firestore, user]);
-  const { data: profile } = useDoc(profileRef);
+  const { data: profileData } = useDoc(profileRef);
 
-  const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profile?.roleId === "High Command" || profile?.roleId === "Admin";
+  const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profileData?.roleId === "High Command" || profileData?.roleId === "Admin";
 
   const handleUpdateGroupSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -426,7 +426,7 @@ export default function AdultGroupManagementPortal() {
     const ref = collection(firestore, `churches/${CHURCH_ID}/ministries/adult/groups`, groupId as string, "announcements");
     addDocumentNonBlocking(ref, {
       ...announcementForm,
-      author: profile?.fullName || user?.displayName || "Leader",
+      author: profileData?.fullName || user?.displayName || "Leader",
       createdAt: serverTimestamp()
     });
     setAnnouncementForm({ title: "", content: "", isPinned: false });
@@ -462,7 +462,7 @@ export default function AdultGroupManagementPortal() {
       ...prayerForm,
       id: prayerId,
       userId: editingPrayer ? editingPrayer.userId : user.uid,
-      userName: editingPrayer ? editingPrayer.userName : (profile?.fullName || user.displayName || "Member"),
+      userName: editingPrayer ? editingPrayer.userName : (profileData?.fullName || user.displayName || "Member"),
       status: editingPrayer ? editingPrayer.status : "PENDING",
       createdAt: editingPrayer ? editingPrayer.createdAt : serverTimestamp(),
       updatedAt: serverTimestamp()
@@ -691,11 +691,11 @@ export default function AdultGroupManagementPortal() {
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
-                        <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase text-black" />
+                        <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
-                        <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl text-black" />
+                        <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
                       </div>
                    </div>
                    <Button type="submit" disabled={savingSettings} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">

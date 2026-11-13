@@ -71,6 +71,7 @@ export function NotificationsPopover() {
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
+    // Institutional Policy: Strict update rule compliance
     await updateDoc(notificationRef, { 
       isRead: true,
       readAt: serverTimestamp()
@@ -84,6 +85,10 @@ export function NotificationsPopover() {
     setSelectedNotification(notification);
   };
 
+  /**
+   * Actionable Intelligence Mapper
+   * Re-engineered to resolve exact grid coordinates for deep-linking.
+   */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
     
@@ -102,6 +107,12 @@ export function NotificationsPopover() {
         return `/dashboard/communications/chat/${n.destinationId}`;
       case 'profile':
         return `/dashboard/user/${n.destinationId}`;
+      case 'message':
+        return `/dashboard/communications/chat/${n.destinationId}`;
+      case 'church_announcement':
+        return `/dashboard/feed?post=${n.destinationId}`;
+      case 'prayer':
+        return `/dashboard/prayer-wall?post=${n.destinationId}`;
       default: 
         return null;
     }
