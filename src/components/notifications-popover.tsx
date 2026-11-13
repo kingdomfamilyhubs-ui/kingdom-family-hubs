@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 /**
  * Actionable Intelligence Terminal
  * Re-engineered for deep-link synchronization and high-contrast legibility.
+ * UPDATED: Every notification opened in a dialog is now clickable to go to full content.
  */
 export function NotificationsPopover() {
   const { user } = useUser();
@@ -61,13 +62,8 @@ export function NotificationsPopover() {
     if (!notification.read) {
       markAsRead(notification.id);
     }
-
-    if (notification.href) {
-      setIsOpen(false);
-      router.push(notification.href);
-    } else {
-      setSelectedNotification(notification);
-    }
+    // Always open detail dialog first as per institutional requirement
+    setSelectedNotification(notification);
   };
 
   const deleteNotification = async (id: string, e: React.MouseEvent) => {
@@ -254,6 +250,7 @@ export function NotificationsPopover() {
                 onClick={() => {
                   const link = selectedNotification.href;
                   setSelectedNotification(null);
+                  setIsOpen(false);
                   router.push(link);
                 }}
               >

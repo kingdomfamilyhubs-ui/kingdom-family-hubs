@@ -112,7 +112,7 @@ export default function AdultAttendanceTerminal() {
         </div>
       </header>
 
-      <div className="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100 mx-1">
+      <div className="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-50 mx-1">
         <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-6">
            <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
