@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useRef, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -240,12 +240,13 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   );
 }
 
-export default function CommunityFeed() {
+function FeedContent() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { isMobile } = useResponsive();
   const mediaInputRef = useRef<HTMLInputElement>(null);
   
@@ -284,6 +285,19 @@ export default function CommunityFeed() {
 
   const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
+  // Deep-Link Anchor Logic
+  useEffect(() => {
+    const postIdParam = searchParams.get('post');
+    if (postIdParam && posts) {
+      const element = document.getElementById(`post-${postIdParam}`);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 500);
+      }
+    }
+  }, [searchParams, posts]);
+
   const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -304,7 +318,6 @@ export default function CommunityFeed() {
     try {
       if (attachedMedia) {
         mediaId = `post_${Date.now()}`;
-        // Direct-to-Cloud Sync via V9 Adaptive Protocol
         await storeMedia(mediaId, attachedMedia.blob);
       }
 
@@ -335,11 +348,7 @@ export default function CommunityFeed() {
       setAttachedMedia(null);
       toast({ title: "Update Dispatched" });
     } catch (err: any) {
-      toast({ 
-        variant: "destructive", 
-        title: "Transmission Error", 
-        description: err.message || "The grid encountered a conflict. Please check your network." 
-      });
+      toast({ variant: "destructive", title: "Transmission Error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -353,6 +362,15 @@ export default function CommunityFeed() {
     updateDocumentNonBlocking(postRef, {
       likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
     });
+
+    if (!isLiked && post.userId !== user.uid) {
+      sendNotification(firestore, post.userId, {
+        title: "Update Liked",
+        message: `${user.displayName || 'A member'} appreciated your update.`,
+        type: "SUCCESS",
+        href: `/dashboard/feed?post=${post.id}`
+      });
+    }
   };
 
   const handleWelcome = async (post: any) => {
@@ -369,7 +387,7 @@ export default function CommunityFeed() {
         title: "You've been Welcomed!",
         message: `${user.displayName || 'A citizen'} welcomed you to the Family Hub grid.`,
         type: "SUCCESS",
-        href: `/dashboard/user/${user.uid}`
+        href: `/dashboard/feed?post=${post.id}`
       });
     }
   };
@@ -436,7 +454,7 @@ export default function CommunityFeed() {
             <Sparkles className="h-4 w-4" /> {t('home_feed')}
           </div>
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>{t('home_feed')}</h2>
+        <h2 className={cn("font-black italic uppercase leading-none text-black", isMobile ? "text-2xl" : "text-4xl")}>{t('home_feed')}</h2>
       </header>
 
       <StoryStrip />
@@ -552,6 +570,7 @@ export default function CommunityFeed() {
             return (
               <motion.div 
                 key={post.id} 
+                id={`post-${post.id}`}
                 initial={{ opacity: 0, y: 30 }} 
                 animate={{ opacity: 1, y: 0 }} 
                 viewport={{ once: true }}
@@ -722,5 +741,13 @@ export default function CommunityFeed() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function CommunityFeed() {
+  return (
+    <Suspense fallback={<div className="py-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>}>
+      <FeedContent />
+    </Suspense>
   );
 }

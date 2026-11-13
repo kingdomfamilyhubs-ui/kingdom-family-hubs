@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 /**
  * Actionable Intelligence Terminal
  * Re-engineered for deep-link synchronization and high-contrast legibility.
- * UPDATED: Every notification opened in a dialog is now clickable to go to full content.
+ * UPDATED: Entire dialog content is now an interactive portal to the linked coordinate.
  */
 export function NotificationsPopover() {
   const { user } = useUser();
@@ -62,8 +62,13 @@ export function NotificationsPopover() {
     if (!notification.read) {
       markAsRead(notification.id);
     }
-    // Always open detail dialog first as per institutional requirement
     setSelectedNotification(notification);
+  };
+
+  const executeAction = (link: string) => {
+    setSelectedNotification(null);
+    setIsOpen(false);
+    router.push(link);
   };
 
   const deleteNotification = async (id: string, e: React.MouseEvent) => {
@@ -130,7 +135,7 @@ export function NotificationsPopover() {
         </PopoverTrigger>
         <PopoverContent className="w-[90vw] sm:w-80 p-0 rounded-[2.5rem] border-slate-100 shadow-2xl bg-white overflow-hidden" align="end" sideOffset={12}>
           <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-slate-50/50">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-900">Intelligence</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-black">Intelligence</h3>
             {unreadCount > 0 && (
               <Badge className="bg-primary text-white border-none text-[8px] font-black px-2 py-0.5 rounded-full">
                 {unreadCount} NEW
@@ -234,27 +239,37 @@ export function NotificationsPopover() {
             </div>
           </DialogHeader>
           
-          <div className="mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group">
+          <div 
+            className={cn(
+              "mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group",
+              selectedNotification?.href && "cursor-pointer hover:bg-white/10 transition-all"
+            )}
+            onClick={() => {
+              if (selectedNotification?.href) {
+                executeAction(selectedNotification.href);
+              }
+            }}
+          >
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
               <Shield className="h-32 w-32" />
             </div>
             <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
               "<AutoTranslate>{selectedNotification?.message}</AutoTranslate>"
             </p>
+            {selectedNotification?.href && (
+              <div className="mt-4 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-[7px] font-black uppercase text-primary tracking-[0.4em]">Tap to Execute Action</span>
+              </div>
+            )}
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-3 relative z-10">
             {selectedNotification?.href ? (
               <Button 
                 className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all flex items-center justify-center gap-3"
-                onClick={() => {
-                  const link = selectedNotification.href;
-                  setSelectedNotification(null);
-                  setIsOpen(false);
-                  router.push(link);
-                }}
+                onClick={() => executeAction(selectedNotification.href)}
               >
-                Execute Action <ArrowRight className="h-4 w-4" />
+                Go to Content <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
               <Button 

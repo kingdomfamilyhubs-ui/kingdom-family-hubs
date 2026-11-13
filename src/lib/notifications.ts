@@ -1,10 +1,9 @@
-'use server';
-import { collection, addDoc, serverTimestamp, type Firestore } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 /**
  * @fileOverview Institutional Notification Engine
  * Handles the dispatch of strategic intelligence signals to member terminals.
- * UPDATED: Added href support for actionable deep-linking across the grid.
+ * UPDATED: Optimized for client-side execution with deep-linking support.
  */
 
 export type NotificationType = "ANNOUNCEMENT" | "MESSAGE" | "MENTION" | "ALERT" | "SUCCESS";
