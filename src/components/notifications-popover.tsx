@@ -40,7 +40,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc, writeBatch } from "firebase/firestore";
+import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -76,7 +76,11 @@ export function NotificationsPopover() {
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    await updateDoc(notificationRef, { isRead: true });
+    // Security Rule Alignment: Only update isRead and readAt
+    await updateDoc(notificationRef, { 
+      isRead: true,
+      readAt: serverTimestamp()
+    });
   };
 
   const handleNotificationClick = (notification: any) => {

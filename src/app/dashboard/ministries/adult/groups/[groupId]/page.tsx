@@ -933,7 +933,7 @@ export default function AdultGroupManagementPortal() {
                           </div>
                        </section>
 
-                       <Button type="submit" disabled={submitting || !!uploadingTarget} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
+                       <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
                           {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Flame className="h-5 w-5 text-primary mr-2" />}
                           {editingPrayer ? 'Sync Corrected Signal' : 'Authorize Prayer Dispatch'}
                        </Button>
@@ -1195,7 +1195,7 @@ export default function AdultGroupManagementPortal() {
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePrayer} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate Signal</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeletePrayer} className="bg-red-600 rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate Signal</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
