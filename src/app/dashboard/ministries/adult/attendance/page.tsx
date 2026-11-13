@@ -102,9 +102,9 @@ export default function AdultAttendanceTerminal() {
                 <Select value={selectedService} onValueChange={setSelectedService}>
                    <SelectTrigger className="h-10 rounded-xl bg-white border-slate-200 text-[10px] font-black uppercase w-44 text-black"><SelectValue /></SelectTrigger>
                    <SelectContent>
-                      <SelectItem value="SUNDAY">Sunday Service</SelectItem>
-                      <SelectItem value="WEDNESDAY">Mid-Week</SelectItem>
-                      <SelectItem value="PRAYER">Prayer Night</SelectItem>
+                      <SelectItem value="SUNDAY" className="text-black">Sunday Service</SelectItem>
+                      <SelectItem value="WEDNESDAY" className="text-black">Mid-Week</SelectItem>
+                      <SelectItem value="PRAYER" className="text-black">Prayer Night</SelectItem>
                    </SelectContent>
                 </Select>
              </div>

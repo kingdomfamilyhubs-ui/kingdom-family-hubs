@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { 
   Bell, 
   Info, 
-  ShieldAlert, 
   Trash2, 
   Clock, 
   CheckCircle2, 
@@ -35,7 +34,8 @@ import {
   MonitorPlay,
   Calendar,
   BookOpen,
-  MessageCircle
+  MessageCircle,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -46,11 +46,6 @@ import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 
-/**
- * Actionable Intelligence Terminal
- * Re-engineered for deep-link synchronization and high-contrast legibility.
- * Fixed: TypeError on null destination check.
- */
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -76,7 +71,6 @@ export function NotificationsPopover() {
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    // Security Rule Alignment: Only update isRead and readAt
     await updateDoc(notificationRef, { 
       isRead: true,
       readAt: serverTimestamp()
@@ -90,10 +84,6 @@ export function NotificationsPopover() {
     setSelectedNotification(notification);
   };
 
-  /**
-   * Tactical Route Mapper
-   * Converts destination signals into precise grid coordinates.
-   */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
     
@@ -125,32 +115,6 @@ export function NotificationsPopover() {
       router.push(url);
     } else {
       setSelectedNotification(null);
-    }
-  };
-
-  const deleteNotification = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!user || !firestore) return;
-    const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    await deleteDoc(notificationRef);
-    if (selectedNotification?.id === id) {
-      setSelectedNotification(null);
-    }
-  };
-
-  const clearAllNotifications = async () => {
-    if (!user || !notifications || notifications.length === 0 || !firestore) return;
-
-    try {
-      const batch = writeBatch(firestore);
-      notifications.forEach((n) => {
-        const ref = doc(firestore, "users", user.uid, "notifications", n.id);
-        batch.delete(ref);
-      });
-      await batch.commit();
-      toast({ title: "Signal Roster Cleared" });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Operation Error" });
     }
   };
 
@@ -228,7 +192,7 @@ export function NotificationsPopover() {
                     )}
                     onClick={() => handleNotificationClick(n)}
                   >
-                    <div className="flex gap-4 pr-8">
+                    <div className="flex gap-4">
                       <div className="mt-1 shrink-0 bg-white p-2 rounded-xl shadow-sm border border-slate-100">
                         {getIcon(n.type)}
                       </div>
@@ -249,29 +213,11 @@ export function NotificationsPopover() {
                         </div>
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 transition-all"
-                      onClick={(e) => deleteNotification(n.id, e)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
                   </div>
                 ))}
               </div>
             )}
           </ScrollArea>
-          <div className="p-4 bg-slate-50 border-t border-slate-100">
-            <Button 
-              variant="ghost" 
-              onClick={clearAllNotifications}
-              disabled={!notifications || notifications.length === 0}
-              className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all"
-            >
-              Clear Signal Roster
-            </Button>
-          </div>
         </PopoverContent>
       </Popover>
 

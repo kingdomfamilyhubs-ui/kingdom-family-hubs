@@ -52,26 +52,22 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     (user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
   );
 
-  // ELIGIBILITY CALCULATION: Mandatory 30-Day Period (Only for Visitors)
   const createdAt = userData?.createdAt instanceof Timestamp 
     ? userData.createdAt.toDate() 
     : userData?.createdAt ? new Date(userData.createdAt) : null;
     
   const eligibilityDate = createdAt ? new Date(createdAt.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
   
-  // If registered as Citizen or is Admin, bypass orientation
   const isCitizen = userData?.accountType === "CITIZEN" || profile?.accountType === "CITIZEN" || isAdmin;
   const isEligible = isCitizen || (eligibilityDate ? new Date() > eligibilityDate : false);
 
   const availablePerspectives: Perspective[] = ['VISITOR'];
-  // Admins always have access to all perspectives
   if (isEligible || isAdmin) {
     if (!availablePerspectives.includes('HUB')) availablePerspectives.push('HUB');
     if (!availablePerspectives.includes('CHURCH')) availablePerspectives.push('CHURCH');
   }
 
   useEffect(() => {
-    // Persistent Account Auto-Selection
     const saved = localStorage.getItem('gifgc_perspective') as Perspective;
     
     if ((isCitizen || isAdmin) && perspective === 'VISITOR' && !saved) {
@@ -108,7 +104,6 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     setIsSwitching(true);
     setPerspectiveState(p);
     localStorage.setItem('gifgc_perspective', p);
-    // Instant update, but show a tiny blur for transition feel
     setTimeout(() => setIsSwitching(false), 200);
   };
 
