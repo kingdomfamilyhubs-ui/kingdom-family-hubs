@@ -40,7 +40,7 @@ const hubTabs = [
 const churchTabs = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "Church", href: "/dashboard/mandate", icon: Building },
-  { label: "Ministries", href: "/dashboard/visitor-centre/ministry", icon: Settings },
+  { label: "Bible", href: "/dashboard/bible", icon: Book },
   { label: "Prayer", href: "/dashboard/prayer-wall", icon: Flame },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];

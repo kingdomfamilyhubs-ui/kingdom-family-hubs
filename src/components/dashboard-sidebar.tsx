@@ -144,7 +144,7 @@ export function DashboardSidebar() {
       title: "Ministry Management",
       perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "Ministries Hub", href: "/dashboard/ministries", icon: LayoutGrid, perspectives: ["CHURCH", "HUB"] },
+        { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book, perspectives: ["CHURCH", "HUB"] },
         { name: "Adult Ministry", href: "/dashboard/ministries/adult", icon: User, perspectives: ["CHURCH", "HUB"] },
         { name: "Youth Ministry", href: "/dashboard/ministries/youth", icon: Smile, perspectives: ["CHURCH", "HUB"] },
         { name: "Kids Ministry", href: "/dashboard/ministries/kids", icon: BabyIcon, perspectives: ["CHURCH", "HUB"] },
@@ -170,7 +170,6 @@ export function DashboardSidebar() {
         { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
         { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH", "HUB"] },
         { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, perspectives: ["CHURCH", "HUB"] },
-        { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book, perspectives: ["CHURCH", "HUB"] },
         { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, perspectives: ["CHURCH", "HUB"] },
         { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame, perspectives: ["CHURCH", "HUB"] },
         { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield, perspectives: ["CHURCH", "HUB"] },
