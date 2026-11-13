@@ -207,7 +207,7 @@ export function NotificationsPopover() {
                       <div className="mt-1 shrink-0 bg-white p-2 rounded-xl shadow-sm border border-slate-100">
                         {getIcon(n.type)}
                       </div>
-                      <div className="space-y-1 min-w-0">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <p className={cn(
                           "text-[11px] font-black uppercase tracking-tight leading-none truncate",
                           !n.isRead ? 'text-black' : 'text-slate-500'
@@ -252,7 +252,7 @@ export function NotificationsPopover() {
                   {formatNotifyTime(selectedNotification?.createdAt)}
                 </div>
               </div>
-              <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words">
+              <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words text-white">
                 {selectedNotification?.title}
               </DialogTitle>
             </div>
@@ -272,7 +272,7 @@ export function NotificationsPopover() {
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
               <Shield className="h-32 w-32" />
             </div>
-            <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
+            <p className="text-slate-300 text-sm md:text-base font-medium italic relative z-10 text-center leading-relaxed">
               "<AutoTranslate>{selectedNotification?.body || selectedNotification?.message}</AutoTranslate>"
             </p>
             {selectedNotification && getDestinationUrl(selectedNotification) && (

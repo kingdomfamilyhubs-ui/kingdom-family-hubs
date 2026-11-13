@@ -186,7 +186,6 @@ export default function AdultGroupManagementPortal() {
   const prayerPhotoInputRef = useRef<HTMLInputElement>(null);
   
   const [activeTab, setActiveTab] = useState("overview");
-  const [searchTerm, setSearchTerm] = useState("");
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
   const [isPostingAnnouncement, setIsPostingAnnouncement] = useState(false);
   const [isSchedulingMeeting, setIsSchedulingMeeting] = useState(false);
@@ -198,7 +197,6 @@ export default function AdultGroupManagementPortal() {
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
 
   const [editingPrayer, setEditingPrayer] = useState<any>(null);
-  const [prayerToDelete, setPrayerToDelete] = useState<any>(null);
 
   const [announcementForm, setAnnouncementForm] = useState({ title: "", content: "", isPinned: false });
   const [meetingForm, setMeetingForm] = useState({ title: "", date: "", time: "", location: "", agenda: "" });

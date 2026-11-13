@@ -97,7 +97,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(updateCountdown, 60000);
 
     return () => clearInterval(interval);
-  }, [isEligible, eligibilityDate, availablePerspectives, perspective, isCitizen, isAdmin]);
+  }, [isEligible, eligibilityDate, availablePerspectives, isCitizen, isAdmin]);
 
   const setPerspective = (p: Perspective) => {
     if (!availablePerspectives.includes(p)) return;
@@ -118,7 +118,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
       eligibilityDate,
       countdownText
     }}>
-      <div className={cn("transition-all duration-300", isSwitching ? "blur-md scale-95" : "blur-0 scale-100")}>
+      <div className={cn("transition-all duration-300 min-h-screen", isSwitching ? "blur-md scale-95 opacity-50" : "blur-0 scale-100 opacity-100")}>
         {children}
       </div>
     </PerspectiveContext.Provider>

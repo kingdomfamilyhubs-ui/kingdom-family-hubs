@@ -4,10 +4,10 @@
 
 @layer base {
   :root {
-    --background: 0 0% 0%; /* Pure Black */
-    --foreground: 0 0% 100%; /* Pure White */
-    --card: 0 0% 100%; /* Pure White */
-    --card-foreground: 0 0% 0%; /* Absolute Black */
+    --background: 0 0% 0%; /* Pure Black Background for the root */
+    --foreground: 0 0% 100%; /* Pure White text for dark root */
+    --card: 0 0% 100%; /* Pure White Cards */
+    --card-foreground: 0 0% 0%; /* Absolute Black text on White Cards */
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
     --primary: 29 100% 50%; /* #ff7a00 - Apostolic Orange */
@@ -15,7 +15,7 @@
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 0%;
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 0 0% 20%;
     --accent: 29 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
