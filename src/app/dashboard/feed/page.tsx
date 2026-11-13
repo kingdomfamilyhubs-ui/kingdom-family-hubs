@@ -154,8 +154,9 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection",
-          message: `${user.displayName || 'A member'} commented on your update.`,
-          type: "MESSAGE"
+          message: `${user.displayName || 'A member'} reflected on your update.`,
+          type: "MESSAGE",
+          href: `/dashboard/feed?post=${postId}`
         });
       }
 
@@ -367,7 +368,8 @@ export default function CommunityFeed() {
       sendNotification(firestore, post.userId, {
         title: "You've been Welcomed!",
         message: `${user.displayName || 'A citizen'} welcomed you to the Family Hub grid.`,
-        type: "SUCCESS"
+        type: "SUCCESS",
+        href: `/dashboard/user/${user.uid}`
       });
     }
   };
@@ -424,7 +426,7 @@ export default function CommunityFeed() {
   const currentDisplayName = profile?.fullName || user?.displayName || "Member";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
+    <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20 text-black">
       <header className="flex flex-col gap-6 px-2">
         <div className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50 border border-slate-100">

@@ -120,7 +120,8 @@ export default function LiveBroadcastAdmin() {
             sendNotification(firestore, profileDoc.id, {
               title: form.targetNetwork === 'AUDIO_IMPARTATION' ? "Live Audio Prayer" : "Live Signal Detected",
               message: `A new broadcast has started: ${form.title}. Tune in now.`,
-              type: "ANNOUNCEMENT"
+              type: "ANNOUNCEMENT",
+              href: `/dashboard/live/watch/${id}`
             });
           });
         });
@@ -176,7 +177,7 @@ export default function LiveBroadcastAdmin() {
   };
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1 text-black">
       <header className="space-y-4 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
@@ -195,7 +196,7 @@ export default function LiveBroadcastAdmin() {
                   <Plus className="h-4 w-4 mr-2 text-primary" /> Schedule Broadcast
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">{editingSession ? 'Update Signal' : 'New Broadcast'}</DialogTitle>
                 </DialogHeader>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Popover,
   PopoverContent,
@@ -14,18 +15,27 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield, X } from "lucide-react";
+import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield, X, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc, writeBatch } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { AutoTranslate } from "@/components/auto-translate";
+import { cn } from "@/lib/utils";
 
+/**
+ * Actionable Intelligence Terminal
+ * Re-engineered for deep-link synchronization and high-contrast legibility.
+ */
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
+  
+  const [isOpen, setIsOpen] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState<any>(null);
 
   const notificationsQuery = useMemoFirebase(() => {
@@ -33,7 +43,7 @@ export function NotificationsPopover() {
     return query(
       collection(firestore, "users", user.uid, "notifications"),
       orderBy("createdAt", "desc"),
-      limit(15)
+      limit(20)
     );
   }, [user, firestore]);
 
@@ -48,9 +58,15 @@ export function NotificationsPopover() {
   };
 
   const handleNotificationClick = (notification: any) => {
-    setSelectedNotification(notification);
     if (!notification.read) {
       markAsRead(notification.id);
+    }
+
+    if (notification.href) {
+      setIsOpen(false);
+      router.push(notification.href);
+    } else {
+      setSelectedNotification(notification);
     }
   };
 
@@ -74,28 +90,21 @@ export function NotificationsPopover() {
         batch.delete(ref);
       });
       await batch.commit();
-      toast({ 
-        title: "Feed Cleared", 
-        description: "All signals have been removed from your local terminal." 
-      });
+      toast({ title: "Signal Roster Cleared" });
     } catch (error) {
-      toast({ 
-        variant: "destructive", 
-        title: "Error", 
-        description: "Unable to clear signals at this time." 
-      });
+      toast({ variant: "destructive", title: "Operation Error" });
     }
   };
 
   const getIcon = (type: string, size: "sm" | "lg" = "sm") => {
     const className = size === "sm" ? "h-4 w-4" : "h-12 w-12";
     switch (type) {
-      case "ANNOUNCEMENT": return <Megaphone className={`${className} text-amber-500`} />;
-      case "MESSAGE": return <MessageSquare className={`${className} text-blue-500`} />;
-      case "MENTION": return <AtSign className={`${className} text-purple-500`} />;
-      case "ALERT": return <ShieldAlert className={`${className} text-red-500`} />;
-      case "SUCCESS": return <CheckCircle2 className={`${className} text-emerald-500`} />;
-      default: return <Info className={`${className} text-primary`} />;
+      case "ANNOUNCEMENT": return <Megaphone className={cn(className, "text-amber-500")} />;
+      case "MESSAGE": return <MessageSquare className={cn(className, "text-blue-500")} />;
+      case "MENTION": return <AtSign className={cn(className, "text-purple-500")} />;
+      case "ALERT": return <ShieldAlert className={cn(className, "text-red-500")} />;
+      case "SUCCESS": return <CheckCircle2 className={cn(className, "text-emerald-500")} />;
+      default: return <Info className={cn(className, "text-primary")} />;
     }
   };
 
@@ -103,16 +112,16 @@ export function NotificationsPopover() {
     if (!date) return "Just now";
     try {
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Recently";
+      if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
-      return "Recently";
+      return "Active Signal";
     }
   };
 
   return (
     <>
-      <Popover>
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative">
             <Bell className="h-5 w-5" />
@@ -123,9 +132,9 @@ export function NotificationsPopover() {
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-80 p-0 rounded-[2.5rem] border-slate-100 shadow-2xl bg-white overflow-hidden" align="end" sideOffset={12}>
+        <PopoverContent className="w-[90vw] sm:w-80 p-0 rounded-[2.5rem] border-slate-100 shadow-2xl bg-white overflow-hidden" align="end" sideOffset={12}>
           <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-slate-50/50">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-900">Intelligence</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-900">Intelligence</h3>
             {unreadCount > 0 && (
               <Badge className="bg-primary text-white border-none text-[8px] font-black px-2 py-0.5 rounded-full">
                 {unreadCount} NEW
@@ -136,21 +145,24 @@ export function NotificationsPopover() {
             {isLoading ? (
               <div className="p-10 text-center flex flex-col items-center gap-3">
                 <Loader2 className="h-6 w-6 animate-spin text-primary opacity-20" />
-                <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Scanning...</p>
+                <p className="text-[9px] font-black uppercase text-slate-400">Scanning Signal...</p>
               </div>
             ) : !notifications || notifications.length === 0 ? (
               <div className="p-12 text-center space-y-4">
                 <div className="h-14 w-14 rounded-full bg-slate-50 flex items-center justify-center mx-auto border border-dashed border-slate-200">
                   <Bell className="h-6 w-6 text-slate-200" />
                 </div>
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No Signals</p>
+                <p className="text-[10px] font-black uppercase text-slate-400">Roster Clear</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-50">
                 {notifications.map((n) => (
                   <div 
                     key={n.id} 
-                    className={`p-5 hover:bg-slate-50 transition-colors cursor-pointer group relative ${!n.read ? 'bg-primary/[0.03]' : ''}`}
+                    className={cn(
+                      "p-5 hover:bg-slate-50 transition-colors cursor-pointer group relative",
+                      !n.read ? 'bg-primary/[0.03]' : ''
+                    )}
                     onClick={() => handleNotificationClick(n)}
                   >
                     <div className="flex gap-4 pr-8">
@@ -158,16 +170,16 @@ export function NotificationsPopover() {
                         {getIcon(n.type)}
                       </div>
                       <div className="space-y-1 min-w-0">
-                        <p className={`text-[11px] font-black uppercase tracking-tight leading-none truncate ${!n.read ? 'text-slate-900' : 'text-slate-500'}`}>
+                        <p className={cn(
+                          "text-[11px] font-black uppercase tracking-tight leading-none truncate",
+                          !n.read ? 'text-black' : 'text-slate-500'
+                        )}>
                           {n.title}
                         </p>
                         <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic">
-                          "{n.message}"
+                          "<AutoTranslate>{n.message}</AutoTranslate>"
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">
-                          <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary/60">
-                            {n.type === 'ANNOUNCEMENT' ? 'Update' : n.type}
-                          </Badge>
                           <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">
                             {formatNotifyTime(n.createdAt)}
                           </span>
@@ -192,9 +204,9 @@ export function NotificationsPopover() {
               variant="ghost" 
               onClick={clearAllNotifications}
               disabled={!notifications || notifications.length === 0}
-              className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all disabled:opacity-30"
+              className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all"
             >
-              Clear All Signals
+              Clear Signal Roster
             </Button>
           </div>
         </PopoverContent>
@@ -212,8 +224,8 @@ export function NotificationsPopover() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-3">
-                <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">
-                  {selectedNotification?.type === 'ANNOUNCEMENT' ? 'Update' : (selectedNotification?.type || 'NOTIFICATION')}
+                <Badge className={cn("text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1", selectedNotification?.type === 'SUCCESS' ? 'bg-emerald-500' : 'bg-primary/20')}>
+                  {selectedNotification?.type || 'SIGNAL'}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
                   <Clock className="h-3 w-3" />
@@ -227,28 +239,34 @@ export function NotificationsPopover() {
           </DialogHeader>
           
           <div className="mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
               <Shield className="h-32 w-32" />
             </div>
             <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
-              "{selectedNotification?.message}"
+              "<AutoTranslate>{selectedNotification?.message}</AutoTranslate>"
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-3 relative z-10">
-            <Button 
-              className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all"
-              onClick={() => setSelectedNotification(null)}
-            >
-              Close
-            </Button>
-            <Button 
-              variant="ghost"
-              className="w-full text-red-500 font-black uppercase text-[10px] h-10 hover:bg-red-500/5 rounded-full"
-              onClick={(e) => selectedNotification && deleteNotification(selectedNotification.id, e as any)}
-            >
-              Delete Signal
-            </Button>
+            {selectedNotification?.href ? (
+              <Button 
+                className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all flex items-center justify-center gap-3"
+                onClick={() => {
+                  const link = selectedNotification.href;
+                  setSelectedNotification(null);
+                  router.push(link);
+                }}
+              >
+                Execute Action <ArrowRight className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button 
+                className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                onClick={() => setSelectedNotification(null)}
+              >
+                Review Complete
+              </Button>
+            )}
           </div>
         </DialogContent>
       </Dialog>

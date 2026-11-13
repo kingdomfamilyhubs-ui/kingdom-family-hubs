@@ -80,6 +80,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
+import { sendNotification } from "@/lib/notifications";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -158,12 +159,11 @@ export default function VisitorCommand() {
         updatedAt: serverTimestamp()
       });
 
-      addDocumentNonBlocking(collection(firestore!, "users", selectedVisitor.userId, "notifications"), {
+      sendNotification(firestore!, selectedVisitor.userId, {
         title: "Leader Assigned",
         message: `${leader.fullName} has been assigned as your Care Lead. Visit the Care Team terminal to connect.`,
         type: "SUCCESS",
-        read: false,
-        createdAt: serverTimestamp()
+        href: `/dashboard/visitor-centre/care-team`
       });
 
       toast({ title: "Leader Assigned", description: `${leader.fullName} is now responsible for this signal.` });
@@ -203,7 +203,7 @@ export default function VisitorCommand() {
   };
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1 text-black">
       <header className="space-y-6 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">

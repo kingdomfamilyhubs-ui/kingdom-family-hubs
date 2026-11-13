@@ -139,7 +139,8 @@ function ArticleComments({ articleId, authorId, articleTitle, isAdmin }: { artic
       sendNotification(firestore, authorId, {
         title: "New Reflection",
         message: `${user.displayName || 'A member'} shared a reflection on your briefing: ${articleTitle}`,
-        type: "MESSAGE"
+        type: "MESSAGE",
+        href: `/dashboard/mentorship?article=${articleId}`
       });
     }
     setNewMessage("");
@@ -403,7 +404,7 @@ export default function MentorshipHub() {
   const activeAlignment = applications?.find(a => a.status === "APPROVED");
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1 text-black">
       <header className="space-y-4 px-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -434,7 +435,7 @@ export default function MentorshipHub() {
                 <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
                 <div className="relative z-10 space-y-8">
                   <div className="space-y-4">
-                    <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Synchronized Mantle</Badge>
+                    <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-widest rounded-full">Synchronized Mantle</Badge>
                     <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">{activeAlignment.office}</h3>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -473,12 +474,12 @@ export default function MentorshipHub() {
                       ) : (
                         <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
                           <DialogTrigger asChild><Button className="w-full h-14 bg-white text-black font-black uppercase text-[10px] rounded-xl hover:bg-slate-100">Request Alignment</Button></DialogTrigger>
-                          <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                          <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
                             <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{office.title} Enrollment</DialogTitle></DialogHeader>
-                            <form onSubmit={handleApply} className="space-y-6 pt-6">
+                            <form onSubmit={handleApply} className="space-y-6 pt-6 text-white text-left">
                               <Label className="text-[10px] font-black uppercase text-slate-500">Mantle Intent</Label>
                               <Textarea required placeholder="Describe your calling..." className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm p-4" value={intent} onChange={e => setIntent(e.target.value)} />
-                              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch Application"}</Button>
+                              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch Application"}</Button>
                             </form>
                           </DialogContent>
                         </Dialog>
@@ -510,7 +511,7 @@ export default function MentorshipHub() {
               </ScrollArea>
               <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
                 <div className="relative">
-                  <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                  <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner border-none ring-1 ring-slate-200" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
                   <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
                 </div>
               </form>
@@ -592,7 +593,7 @@ export default function MentorshipHub() {
       </div>
 
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-10 bg-[#0b0e14] text-white shrink-0">
              <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
              <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic"><AutoTranslate>{selectedArticle?.title}</AutoTranslate></DialogTitle>
@@ -603,7 +604,7 @@ export default function MentorshipHub() {
           </div>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <div className="space-y-12">
-              <div className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap"><AutoTranslate>{selectedArticle?.content}</AutoTranslate></div>
+              <div className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap text-black"><AutoTranslate>{selectedArticle?.content}</AutoTranslate></div>
               <div className="pt-12 border-t border-slate-100">
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Reflections
@@ -616,9 +617,9 @@ export default function MentorshipHub() {
       </Dialog>
 
       <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl shadow-2xl">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>
-          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4 text-white text-left">
              <div className="space-y-2">
                <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
@@ -636,9 +637,9 @@ export default function MentorshipHub() {
              </div>
              <div className="space-y-2">
                <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
-               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white p-4" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
              </div>
-             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Publish Briefing"}
              </Button>
           </form>
@@ -646,9 +647,9 @@ export default function MentorshipHub() {
       </Dialog>
 
       <Dialog open={!!answeringItem} onOpenChange={(v) => !v && setAnsweringItem(null)}>
-        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Mantle Response</DialogTitle></DialogHeader>
-          <div className="space-y-6 pt-4">
+          <div className="space-y-6 pt-4 text-white text-left">
             <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{answeringItem?.question}</AutoTranslate>"</div>
             <Textarea required placeholder="Official response..." className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 h-40" value={answerText} onChange={e => setAnswerText(e.target.value)} />
             <Button onClick={async () => {
@@ -656,12 +657,20 @@ export default function MentorshipHub() {
               setSubmitting(true);
               try {
                 updateDocumentNonBlocking(doc(firestore, "leadership_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
+                
+                sendNotification(firestore, answeringItem.userId, {
+                  title: "Mantle Answered",
+                  message: `A leader has responded to your inquiry in the Mentorship sector.`,
+                  type: "SUCCESS",
+                  href: `/dashboard/mentorship?tab=qa`
+                });
+
                 toast({ title: "Response Synchronized" });
                 setAnsweringItem(null);
                 setAnswerText("");
               } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); }
               finally { setSubmitting(false); }
-            }} disabled={submitting || !answerText.trim()} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Answer</Button>
+            }} disabled={submitting || !answerText.trim()} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Answer</Button>
           </div>
         </DialogContent>
       </Dialog>

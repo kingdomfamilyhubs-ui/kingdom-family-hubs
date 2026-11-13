@@ -28,7 +28,6 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Input as ShadInput } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -212,7 +211,8 @@ export default function LessonPlayer() {
       sendNotification(firestore, user.uid, {
         title: "Course Completed",
         message: `Congratulations! You have completed: ${progress.courseTitle || 'this course'}.`,
-        type: "SUCCESS"
+        type: "SUCCESS",
+        href: `/dashboard/academy/${courseId}`
       });
     } else {
       toast({ 
@@ -274,7 +274,7 @@ export default function LessonPlayer() {
   }) || !lesson.hasQuiz;
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
+    <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 text-black">
       <header className="flex items-center justify-between">
         <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
@@ -322,7 +322,7 @@ export default function LessonPlayer() {
                 </div>
                 <div className="space-y-10 relative z-10">
                   <div className="space-y-3">
-                    <h3 className="text-2xl font-black uppercase italic text-primary">Lesson Assessment</h3>
+                    <h3 className="text-2xl font-black uppercase italic text-primary">Assessment</h3>
                     <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the institutional requirements below.</p>
                   </div>
 
@@ -344,7 +344,7 @@ export default function LessonPlayer() {
                       {lesson.quizQuestions.map((q: any, qIdx: number) => (
                         <div key={qIdx} className="space-y-6">
                           <div className="flex items-center gap-3">
-                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg bg-primary/20")}>
+                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shrink-0 shadow-lg bg-primary/20")}>
                               {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-5 w-5 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-5 w-5 text-primary" /> : <MessageCircle className="h-5 w-5 text-primary" />}
                             </div>
                             <h4 className="text-lg font-bold italic leading-tight break-words">
@@ -380,7 +380,7 @@ export default function LessonPlayer() {
                               ))}
                             </RadioGroup>
                           ) : q.type === "SHORT_ANSWER" ? (
-                            <ShadInput 
+                            <Input 
                               className="bg-white/5 border-white/10 h-14 rounded-2xl text-white focus:ring-primary text-sm p-4"
                               placeholder="Type your tactical response..."
                               value={answers[qIdx] || ""}

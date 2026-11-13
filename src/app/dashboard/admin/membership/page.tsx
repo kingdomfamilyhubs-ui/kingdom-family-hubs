@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { sendNotification } from "@/lib/notifications";
 
 /**
  * HIGH COMMAND MEMBERSHIP TERMINAL
@@ -75,6 +76,13 @@ export default function MembershipAdmin() {
         updatedAt: serverTimestamp()
       });
 
+      sendNotification(firestore!, app.userId, {
+        title: "Citizenship Authorized",
+        message: `Congratulations! Your application for Kingdom Citizenship has been approved. Mantle ID: ${membershipId}`,
+        type: "SUCCESS",
+        href: `/dashboard/profile`
+      });
+
       toast({ title: "Citizen Approved", description: `Mantle established for ${app.userName}.` });
     } catch (e) {
       toast({ variant: "destructive", title: "Conversion Failed" });
@@ -83,16 +91,23 @@ export default function MembershipAdmin() {
     }
   };
 
-  const handleReject = (id: string) => {
-    updateDocumentNonBlocking(doc(firestore, "membership_applications", id), {
+  const handleReject = (app: any) => {
+    updateDocumentNonBlocking(doc(firestore, "membership_applications", app.id), {
       status: "REJECTED",
       updatedAt: serverTimestamp()
     });
+
+    sendNotification(firestore!, app.userId, {
+      title: "Application Status",
+      message: `Your citizenship application review has concluded. Contact HQ for further briefings.`,
+      type: "ALERT"
+    });
+
     toast({ title: "Application Rejected" });
   };
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1 text-black">
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <Crown className="h-5 w-5" />
@@ -149,7 +164,7 @@ export default function MembershipAdmin() {
                          </div>
                          <div className="flex flex-wrap gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                             <span className="text-primary flex items-center gap-1.5"><Target className="h-3 w-3" /> Focus: {app.specialty || 'General'}</span>
-                            <span className="flex items-center gap-1.5"><Clock className="h-3 w-3" /> Sent: {app.createdAt?.toDate?.()?.toLocaleDateString()}</span>
+                            <span className="flex items-center gap-1.5"><Clock className="h-3 w-3" /> Sent: {formatDate(app.createdAt)}</span>
                          </div>
                       </div>
                    </div>
@@ -171,7 +186,7 @@ export default function MembershipAdmin() {
                             {processingId === app.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-accent" />}
                             Authorize
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-12 w-12 text-red-500 hover:bg-red-50 rounded-xl" onClick={() => handleReject(app.id)}>
+                          <Button variant="ghost" size="icon" className="h-12 w-12 text-red-500 hover:bg-red-50 rounded-xl" onClick={() => handleReject(app)}>
                             <XCircle className="h-5 w-5" />
                           </Button>
                         </>
