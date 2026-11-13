@@ -122,7 +122,7 @@ export default function AcademyBrowser() {
             "The Bible Academy is currently in a scheduled maintenance or security cycle. Entry coordinates have been rescinded by High Command."
           </p>
         </div>
-        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard')}>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px] text-white" onClick={() => router.push('/dashboard')}>
           Return to Hub
         </Button>
       </div>
@@ -133,7 +133,7 @@ export default function AcademyBrowser() {
   const isChurch = perspective === 'CHURCH';
   const themeTitle = isChurch ? "Global Bible Institute" : "Life & Community Academy";
   const themeDesc = isChurch ? "Equipping members for leadership and spiritual warfare." : "Mastering family life, relationships, and community growth.";
-  const themeColor = isChurch ? "text-slate-900" : "text-emerald-600";
+  const themeColor = isChurch ? "text-white" : "text-emerald-500";
   const themeIcon = isChurch ? <Shield className="h-4 w-4 text-accent" /> : <Heart className="h-4 w-4 text-emerald-500" />;
 
   return (
@@ -148,7 +148,7 @@ export default function AcademyBrowser() {
             <h2 className={cn("text-3xl md:text-5xl font-black italic uppercase leading-none", themeColor)}>
               {themeTitle}
             </h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">{themeDesc}</p>
+            <p className="text-slate-400 text-xs font-medium leading-relaxed max-w-2xl">{themeDesc}</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -156,7 +156,7 @@ export default function AcademyBrowser() {
               <Button 
                 onClick={() => router.push('/dashboard/admin/academy')}
                 variant="outline"
-                className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
+                className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all text-white border-white/10 bg-white/5"
               >
                 <Settings className="h-4 w-4" />
                 Academy Command
@@ -176,7 +176,7 @@ export default function AcademyBrowser() {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-accent transition-colors" />
           <Input 
             placeholder={isChurch ? "Search doctrinal courses..." : "Search life skills modules..."} 
-            className="pl-12 h-12 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-accent shadow-sm bg-white"
+            className="pl-12 h-12 rounded-2xl border-none ring-1 ring-white/10 shadow-sm bg-white/5 text-white focus-visible:ring-accent"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -211,8 +211,8 @@ export default function AcademyBrowser() {
         </div>
       ) : filteredCourses.length === 0 ? (
         <div className="text-center py-20 space-y-6">
-           <div className="h-20 w-20 rounded-[2.5rem] bg-slate-50 border-2 border-dashed border-slate-100 flex items-center justify-center mx-auto">
-              <GraduationCap className="h-8 w-8 text-slate-200" />
+           <div className="h-20 w-20 rounded-[2.5rem] bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center mx-auto">
+              <GraduationCap className="h-8 w-8 text-white/20" />
            </div>
            <p className="text-[10px] font-black uppercase text-slate-400 italic">No modules dispatched to this sector yet.</p>
         </div>
@@ -243,7 +243,7 @@ export default function AcademyBrowser() {
 
                 <div className="flex flex-col flex-1 relative z-10 p-8">
                   <div className="space-y-4 flex-1">
-                    <CardTitle className="text-2xl font-black leading-tight uppercase italic truncate">
+                    <CardTitle className="text-2xl font-black leading-tight uppercase italic truncate text-white">
                       <AutoTranslate>{course.title}</AutoTranslate>
                     </CardTitle>
                     <p className="line-clamp-2 text-slate-400 text-xs font-medium italic leading-relaxed">

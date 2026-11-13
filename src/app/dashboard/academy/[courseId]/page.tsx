@@ -121,11 +121,11 @@ export default function CourseOverview() {
   if (!isMounted || courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
       <Loader2 className="h-12 w-12 animate-spin text-accent" />
-      <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Signal...</p>
+      <p className="text-[10px] font-black uppercase text-white mt-4 tracking-widest">Scanning Signal...</p>
     </div>
   );
 
-  if (!course) return <div className="p-20 text-center uppercase font-black">Module Not Found</div>;
+  if (!course) return <div className="p-20 text-center uppercase font-black text-white">Module Not Found</div>;
 
   const isEnrolled = !!progress;
   const activeEnrollment = (allUserProgress || []).find(p => !p.isCompleted && p.courseId !== courseId);
@@ -160,8 +160,10 @@ export default function CourseOverview() {
 
     sendNotification(firestore, user.uid, {
       title: "Course Alignment Verified",
-      message: `You have successfully enrolled in: ${course.title}. Protocol established.`,
-      type: "SUCCESS"
+      body: `You have successfully enrolled in: ${course.title}. Protocol established.`,
+      type: "course",
+      destination: "course",
+      destinationId: courseId as string
     });
     
     toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });
@@ -178,7 +180,7 @@ export default function CourseOverview() {
           <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
           <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded."</p>
         </div>
-        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard/academy')}>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px] text-white" onClick={() => router.push('/dashboard/academy')}>
           Return to Hub
         </Button>
       </div>
@@ -230,7 +232,7 @@ export default function CourseOverview() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
       <header className="flex items-center justify-between">
-        <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy`)}>
+        <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px] text-white hover:text-primary" onClick={() => router.push(`/dashboard/academy`)}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <div className="flex gap-2">
@@ -494,10 +496,10 @@ export default function CourseOverview() {
                       <Layers className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-black uppercase italic text-slate-900 leading-none">
+                      <h3 className="text-lg font-black uppercase italic text-black leading-none">
                         <AutoTranslate>{section.title}</AutoTranslate>
                       </h3>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{sectionLessons.length} Protocol Briefings</p>
+                      <p className="text-[9px] font-bold text-slate-500 uppercase mt-1.5">{sectionLessons.length} Protocol Briefings</p>
                     </div>
                   </div>
                 </AccordionTrigger>
@@ -549,7 +551,7 @@ export default function CourseOverview() {
                                 {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
                               </div>
                               <div className="min-w-0">
-                                <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">
+                                <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none text-black">
                                     <AutoTranslate>{lesson.title}</AutoTranslate>
                                 </h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
