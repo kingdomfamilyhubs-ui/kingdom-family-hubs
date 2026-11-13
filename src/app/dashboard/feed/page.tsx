@@ -154,9 +154,10 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection",
-          message: `${user.displayName || 'A member'} reflected on your update.`,
-          type: "MESSAGE",
-          href: `/dashboard/feed?post=${postId}`
+          body: `${user.displayName || 'A member'} reflected on your update.`,
+          type: "post_comment",
+          destination: "post",
+          destinationId: postId
         });
       }
 
@@ -366,9 +367,10 @@ function FeedContent() {
     if (!isLiked && post.userId !== user.uid) {
       sendNotification(firestore, post.userId, {
         title: "Update Liked",
-        message: `${user.displayName || 'A member'} appreciated your update.`,
-        type: "SUCCESS",
-        href: `/dashboard/feed?post=${post.id}`
+        body: `${user.displayName || 'A member'} appreciated your update.`,
+        type: "post_like",
+        destination: "post",
+        destinationId: post.id
       });
     }
   };
@@ -385,9 +387,10 @@ function FeedContent() {
     if (!hasWelcomed && post.userId !== user.uid) {
       sendNotification(firestore, post.userId, {
         title: "You've been Welcomed!",
-        message: `${user.displayName || 'A citizen'} welcomed you to the Family Hub grid.`,
-        type: "SUCCESS",
-        href: `/dashboard/feed?post=${post.id}`
+        body: `${user.displayName || 'A citizen'} welcomed you to the Family Hub grid.`,
+        type: "church_announcement",
+        destination: "post",
+        destinationId: post.id
       });
     }
   };
@@ -652,7 +655,7 @@ function FeedContent() {
                     ) : (
                       <>
                         {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
-                        <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
+                        <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words text-white">
                           <AutoTranslate>"{post.content}"</AutoTranslate>
                         </div>
                       </>
@@ -700,7 +703,7 @@ function FeedContent() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
-              <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white focus-visible:ring-primary" value={editContent} onChange={e => setEditContent(e.target.value)} />
+              <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-[2rem] text-white focus-visible:ring-primary" value={editContent} onChange={e => setEditContent(e.target.value)} />
             </div>
             <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95">
               Sync Changes
@@ -729,6 +732,9 @@ function FeedContent() {
       <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
           <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-600/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
             <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
               "This action will permanently remove this update from the global grid. This cannot be undone."

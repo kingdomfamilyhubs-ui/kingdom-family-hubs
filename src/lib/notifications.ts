@@ -2,32 +2,48 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 /**
  * @fileOverview Institutional Notification Engine
+ * Synchronized with the backend Cloud Function schema.
  * Handles the dispatch of strategic intelligence signals to member terminals.
- * UPDATED: Optimized for client-side execution with deep-linking support.
  */
 
-export type NotificationType = "ANNOUNCEMENT" | "MESSAGE" | "MENTION" | "ALERT" | "SUCCESS";
+export type NotificationType = 
+  | "message"
+  | "post_like"
+  | "post_comment"
+  | "mention"
+  | "follow"
+  | "course"
+  | "lesson"
+  | "prayer"
+  | "livestream"
+  | "event"
+  | "church_announcement";
 
 export interface NotificationData {
   title: string;
-  message: string;
+  body: string;
   type: NotificationType;
-  href?: string; // Target coordinate for instant navigation
+  destination: string;
+  destinationId: string;
+  extraData?: Record<string, any>;
 }
 
 /**
- * Dispatches a notification to a specific citizen.
+ * Dispatches a notification signal to a specific citizen's terminal.
+ * Follows the institutional schema: isRead, body, destination, destinationId.
  */
 export const sendNotification = async (
   firestore: any,
-  userId: string,
+  recipientUid: string,
   data: NotificationData
 ) => {
-  if (!userId || !firestore) return;
+  if (!recipientUid || !firestore) return;
   try {
-    await addDoc(collection(firestore, "users", userId, "notifications"), {
+    const notificationRef = collection(firestore, "users", recipientUid, "notifications");
+    await addDoc(notificationRef, {
       ...data,
-      read: false,
+      recipientUid,
+      isRead: false,
       createdAt: serverTimestamp()
     });
   } catch (e) {

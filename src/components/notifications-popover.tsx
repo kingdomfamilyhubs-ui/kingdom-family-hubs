@@ -15,7 +15,27 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield, X, ArrowRight, Zap } from "lucide-react";
+import { 
+  Bell, 
+  Info, 
+  ShieldAlert, 
+  Trash2, 
+  Clock, 
+  CheckCircle2, 
+  Megaphone, 
+  MessageSquare, 
+  AtSign, 
+  Loader2, 
+  Shield, 
+  X, 
+  ArrowRight, 
+  Zap,
+  Heart,
+  UserPlus,
+  MonitorPlay,
+  Calendar,
+  BookOpen
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
@@ -28,7 +48,7 @@ import { cn } from "@/lib/utils";
 /**
  * Actionable Intelligence Terminal
  * Re-engineered for deep-link synchronization and high-contrast legibility.
- * UPDATED: Entire dialog content is now an interactive portal to the linked coordinate.
+ * Matches the backend schema: isRead, body, destination, destinationId.
  */
 export function NotificationsPopover() {
   const { user } = useUser();
@@ -50,25 +70,57 @@ export function NotificationsPopover() {
 
   const { data: notifications, isLoading } = useCollection(notificationsQuery);
 
-  const unreadCount = notifications?.filter((n) => !n.read).length || 0;
+  const unreadCount = notifications?.filter((n) => !n.isRead).length || 0;
 
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    await updateDoc(notificationRef, { read: true });
+    await updateDoc(notificationRef, { isRead: true });
   };
 
   const handleNotificationClick = (notification: any) => {
-    if (!notification.read) {
+    if (!notification.isRead) {
       markAsRead(notification.id);
     }
     setSelectedNotification(notification);
   };
 
-  const executeAction = (link: string) => {
-    setSelectedNotification(null);
-    setIsOpen(false);
-    router.push(link);
+  /**
+   * Tactical Route Mapper
+   * Converts destination signals into precise grid coordinates.
+   */
+  const getDestinationUrl = (n: any) => {
+    if (!n.destination || !n.destinationId) return null;
+    
+    switch (n.destination) {
+      case 'post': 
+        return `/dashboard/feed?post=${n.destinationId}`;
+      case 'course': 
+        return `/dashboard/academy/${n.destinationId}`;
+      case 'lesson': 
+        return `/dashboard/academy/${n.extraData?.courseId || 'module'}/lesson/${n.destinationId}`;
+      case 'livestream': 
+        return `/dashboard/live/watch/${n.destinationId}`;
+      case 'event': 
+        return `/dashboard/visitor-centre/events`;
+      case 'chat': 
+        return `/dashboard/communications/chat/${n.destinationId}`;
+      case 'profile':
+        return `/dashboard/user/${n.destinationId}`;
+      default: 
+        return null;
+    }
+  };
+
+  const executeAction = (n: any) => {
+    const url = getDestinationUrl(n);
+    if (url) {
+      setSelectedNotification(null);
+      setIsOpen(false);
+      router.push(url);
+    } else {
+      setSelectedNotification(null);
+    }
   };
 
   const deleteNotification = async (id: string, e: React.MouseEvent) => {
@@ -100,11 +152,16 @@ export function NotificationsPopover() {
   const getIcon = (type: string, size: "sm" | "lg" = "sm") => {
     const className = size === "sm" ? "h-4 w-4" : "h-12 w-12";
     switch (type) {
-      case "ANNOUNCEMENT": return <Megaphone className={cn(className, "text-amber-500")} />;
-      case "MESSAGE": return <MessageSquare className={cn(className, "text-blue-500")} />;
-      case "MENTION": return <AtSign className={cn(className, "text-purple-500")} />;
-      case "ALERT": return <ShieldAlert className={cn(className, "text-red-500")} />;
-      case "SUCCESS": return <CheckCircle2 className={cn(className, "text-emerald-500")} />;
+      case "church_announcement": return <Megaphone className={cn(className, "text-amber-500")} />;
+      case "message": return <MessageSquare className={cn(className, "text-blue-500")} />;
+      case "post_comment": return <MessageCircle className={cn(className, "text-blue-400")} />;
+      case "post_like": return <Heart className={cn(className, "text-red-500")} />;
+      case "mention": return <AtSign className={cn(className, "text-purple-500")} />;
+      case "follow": return <UserPlus className={cn(className, "text-emerald-500")} />;
+      case "livestream": return <MonitorPlay className={cn(className, "text-red-600")} />;
+      case "event": return <Calendar className={cn(className, "text-indigo-500")} />;
+      case "course":
+      case "lesson": return <BookOpen className={cn(className, "text-amber-600")} />;
       default: return <Info className={cn(className, "text-primary")} />;
     }
   };
@@ -162,7 +219,7 @@ export function NotificationsPopover() {
                     key={n.id} 
                     className={cn(
                       "p-5 hover:bg-slate-50 transition-colors cursor-pointer group relative",
-                      !n.read ? 'bg-primary/[0.03]' : ''
+                      !n.isRead ? 'bg-primary/[0.03]' : ''
                     )}
                     onClick={() => handleNotificationClick(n)}
                   >
@@ -173,12 +230,12 @@ export function NotificationsPopover() {
                       <div className="space-y-1 min-w-0">
                         <p className={cn(
                           "text-[11px] font-black uppercase tracking-tight leading-none truncate",
-                          !n.read ? 'text-black' : 'text-slate-500'
+                          !n.isRead ? 'text-black' : 'text-slate-500'
                         )}>
                           {n.title}
                         </p>
                         <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic">
-                          "<AutoTranslate>{n.message}</AutoTranslate>"
+                          "<AutoTranslate>{n.body || n.message}</AutoTranslate>"
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">
                           <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">
@@ -225,8 +282,8 @@ export function NotificationsPopover() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-3">
-                <Badge className={cn("text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1", selectedNotification?.type === 'SUCCESS' ? 'bg-emerald-500' : 'bg-primary/20')}>
-                  {selectedNotification?.type || 'SIGNAL'}
+                <Badge className={cn("text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1", selectedNotification?.type?.includes('success') ? 'bg-emerald-500' : 'bg-primary/20')}>
+                  {selectedNotification?.type?.replace('_', ' ') || 'SIGNAL'}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
                   <Clock className="h-3 w-3" />
@@ -242,11 +299,11 @@ export function NotificationsPopover() {
           <div 
             className={cn(
               "mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group",
-              selectedNotification?.href && "cursor-pointer hover:bg-white/10 transition-all"
+              getDestinationUrl(selectedNotification) && "cursor-pointer hover:bg-white/10 transition-all"
             )}
             onClick={() => {
-              if (selectedNotification?.href) {
-                executeAction(selectedNotification.href);
+              if (getDestinationUrl(selectedNotification)) {
+                executeAction(selectedNotification);
               }
             }}
           >
@@ -254,9 +311,9 @@ export function NotificationsPopover() {
               <Shield className="h-32 w-32" />
             </div>
             <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
-              "<AutoTranslate>{selectedNotification?.message}</AutoTranslate>"
+              "<AutoTranslate>{selectedNotification?.body || selectedNotification?.message}</AutoTranslate>"
             </p>
-            {selectedNotification?.href && (
+            {getDestinationUrl(selectedNotification) && (
               <div className="mt-4 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="text-[7px] font-black uppercase text-primary tracking-[0.4em]">Tap to Execute Action</span>
               </div>
@@ -264,10 +321,10 @@ export function NotificationsPopover() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-3 relative z-10">
-            {selectedNotification?.href ? (
+            {getDestinationUrl(selectedNotification) ? (
               <Button 
                 className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all flex items-center justify-center gap-3"
-                onClick={() => executeAction(selectedNotification.href)}
+                onClick={() => executeAction(selectedNotification)}
               >
                 Go to Content <ArrowRight className="h-4 w-4" />
               </Button>
