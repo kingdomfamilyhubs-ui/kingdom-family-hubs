@@ -150,7 +150,7 @@ function TabHero({ id, title, subtitle, icon: Icon, color, imageId }: { id: stri
          )}
          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent" />
        </div>
-       <CardContent className="p-8 md:p-12 relative z-10 space-y-6">
+       <CardContent className="p-8 md:p-12 relative z-10 space-y-6 text-white">
           <div className="flex items-center gap-4">
              <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center text-white shadow-lg", color)}>
                 <Icon className="h-6 w-6" />
@@ -459,7 +459,7 @@ export default function AdultGroupManagementPortal() {
        <div className="h-24 w-24 rounded-[2.5rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
          <ShieldAlert className="h-10 w-10 text-slate-200 opacity-20" />
        </div>
-       <h3 className="text-2xl font-black uppercase italic text-black text-black">Sector Coordinate Missing</h3>
+       <h3 className="text-2xl font-black uppercase italic text-black">Sector Coordinate Missing</h3>
        <Button onClick={() => router.push('/dashboard/ministries/adult/groups')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest text-black">
          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Roster
        </Button>
@@ -467,7 +467,7 @@ export default function AdultGroupManagementPortal() {
   );
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1 text-black">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="flex items-center justify-between px-2">
         <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 text-black border border-slate-100" onClick={() => router.back()}>
           <ChevronLeft className="h-4 w-4 mr-2" /> Back

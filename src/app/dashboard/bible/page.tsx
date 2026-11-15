@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: Added a Verse Jump Selector for precise navigation.
+ * UPDATED: Hardened Verse selection with absolute white font mandate.
  */
 
 "use client";
@@ -262,7 +262,7 @@ export default function SpiritLifeBible() {
   };
 
   return (
-    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden", isZenMode ? "fixed inset-0 z-[100] bg-white p-6 md:p-12 pb-32" : "bg-transparent")}>
+    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden", isZenMode ? "fixed inset-0 z-[100] bg-[#0b0e14] p-6 md:p-12 pb-32" : "bg-transparent")}>
       {!isZenMode && (
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -271,14 +271,14 @@ export default function SpiritLifeBible() {
           </div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">
+              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-white">
                 <AutoTranslate>{t('spirit_life_bible')}</AutoTranslate>
               </h2>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed max-w-2xl italic">
+              <p className="text-slate-400 text-sm font-medium leading-relaxed max-w-2xl italic">
                 <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
-            <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-slate-50 border border-slate-100 rounded-xl text-black">
+            <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">
               <RotateCcw className="h-3 w-3" /> Resync Signal
             </Button>
           </div>
@@ -365,31 +365,31 @@ export default function SpiritLifeBible() {
         ) : viewMode === "SEARCH" ? (
           <div className="space-y-12 max-w-4xl mx-auto">
              <div className="text-center space-y-4">
-                <h3 className="text-3xl font-black italic uppercase text-slate-900 tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
+                <h3 className="text-3xl font-black italic uppercase text-white tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
                 <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">Query: "{searchQuery}" • {searchResults.length} Points Detected</Badge>
              </div>
              <div className="space-y-10 pb-20">
                {searchResults.length > 0 ? searchResults.map((res, i) => (
-                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className={cn("group relative p-6 rounded-[2.5rem] border transition-all", isZenMode ? "bg-slate-50 border-slate-100" : "bg-white border border-slate-100 hover:shadow-lg")}>
+                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className={cn("group relative p-6 rounded-[2.5rem] border border-white/5 transition-all bg-white/5 hover:shadow-lg")}>
                     <div className="flex flex-col gap-4">
                        <div className="flex items-center justify-between">
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-white/40 hover:text-white" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
                        </div>
-                       <div className={cn("text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 text-black")}>
+                       <div className={cn("text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 text-white")}>
                         <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{res.text}</AutoTranslate>
                       </div>
                     </div>
                  </div>
-               )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">No verses found.</p></div>}
+               )) : <div className="text-center py-20 bg-white/5 rounded-[3rem] border-2 border-dashed border-white/10"><p className="text-[10px] font-black uppercase text-slate-500">No verses found.</p></div>}
              </div>
           </div>
         ) : (
           <div className="space-y-12 max-w-4xl mx-auto">
             <div className="text-center space-y-4">
-               <h3 className={cn("text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-slate-900")}>{selectedBook.name} {selectedChapter}</h3>
+               <h3 className={cn("text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-white")}>{selectedBook.name} {selectedChapter}</h3>
                <div className="flex items-center justify-center gap-3">
-                 <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1.5 rounded-full">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
+                 <Badge variant="outline" className="border-white/10 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1.5 rounded-full">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
                  {isRead && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1.5 rounded-full flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> MASTERED</Badge>}
                </div>
             </div>
@@ -404,39 +404,39 @@ export default function SpiritLifeBible() {
                     ref={el => { verseRefs.current[v.verse] = el }}
                     className={cn(
                       "group relative transition-all cursor-pointer rounded-2xl p-4 -mx-4",
-                      isSelected && "bg-primary/5",
-                      isJumped && "ring-2 ring-primary/20 bg-primary/[0.02]"
+                      isSelected && "bg-primary/10",
+                      isJumped && "ring-2 ring-primary/20 bg-primary/5"
                     )}
                     onClick={() => handleVerseClick(v.verse)}
                   >
                     <div className="flex gap-6 md:gap-10">
                       <span className={cn(
                         "text-xs md:sm font-black transition-colors shrink-0 pt-1",
-                        (isSelected || isJumped) ? "text-primary" : "text-primary/20 group-hover:text-primary"
+                        (isSelected || isJumped) ? "text-primary" : "text-primary/40 group-hover:text-primary"
                       )}>
                         {v.verse}
                       </span>
                       <div className={cn(
-                        "text-base md:text-lg font-medium leading-relaxed italic transition-colors text-black",
-                        (isSelected || isJumped) && "font-bold"
+                        "text-base md:text-lg font-medium leading-relaxed italic transition-colors text-white",
+                        (isSelected || isJumped) && "font-bold text-primary"
                       )}>
                         <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
                       </div>
                     </div>
                   </div>
                 );
-              }) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">Verses not found.</p></div>}
+              }) : <div className="text-center py-20 bg-white/5 rounded-[3rem] border-2 border-dashed border-white/10"><p className="text-[10px] font-black uppercase text-slate-500">Verses not found.</p></div>}
             </div>
 
-            <div className="flex flex-col items-center gap-8 py-12 border-y border-slate-100">
+            <div className="flex flex-col items-center gap-8 py-12 border-y border-white/5">
                <div className="space-y-4 text-center">
-                 <h4 className={cn("text-xl font-black uppercase italic text-slate-900")}>Chapter Synchronization</h4>
-                 <p className="text-xs text-slate-400 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
+                 <h4 className={cn("text-xl font-black uppercase italic text-white")}>Chapter Synchronization</h4>
+                 <p className="text-xs text-slate-500 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
                  <Button 
                    onClick={handleToggleRead} 
                    className={cn(
                      "h-16 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95",
-                     isRead ? "bg-slate-100 text-slate-400" : "bg-primary text-primary-foreground"
+                     isRead ? "bg-white/10 text-slate-400" : "bg-primary text-primary-foreground"
                    )}
                  >
                    {isRead ? <CheckCircle2 className="h-5 w-5 mr-3 text-emerald-500" /> : <Zap className="h-5 w-5 mr-3" />}
@@ -446,10 +446,10 @@ export default function SpiritLifeBible() {
             </div>
 
             <div className="flex flex-col sm:flex-row justify-between items-center gap-8 py-12">
-               <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-emerald-500" /><span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Canonical Text</span></div>
+               <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-emerald-500" /><span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Verified Canonical Text</span></div>
                <div className="flex gap-4">
-                 <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px]"><AutoTranslate>{t('prev_chapter')}</AutoTranslate></Button>
-                 <Button onClick={handleNextChapter} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]"><AutoTranslate>{t('next_chapter')}</AutoTranslate></Button>
+                 <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 border-white/10 font-black uppercase text-[10px] text-white hover:bg-white/5">Back</Button>
+                 <Button onClick={handleNextChapter} className="h-12 px-10 bg-white text-black rounded-xl font-black uppercase text-[10px] hover:bg-primary hover:text-white transition-all">Next</Button>
                </div>
             </div>
           </div>

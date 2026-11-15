@@ -49,7 +49,7 @@
     @apply text-black !important; 
   }
   
-  /* DARK SECTOR CONTRAST - Standard CSS selection of Tailwind utility values */
+  /* DARK SECTOR CONTRAST - Corrected Attribute Selector to prevent Parsing Failure */
   [class*="bg-[#0b0e14]"] p, 
   [class*="bg-[#0b0e14]"] span, 
   [class*="bg-[#0b0e14]"] h1, 
