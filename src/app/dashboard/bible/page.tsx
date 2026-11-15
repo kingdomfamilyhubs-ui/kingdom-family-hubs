@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: High-Contrast visibility for all text elements.
+ * UPDATED: Verses are now selectable for copying and bookmarking.
  */
 
 "use client";
@@ -24,7 +24,9 @@ import {
   Search,
   X,
   RotateCcw,
-  CheckCircle2
+  CheckCircle2,
+  Bookmark,
+  Share2
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
@@ -37,8 +39,9 @@ import { useTranslation } from "@/context/LanguageContext";
 import { fetchVersesAction, searchVersesAction } from "@/app/actions/bible";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { doc, arrayUnion, arrayRemove, serverTimestamp, collection, addDoc } from "firebase/firestore";
 import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { motion, AnimatePresence } from "framer-motion";
 
 const SIGNAL_CACHE = new Map<string, any[]>();
 
@@ -59,6 +62,9 @@ export default function SpiritLifeBible() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [viewMode, setViewMode] = useState<"READ" | "SEARCH">("READ");
+  
+  // SELECTION LOGIC
+  const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
 
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -91,7 +97,6 @@ export default function SpiritLifeBible() {
         }));
         setVerses(localVerses);
         SIGNAL_CACHE.set(cacheKey, localVerses);
-        topRef.current?.scrollIntoView({ behavior: "smooth" });
         setLoading(false);
         return;
       }
@@ -102,12 +107,10 @@ export default function SpiritLifeBible() {
       if (result.success && result.data) {
         setVerses(result.data);
         SIGNAL_CACHE.set(cacheKey, result.data);
-        topRef.current?.scrollIntoView({ behavior: "smooth" });
       } else {
         throw new Error(result.error || "Signal transmission failed.");
       }
     } catch (e: any) {
-      console.error("[BIBLE_SYNC_ERR]", e);
       toast({ 
         variant: "destructive", 
         title: "Bible Sync Error", 
@@ -137,6 +140,57 @@ export default function SpiritLifeBible() {
     }
   };
 
+  const handleVerseClick = (verseNum: number) => {
+    setSelectedVerses(prev => 
+      prev.includes(verseNum) 
+        ? prev.filter(n => n !== verseNum) 
+        : [...prev, verseNum].sort((a, b) => a - b)
+    );
+  };
+
+  const handleCopySelected = () => {
+    if (selectedVerses.length === 0) return;
+    
+    const selectedText = selectedVerses.map(num => {
+      const v = verses.find(v => v.verse === num);
+      return v ? `${v.verse}. ${v.text}` : "";
+    }).join("\n");
+    
+    const reference = `${selectedBook.name} ${selectedChapter}:${selectedVerses.join(',')}`;
+    const fullSignal = `${reference}\n\n${selectedText}\n\nSent from Spirit Life Bible Hub`;
+    
+    navigator.clipboard.writeText(fullSignal);
+    toast({ title: "Signal Captured", description: "Selected verses copied to clipboard." });
+    setSelectedVerses([]);
+  };
+
+  const handleBookmarkSelected = async () => {
+    if (!user || !firestore || selectedVerses.length === 0) return;
+    
+    const selectedText = selectedVerses.map(num => {
+      const v = verses.find(v => v.verse === num);
+      return v ? `${v.verse}. ${v.text}` : "";
+    }).join("\n");
+    
+    const reference = `${selectedBook.name} ${selectedChapter}:${selectedVerses.join(',')}`;
+
+    try {
+      await addDoc(collection(firestore, "users", user.uid, "savedScriptures"), {
+        reference,
+        text: selectedText,
+        book: selectedBook.name,
+        chapter: selectedChapter,
+        verses: selectedVerses,
+        translation: selectedTranslation,
+        savedAt: serverTimestamp()
+      });
+      toast({ title: "Signal Archived", description: "Selection saved to your personal library." });
+      setSelectedVerses([]);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Archive Failed" });
+    }
+  };
+
   const handleKeywordSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -149,7 +203,6 @@ export default function SpiritLifeBible() {
       const result = await searchVersesAction(searchQuery);
       if (result.success && result.data) {
         setSearchResults(result.data);
-        topRef.current?.scrollIntoView({ behavior: "smooth" });
       } else {
         throw new Error(result.error || "Search signal failure.");
       }
@@ -168,14 +221,10 @@ export default function SpiritLifeBible() {
     fetchVerses(selectedBook.name, selectedChapter, selectedTranslation);
   };
 
-  const handleResync = () => {
-    toast({ title: "Resyncing Signal", description: "Requesting fresh canonical dispatch from the grid." });
-    fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true);
-  };
-
   useEffect(() => {
     if (viewMode === "READ") {
       fetchVerses(selectedBook.name, selectedChapter, selectedTranslation);
+      setSelectedVerses([]);
     }
   }, [selectedBook, selectedChapter, selectedTranslation, viewMode, globalLanguage]);
 
@@ -205,7 +254,7 @@ export default function SpiritLifeBible() {
   };
 
   return (
-    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden", isZenMode && "fixed inset-0 z-[100] bg-white p-6 md:p-12 pb-32")}>
+    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden", isZenMode ? "fixed inset-0 z-[100] bg-white p-6 md:p-12 pb-32" : "bg-transparent")}>
       {!isZenMode && (
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -221,7 +270,7 @@ export default function SpiritLifeBible() {
                 <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
-            <Button variant="ghost" onClick={handleResync} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-white/5 border border-white/10 rounded-xl text-white">
+            <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-white/5 border border-white/10 rounded-xl text-white">
               <RotateCcw className="h-3 w-3" /> Resync Signal
             </Button>
           </div>
@@ -282,7 +331,7 @@ export default function SpiritLifeBible() {
              <form onSubmit={handleKeywordSearch} className="flex gap-4">
                 <div className="relative flex-1">
                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                   <Input placeholder={t('search_keywords')} className="h-12 bg-white/5 border-white/10 rounded-xl pl-12 text-xs font-medium focus-visible:ring-primary shadow-inner" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+                   <Input placeholder={t('search_keywords')} className="h-12 bg-white/5 border-white/10 rounded-xl pl-12 text-xs font-medium focus-visible:ring-primary shadow-inner text-white" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
                    {viewMode === "SEARCH" && <Button type="button" variant="ghost" size="icon" onClick={clearSearch} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-white/10"><X className="h-4 w-4" /></Button>}
                 </div>
                 <Button type="submit" className="h-12 px-8 bg-primary text-primary-foreground font-black uppercase text-[10px] rounded-xl shadow-lg"><AutoTranslate>{t('scan_canon')}</AutoTranslate></Button>
@@ -326,17 +375,37 @@ export default function SpiritLifeBible() {
                  {isRead && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1.5 rounded-full flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> MASTERED</Badge>}
                </div>
             </div>
-            <div className="space-y-8 pb-20">
-              {verses.length > 0 ? verses.map((v, i) => (
-                <div key={`${v.book_id}_${v.chapter}_${v.verse}_${i}`} className="group relative">
-                  <div className="flex gap-6 md:gap-10">
-                    <span className="text-xs md:sm font-black text-primary/20 group-hover:text-primary transition-colors shrink-0 pt-1">{v.verse}</span>
-                    <div className={cn("text-base md:text-lg font-medium leading-relaxed italic transition-colors", isZenMode ? "text-slate-900" : "text-white")}>
-                      <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
+            
+            <div className="space-y-6 pb-40">
+              {verses.length > 0 ? verses.map((v, i) => {
+                const isSelected = selectedVerses.includes(v.verse);
+                return (
+                  <div 
+                    key={`${v.book_id}_${v.chapter}_${v.verse}_${i}`} 
+                    className={cn(
+                      "group relative transition-all cursor-pointer rounded-2xl p-2 -mx-2",
+                      isSelected && (isZenMode ? "bg-primary/10 shadow-sm" : "bg-primary/20")
+                    )}
+                    onClick={() => handleVerseClick(v.verse)}
+                  >
+                    <div className="flex gap-6 md:gap-10">
+                      <span className={cn(
+                        "text-xs md:sm font-black transition-colors shrink-0 pt-1",
+                        isSelected ? "text-primary" : "text-primary/20 group-hover:text-primary"
+                      )}>
+                        {v.verse}
+                      </span>
+                      <div className={cn(
+                        "text-base md:text-lg font-medium leading-relaxed italic transition-colors",
+                        isZenMode ? "text-black" : "text-white",
+                        isSelected && (isZenMode ? "text-primary font-bold" : "text-white font-bold")
+                      )}>
+                        <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">Verses not found.</p></div>}
+                );
+              }) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">Verses not found.</p></div>}
             </div>
 
             <div className="flex flex-col items-center gap-8 py-12 border-y border-slate-100">
@@ -366,6 +435,40 @@ export default function SpiritLifeBible() {
           </div>
         )}
       </div>
+
+      {/* VERSE ACTION OVERLAY */}
+      <AnimatePresence>
+        {selectedVerses.length > 0 && (
+          <motion.div 
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] w-full max-w-lg px-4"
+          >
+            <Card className="rounded-[2rem] bg-[#0b0e14] text-white p-6 shadow-2xl border border-white/10 flex items-center justify-between gap-6">
+               <div className="flex-1 min-w-0">
+                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase px-2 mb-1">
+                    {selectedVerses.length} Selected
+                  </Badge>
+                  <p className="text-xs font-black uppercase italic truncate">
+                    {selectedBook.name} {selectedChapter}:{selectedVerses.join(',')}
+                  </p>
+               </div>
+               <div className="flex items-center gap-2">
+                  <Button size="icon" variant="ghost" onClick={() => setSelectedVerses([])} className="h-12 w-12 rounded-xl text-white/40 hover:text-white">
+                    <X className="h-5 w-5" />
+                  </Button>
+                  <Button onClick={handleCopySelected} className="h-12 px-6 rounded-xl bg-white text-black font-black uppercase text-[10px] gap-2 shadow-lg">
+                    <Copy className="h-4 w-4" /> Copy
+                  </Button>
+                  <Button onClick={handleBookmarkSelected} className="h-12 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] gap-2 shadow-lg">
+                    <Bookmark className="h-4 w-4" /> Save
+                  </Button>
+               </div>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -116,6 +116,14 @@ import { useTranslation } from "@/context/LanguageContext";
 
 const CHURCH_ID = "global-grid";
 
+const formatDate = (date: any) => {
+  if (!date) return "Recently";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  } catch (e) { return "Recently"; }
+};
+
 function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   const resolved = useResolvedMedia(src);
   return (
@@ -288,21 +296,6 @@ export default function AdultGroupManagementPortal() {
   const { data: profileData } = useDoc(profileRef);
 
   const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profileData?.roleId === "High Command" || profileData?.roleId === "Admin";
-
-  const formatDate = (date: any) => {
-    if (!date) return "Just now";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Recently";
-      return d.toLocaleDateString('en-GB', { 
-        day: 'numeric', 
-        month: 'short', 
-        year: 'numeric' 
-      });
-    } catch (e) {
-      return "Recently";
-    }
-  };
 
   const handleUpdateGroupSettings = async (e: React.FormEvent) => {
     e.preventDefault();

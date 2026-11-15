@@ -97,7 +97,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(updateCountdown, 60000);
 
     return () => clearInterval(interval);
-  }, [isEligible, eligibilityDate, availablePerspectives, isCitizen, isAdmin]);
+  }, [isEligible, eligibilityDate, availablePerspectives, isCitizen, isAdmin, perspective]);
 
   const setPerspective = (p: Perspective) => {
     if (!availablePerspectives.includes(p)) return;
