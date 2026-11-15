@@ -17,7 +17,6 @@ import {
 import { 
   setDocumentNonBlocking, 
   updateDocumentNonBlocking, 
-  deleteDocumentNonBlocking, 
   addDocumentNonBlocking 
 } from "@/firebase/non-blocking-updates";
 import { 
@@ -27,7 +26,6 @@ import {
   MessageSquare, 
   Heart, 
   BookOpen, 
-  BarChart3, 
   Settings, 
   Plus, 
   Search, 
@@ -36,16 +34,11 @@ import {
   Clock, 
   MapPin, 
   CheckCircle2, 
-  X, 
   Zap, 
-  UserPlus, 
   Trash2, 
   Edit3, 
   MoreVertical,
-  Filter,
   ArrowRight,
-  Download,
-  AlertCircle,
   Megaphone,
   UserCheck,
   Video,
@@ -61,17 +54,9 @@ import {
   ShieldAlert,
   Target,
   ChevronRight,
-  Star,
-  ImageIcon,
   Camera,
-  Library,
-  MonitorPlay,
-  HelpCircle,
-  Shield,
   Briefcase,
   User,
-  Phone,
-  Scale,
   Quote
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -100,14 +85,7 @@ import {
   DialogTitle, 
   DialogTrigger,
   DialogDescription,
-  DialogFooter
 } from "@/components/ui/dialog";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -691,7 +669,7 @@ export default function AdultGroupManagementPortal() {
 
             <div className="space-y-2">
                <Label className="text-[10px] font-black uppercase text-slate-500">Request Details</Label>
-               <Textarea value={prayerForm.situation} onChange={e => setPrayerForm({...prayerForm, situation: e.target.value})} className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm" />
+               <Textarea value={prayerForm.situation} onChange={e => setPrayerForm({...prayerForm, situation: e.target.value})} className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm p-6" />
             </div>
 
             <Button type="submit" disabled={submitting || !!uploadingTarget} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">

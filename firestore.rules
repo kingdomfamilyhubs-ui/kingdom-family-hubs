@@ -35,6 +35,12 @@ service cloud.firestore {
         allow read: if true;
         allow write: if isAdmin();
       }
+
+      // Explicitly authorize listing subcollections
+      match /{allSubcollections=**} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
     }
 
     match /progress/{progId} {

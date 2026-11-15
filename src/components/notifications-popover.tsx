@@ -18,15 +18,12 @@ import { Button } from "@/components/ui/button";
 import { 
   Bell, 
   Info, 
-  Trash2, 
   Clock, 
-  CheckCircle2, 
   Megaphone, 
   MessageSquare, 
   AtSign, 
   Loader2, 
   Shield, 
-  X, 
   ArrowRight, 
   Zap,
   Heart,
@@ -35,7 +32,6 @@ import {
   Calendar,
   BookOpen,
   MessageCircle,
-  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -49,7 +45,6 @@ import { cn } from "@/lib/utils";
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
-  const { toast } = useToast();
   const router = useRouter();
   
   const [isOpen, setIsOpen] = useState(false);
@@ -68,10 +63,6 @@ export function NotificationsPopover() {
 
   const unreadCount = notifications?.filter((n) => !n.isRead).length || 0;
 
-  /**
-   * Institutional Security Compliance
-   * Updates only authorized coordinates: isRead and readAt.
-   */
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
@@ -81,7 +72,7 @@ export function NotificationsPopover() {
         readAt: serverTimestamp()
       });
     } catch (e) {
-      console.warn("[NOTIFY] Grid denied full synchronization. Update restricted.");
+      console.warn("[NOTIFY] Grid restricted update.");
     }
   };
 
@@ -92,10 +83,6 @@ export function NotificationsPopover() {
     setSelectedNotification(notification);
   };
 
-  /**
-   * Actionable Intelligence Mapper
-   * Re-engineered with robust null-guards to prevent signal crashes.
-   */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
     
@@ -250,7 +237,7 @@ export function NotificationsPopover() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-3">
-                <Badge className={cn("text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1", selectedNotification?.type?.includes('success') ? 'bg-emerald-500' : 'bg-primary/20')}>
+                <Badge className={cn("text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1", selectedNotification?.type?.includes('success') ? 'bg-emerald-500' : 'bg-primary/20')}>
                   {selectedNotification?.type?.replace('_', ' ') || 'SIGNAL'}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
@@ -261,8 +248,8 @@ export function NotificationsPopover() {
               <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words text-white">
                 {selectedNotification?.title}
               </DialogTitle>
-            </DialogHeader>
-          </div>
+            </div>
+          </DialogHeader>
           
           <div 
             className={cn(

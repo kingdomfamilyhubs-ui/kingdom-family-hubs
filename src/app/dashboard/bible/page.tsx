@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: Hardened Verse selection with absolute white font mandate.
+ * MANDATE: Absolute White Fonts on Dark Atmosphere.
  */
 
 "use client";
@@ -26,7 +26,6 @@ import {
   RotateCcw,
   CheckCircle2,
   Bookmark,
-  Share2
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
@@ -262,7 +261,7 @@ export default function SpiritLifeBible() {
   };
 
   return (
-    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden", isZenMode ? "fixed inset-0 z-[100] bg-[#0b0e14] p-6 md:p-12 pb-32" : "bg-transparent")}>
+    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden min-h-screen", isZenMode ? "fixed inset-0 z-[100] bg-[#0b0e14] p-6 md:p-12 pb-32" : "bg-transparent")}>
       {!isZenMode && (
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -295,7 +294,7 @@ export default function SpiritLifeBible() {
                   const book = BIBLE_BOOKS.find(b => b.name === v);
                   if (book) { setSelectedBook(book); setSelectedChapter(1); setSelectedVerse("1"); setViewMode("READ"); }
                 }}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic min-w-[140px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic min-w-[140px] text-white"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {BIBLE_BOOKS.map(book => <SelectItem key={book.name} value={book.name} className="uppercase font-bold text-[9px]">{book.name}</SelectItem>)}
                   </SelectContent>
@@ -305,7 +304,7 @@ export default function SpiritLifeBible() {
               <div className="space-y-1.5">
                 <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('chapter')}</span>
                 <Select value={selectedChapter.toString()} onValueChange={(v) => { setSelectedChapter(parseInt(v)); setSelectedVerse("1"); setViewMode("READ"); }}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic text-white"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {[...Array(selectedBook.chapters)].map((_, i) => <SelectItem key={i+1} value={(i+1).toString()} className="uppercase font-bold text-[9px]">{t('chapter')} {i+1}</SelectItem>)}
                   </SelectContent>
@@ -315,7 +314,7 @@ export default function SpiritLifeBible() {
               <div className="space-y-1.5">
                 <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Verse</span>
                 <Select value={selectedVerse} onValueChange={(v) => { setSelectedVerse(v); scrollToVerse(parseInt(v)); }}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic text-white"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {verses.map(v => <SelectItem key={v.verse} value={v.verse.toString()} className="uppercase font-bold text-[9px]">Verse {v.verse}</SelectItem>)}
                   </SelectContent>
@@ -325,7 +324,7 @@ export default function SpiritLifeBible() {
               <div className="space-y-1.5">
                 <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('translation')}</span>
                 <Select value={selectedTranslation} onValueChange={(v) => { setSelectedTranslation(v); setViewMode("READ"); }}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic text-white"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     {TRANSLATIONS.map(t => <SelectItem key={t.id} value={t.id} className="uppercase font-bold text-[9px]">{t.label}</SelectItem>)}
                   </SelectContent>
@@ -339,7 +338,7 @@ export default function SpiritLifeBible() {
               </Button>
               <div className="flex gap-1 bg-white/5 p-1 rounded-xl">
                 <Button onClick={handlePrevChapter} variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-white hover:bg-white/10"><ChevronLeft className="h-4 w-4" /></Button>
-                <div className="px-4 flex items-center justify-center min-w-[80px]"><span className="text-[10px] font-black uppercase italic">{selectedBook.name} {selectedChapter}</span></div>
+                <div className="px-4 flex items-center justify-center min-w-[80px]"><span className="text-[10px] font-black uppercase italic text-white">{selectedBook.name} {selectedChapter}</span></div>
                 <Button onClick={handleNextChapter} variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-white hover:bg-white/10"><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
@@ -456,7 +455,6 @@ export default function SpiritLifeBible() {
         )}
       </div>
 
-      {/* VERSE ACTION OVERLAY */}
       <AnimatePresence>
         {selectedVerses.length > 0 && (
           <motion.div 
