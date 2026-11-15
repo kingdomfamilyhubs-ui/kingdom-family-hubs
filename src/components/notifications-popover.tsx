@@ -203,18 +203,18 @@ export function NotificationsPopover() {
                     )}
                     onClick={() => handleNotificationClick(n)}
                   >
-                    <div className="flex gap-4">
+                    <div className="flex gap-4 text-black">
                       <div className="mt-1 shrink-0 bg-white p-2 rounded-xl shadow-sm border border-slate-100">
                         {getIcon(n.type)}
                       </div>
-                      <div className="space-y-1 min-w-0 flex-1">
+                      <div className="space-y-1 min-w-0 flex-1 text-black">
                         <p className={cn(
                           "text-[11px] font-black uppercase tracking-tight leading-none truncate",
                           !n.isRead ? 'text-black' : 'text-slate-500'
                         )}>
                           {n.title}
                         </p>
-                        <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic text-black/60">
+                        <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic">
                           "<AutoTranslate>{n.body || n.message}</AutoTranslate>"
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">

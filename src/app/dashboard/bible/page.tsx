@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: Verses are now selectable for copying and bookmarking.
+ * UPDATED: Added a Verse Jump Selector for precise navigation.
  */
 
 "use client";
@@ -51,8 +51,10 @@ export default function SpiritLifeBible() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t, language: globalLanguage } = useTranslation();
+  
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
   const [selectedChapter, setSelectedChapter] = useState(1);
+  const [selectedVerse, setSelectedVerse] = useState<string>("1");
   const [selectedTranslation, setSelectedTranslation] = useState("slt");
   const [verses, setVerses] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -63,10 +65,9 @@ export default function SpiritLifeBible() {
   const [isSearching, setIsSearching] = useState(false);
   const [viewMode, setViewMode] = useState<"READ" | "SEARCH">("READ");
   
-  // SELECTION LOGIC
   const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
-
   const topRef = useRef<HTMLDivElement>(null);
+  const verseRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const progressRef = useMemoFirebase(() => 
     user ? doc(firestore!, "reading_progress", user.uid) : null,
@@ -118,6 +119,13 @@ export default function SpiritLifeBible() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const scrollToVerse = (verseNum: number) => {
+    const element = verseRefs.current[verseNum];
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 
@@ -263,14 +271,14 @@ export default function SpiritLifeBible() {
           </div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-white">
+              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">
                 <AutoTranslate>{t('spirit_life_bible')}</AutoTranslate>
               </h2>
-              <p className="text-white/60 text-sm font-medium leading-relaxed max-w-2xl italic">
+              <p className="text-slate-500 text-sm font-medium leading-relaxed max-w-2xl italic">
                 <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
-            <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-white/5 border border-white/10 rounded-xl text-white">
+            <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-slate-50 border border-slate-100 rounded-xl text-black">
               <RotateCcw className="h-3 w-3" /> Resync Signal
             </Button>
           </div>
@@ -280,14 +288,14 @@ export default function SpiritLifeBible() {
       <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-6 md:p-8 shadow-2xl relative overflow-hidden sticky top-4 z-40">
         <div className="relative z-10 space-y-6">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full lg:w-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 w-full lg:w-auto">
               <div className="space-y-1.5">
                 <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('select_book')}</span>
                 <Select value={selectedBook.name} onValueChange={(v) => {
                   const book = BIBLE_BOOKS.find(b => b.name === v);
-                  if (book) { setSelectedBook(book); setSelectedChapter(1); setViewMode("READ"); }
+                  if (book) { setSelectedBook(book); setSelectedChapter(1); setSelectedVerse("1"); setViewMode("READ"); }
                 }}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic min-w-[160px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic min-w-[140px]"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {BIBLE_BOOKS.map(book => <SelectItem key={book.name} value={book.name} className="uppercase font-bold text-[9px]">{book.name}</SelectItem>)}
                   </SelectContent>
@@ -296,10 +304,20 @@ export default function SpiritLifeBible() {
 
               <div className="space-y-1.5">
                 <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('chapter')}</span>
-                <Select value={selectedChapter.toString()} onValueChange={(v) => { setSelectedChapter(parseInt(v)); setViewMode("READ"); }}>
+                <Select value={selectedChapter.toString()} onValueChange={(v) => { setSelectedChapter(parseInt(v)); setSelectedVerse("1"); setViewMode("READ"); }}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {[...Array(selectedBook.chapters)].map((_, i) => <SelectItem key={i+1} value={(i+1).toString()} className="uppercase font-bold text-[9px]">{t('chapter')} {i+1}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Verse</span>
+                <Select value={selectedVerse} onValueChange={(v) => { setSelectedVerse(v); scrollToVerse(parseInt(v)); }}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
+                    {verses.map(v => <SelectItem key={v.verse} value={v.verse.toString()} className="uppercase font-bold text-[9px]">Verse {v.verse}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -347,18 +365,18 @@ export default function SpiritLifeBible() {
         ) : viewMode === "SEARCH" ? (
           <div className="space-y-12 max-w-4xl mx-auto">
              <div className="text-center space-y-4">
-                <h3 className="text-3xl font-black italic uppercase text-white tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
+                <h3 className="text-3xl font-black italic uppercase text-slate-900 tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
                 <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">Query: "{searchQuery}" • {searchResults.length} Points Detected</Badge>
              </div>
              <div className="space-y-10 pb-20">
                {searchResults.length > 0 ? searchResults.map((res, i) => (
-                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className={cn("group relative p-6 rounded-[2.5rem] border transition-all", isZenMode ? "bg-slate-50 border-slate-100" : "bg-white/5 border-white/5 hover:bg-white/10")}>
+                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className={cn("group relative p-6 rounded-[2.5rem] border transition-all", isZenMode ? "bg-slate-50 border-slate-100" : "bg-white border border-slate-100 hover:shadow-lg")}>
                     <div className="flex flex-col gap-4">
                        <div className="flex items-center justify-between">
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
                        </div>
-                       <div className={cn("text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6", isZenMode ? "text-slate-900" : "text-white")}>
+                       <div className={cn("text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 text-black")}>
                         <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{res.text}</AutoTranslate>
                       </div>
                     </div>
@@ -369,7 +387,7 @@ export default function SpiritLifeBible() {
         ) : (
           <div className="space-y-12 max-w-4xl mx-auto">
             <div className="text-center space-y-4">
-               <h3 className={cn("text-3xl md:text-5xl font-black italic uppercase tracking-tighter", isZenMode ? "text-slate-900" : "text-white")}>{selectedBook.name} {selectedChapter}</h3>
+               <h3 className={cn("text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-slate-900")}>{selectedBook.name} {selectedChapter}</h3>
                <div className="flex items-center justify-center gap-3">
                  <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1.5 rounded-full">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
                  {isRead && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1.5 rounded-full flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> MASTERED</Badge>}
@@ -379,26 +397,28 @@ export default function SpiritLifeBible() {
             <div className="space-y-6 pb-40">
               {verses.length > 0 ? verses.map((v, i) => {
                 const isSelected = selectedVerses.includes(v.verse);
+                const isJumped = selectedVerse === v.verse.toString();
                 return (
                   <div 
                     key={`${v.book_id}_${v.chapter}_${v.verse}_${i}`} 
+                    ref={el => { verseRefs.current[v.verse] = el }}
                     className={cn(
-                      "group relative transition-all cursor-pointer rounded-2xl p-2 -mx-2",
-                      isSelected && (isZenMode ? "bg-primary/10 shadow-sm" : "bg-primary/20")
+                      "group relative transition-all cursor-pointer rounded-2xl p-4 -mx-4",
+                      isSelected && "bg-primary/5",
+                      isJumped && "ring-2 ring-primary/20 bg-primary/[0.02]"
                     )}
                     onClick={() => handleVerseClick(v.verse)}
                   >
                     <div className="flex gap-6 md:gap-10">
                       <span className={cn(
                         "text-xs md:sm font-black transition-colors shrink-0 pt-1",
-                        isSelected ? "text-primary" : "text-primary/20 group-hover:text-primary"
+                        (isSelected || isJumped) ? "text-primary" : "text-primary/20 group-hover:text-primary"
                       )}>
                         {v.verse}
                       </span>
                       <div className={cn(
-                        "text-base md:text-lg font-medium leading-relaxed italic transition-colors",
-                        isZenMode ? "text-black" : "text-white",
-                        isSelected && (isZenMode ? "text-primary font-bold" : "text-white font-bold")
+                        "text-base md:text-lg font-medium leading-relaxed italic transition-colors text-black",
+                        (isSelected || isJumped) && "font-bold"
                       )}>
                         <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
                       </div>
@@ -410,7 +430,7 @@ export default function SpiritLifeBible() {
 
             <div className="flex flex-col items-center gap-8 py-12 border-y border-slate-100">
                <div className="space-y-4 text-center">
-                 <h4 className={cn("text-xl font-black uppercase italic", isZenMode ? "text-slate-900" : "text-white")}>Chapter Synchronization</h4>
+                 <h4 className={cn("text-xl font-black uppercase italic text-slate-900")}>Chapter Synchronization</h4>
                  <p className="text-xs text-slate-400 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
                  <Button 
                    onClick={handleToggleRead} 
@@ -446,7 +466,7 @@ export default function SpiritLifeBible() {
             className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] w-full max-w-lg px-4"
           >
             <Card className="rounded-[2rem] bg-[#0b0e14] text-white p-6 shadow-2xl border border-white/10 flex items-center justify-between gap-6">
-               <div className="flex-1 min-w-0">
+               <div className="flex-1 min-w-0 text-white">
                   <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase px-2 mb-1">
                     {selectedVerses.length} Selected
                   </Badge>

@@ -127,6 +127,8 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
 
 export function usePerspective() {
   const context = useContext(PerspectiveContext);
-  if (!context) throw new Error("usePerspective must be used within a PerspectiveProvider");
+  if (context === undefined) {
+    throw new Error("usePerspective must be used within a PerspectiveProvider");
+  }
   return context;
 }

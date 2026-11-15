@@ -142,7 +142,7 @@ function TabHero({ id, title, subtitle, icon: Icon, color, imageId }: { id: stri
   const resolved = useResolvedMedia(imageId);
   return (
     <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group mb-10 border-t-4 border-primary">
-       <div className="absolute inset-0 z-0">
+       <div className="absolute inset-0 z-0 text-white">
          {resolved ? (
            <img src={resolved} className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-1000" alt={title} />
          ) : (
@@ -292,8 +292,8 @@ export default function AdultGroupManagementPortal() {
   );
   const { data: bibleStudies } = useCollection(studiesQuery);
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore!, "profiles", user.uid) : null, [firestore, user]);
-  const { data: profileData } = useDoc(profileRef);
+  const profileContextRef = useMemoFirebase(() => user ? doc(firestore!, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profileData } = useDoc(profileContextRef);
 
   const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profileData?.roleId === "High Command" || profileData?.roleId === "Admin";
 
@@ -459,7 +459,7 @@ export default function AdultGroupManagementPortal() {
        <div className="h-24 w-24 rounded-[2.5rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
          <ShieldAlert className="h-10 w-10 text-slate-200 opacity-20" />
        </div>
-       <h3 className="text-2xl font-black uppercase italic text-black">Sector Coordinate Missing</h3>
+       <h3 className="text-2xl font-black uppercase italic text-black text-black">Sector Coordinate Missing</h3>
        <Button onClick={() => router.push('/dashboard/ministries/adult/groups')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest text-black">
          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Roster
        </Button>
@@ -487,9 +487,9 @@ export default function AdultGroupManagementPortal() {
                 <AutoTranslate>{group.name}</AutoTranslate>
               </h1>
               <div className="flex flex-wrap gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5"><UserCheck className="h-3.5 w-3.5 text-primary" /> Lead: {group.leaderName}</span>
-                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5"><Clock className="h-3.5 w-3.5 text-primary" /> {group.meetingTime || 'TBA'}</span>
-                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5"><Users className="h-3.5 w-3.5 text-primary" /> {groupMembers?.length || 0} Citizens</span>
+                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5 text-white"><UserCheck className="h-3.5 w-3.5 text-primary" /> Lead: {group.leaderName}</span>
+                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5 text-white"><Clock className="h-3.5 w-3.5 text-primary" /> {group.meetingTime || 'TBA'}</span>
+                 <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/5 text-white"><Users className="h-3.5 w-3.5 text-primary" /> {groupMembers?.length || 0} Citizens</span>
               </div>
            </div>
 
@@ -550,7 +550,7 @@ export default function AdultGroupManagementPortal() {
                 </Card>
 
                 <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-xl p-10 flex flex-col justify-center gap-8 relative overflow-hidden group">
-                   <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform"><Video className="h-32 w-32" /></div>
+                   <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform text-white"><Video className="h-32 w-32" /></div>
                    <div className="space-y-2 relative z-10">
                       <h3 className="text-2xl font-black uppercase italic text-primary">Strategic Call</h3>
                       <p className="text-slate-500 text-xs italic">Next group alignment briefing.</p>
@@ -646,13 +646,13 @@ export default function AdultGroupManagementPortal() {
           <TabsContent value="settings" className="animate-fade-in space-y-10 text-left">
              <TabHero id="settings-header" title="Command Override" subtitle="Re-calibrate sector coordinates, visual banners, and mission directives." icon={Settings} color="bg-slate-800" imageId={group.settingsHeader} />
              <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-100">
-                <form onSubmit={handleUpdateGroupSettings} className="space-y-12">
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="space-y-2">
+                <form onSubmit={handleUpdateGroupSettings} className="space-y-12 text-black">
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-black">
+                      <div className="space-y-2 text-black">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Name</Label>
                         <Input value={settingsForm.name} onChange={e => setSettingsForm({...settingsForm, name: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl font-bold uppercase italic text-black" />
                       </div>
-                      <div className="space-y-2">
+                      <div className="space-y-2 text-black">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Meeting Time</Label>
                         <Input value={settingsForm.meetingTime} onChange={e => setSettingsForm({...settingsForm, meetingTime: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl text-black" />
                       </div>
