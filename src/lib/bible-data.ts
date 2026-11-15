@@ -85,6 +85,7 @@ export const TRANSLATIONS = [
   { id: "slt", label: "Spirit Life Translation (SLT - Direct Translation)" },
   { id: "ny", label: "Chichewa (Buku Lopatulika)" },
   { id: "kids-ny", label: "Children's Bible (Simplified Chichewa)" },
+  { id: "niv", label: "New International Version (NIV)" },
   { id: "nkjv", label: "New King James Version (NKJV)" },
   { id: "kjv", label: "King James (KJV)" },
   { id: "web", label: "World English (WEB - Literal)" },
