@@ -4,8 +4,7 @@
  * @fileOverview Institutional Bible Dispatch Gateway
  * Handles server-side synchronization with global scripture APIs.
  * Bypasses client-side CORS and network interference.
- * UPDATED: Normalizes Chichewa (ny) to high-fidelity English for AI processing.
- * REFINED: Hardened error handling to ensure canonical completion.
+ * UPDATED: Normalizes Chichewa (ny), SLT, NIV, and NKJV to high-fidelity English source for study.
  */
 
 export async function fetchVersesAction(book: string, chapter: number, translation: string) {
@@ -13,9 +12,10 @@ export async function fetchVersesAction(book: string, chapter: number, translati
   
   try {
     // API coordinate normalization
-    // If ny, slt, kids-ny, niv or nkjv is requested, we fetch 'web' (World English Bible) 
-    // as the source signal for dynamic UI display/translation where applicable.
-    const apiTranslation = (translation === 'ny' || translation === 'slt' || translation === 'kids-ny' || translation === 'nkjv' || translation === 'niv') ? 'web' : translation;
+    // These translations use the 'web' (World English Bible) as their primary source signal.
+    const normalizedTranslations = ['ny', 'slt', 'kids-ny', 'nkjv', 'niv'];
+    const apiTranslation = normalizedTranslations.includes(translation) ? 'web' : translation;
+    
     const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
     const url = `https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`;
     

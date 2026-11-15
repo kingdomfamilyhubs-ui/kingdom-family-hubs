@@ -14,7 +14,7 @@ service cloud.firestore {
       return isSignedIn() && (
         (exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && 
          get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator']) ||
-        request.auth.token.email.toLowerCase() in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
+        (request.auth.token.email != null && request.auth.token.email.toLowerCase() in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com'])
       );
     }
 
@@ -26,7 +26,17 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
       
-      // Explicitly authorize listing subcollections (sections, lessons, etc.)
+      match /sections/{sectionId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+      
+      match /lessons/{lessonId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      // Recursive fallback for other sub-intelligence
       match /{allSubcollections=**} {
         allow read: if true;
         allow write: if isAdmin();

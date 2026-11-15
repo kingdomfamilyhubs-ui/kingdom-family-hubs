@@ -269,9 +269,9 @@ export function NotificationsPopover() {
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform">
               <Shield className="h-32 w-32" />
             </div>
-            <p className="text-slate-300 text-sm md:text-base font-medium italic relative z-10 text-center leading-relaxed">
+            <div className="text-slate-300 text-sm md:text-base font-medium italic relative z-10 text-center leading-relaxed">
               "<AutoTranslate>{selectedNotification?.body || selectedNotification?.message}</AutoTranslate>"
-            </p>
+            </div>
             {selectedNotification && getDestinationUrl(selectedNotification) && (
               <div className="mt-4 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="text-[7px] font-black uppercase text-primary tracking-[0.4em]">Tap to Execute Action</span>
