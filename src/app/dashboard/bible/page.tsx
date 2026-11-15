@@ -261,7 +261,7 @@ export default function SpiritLifeBible() {
   };
 
   return (
-    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden min-h-screen", isZenMode ? "fixed inset-0 z-[100] bg-[#0b0e14] p-6 md:p-12 pb-32" : "bg-transparent")}>
+    <div className={cn("max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden min-h-screen", isZenMode ? "fixed inset-0 z-[100] bg-[#0b0e14] p-6 md:p-12 pb-32" : "bg-[#0b0e14]")}>
       {!isZenMode && (
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">

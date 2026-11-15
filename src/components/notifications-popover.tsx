@@ -83,6 +83,10 @@ export function NotificationsPopover() {
     setSelectedNotification(notification);
   };
 
+  /**
+   * Actionable Intelligence Mapper
+   * Deep-links signals directly to grid targets.
+   */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
     
@@ -248,8 +252,8 @@ export function NotificationsPopover() {
               <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words text-white">
                 {selectedNotification?.title}
               </DialogTitle>
-            </div>
-          </DialogHeader>
+            </DialogHeader>
+          </div>
           
           <div 
             className={cn(

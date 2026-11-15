@@ -444,6 +444,8 @@ export default function AdultGroupManagementPortal() {
     </div>
   );
 
+  const isMember = profileData?.hubId === group.name;
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="flex items-center justify-between px-2">
