@@ -13,8 +13,9 @@ export async function fetchVersesAction(book: string, chapter: number, translati
   
   try {
     // API coordinate normalization
-    // If ny is requested, we fetch 'web' (World English Bible) as the source signal for dynamic AI translation.
-    const apiTranslation = (translation === 'ny' || translation === 'slt' || translation === 'kids-ny') ? 'web' : translation;
+    // If ny, slt, kids-ny or nkjv is requested, we fetch 'web' (World English Bible) 
+    // as the source signal for dynamic UI display/translation where applicable.
+    const apiTranslation = (translation === 'ny' || translation === 'slt' || translation === 'kids-ny' || translation === 'nkjv') ? 'web' : translation;
     const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
     const url = `https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`;
     
