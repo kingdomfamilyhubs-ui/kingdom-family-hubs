@@ -1,6 +1,6 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
- * Optimized with Native Chichewa Support and AI Fallback.
+ * Optimized with Native Chichewa Support and Jewish Bible Alignment.
  * MANDATE: Absolute White Fonts on Dark Atmosphere.
  */
 
@@ -274,7 +274,7 @@ export default function SpiritLifeBible() {
                 <AutoTranslate>{t('spirit_life_bible')}</AutoTranslate>
               </h2>
               <p className="text-slate-400 text-sm font-medium leading-relaxed max-w-2xl italic">
-                <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
+                <AutoTranslate>"Direct translation from Jewish, Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
             <Button variant="ghost" onClick={() => fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true)} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">
@@ -312,7 +312,7 @@ export default function SpiritLifeBible() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Verse</span>
+                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Verse Selector</span>
                 <Select value={selectedVerse} onValueChange={(v) => { setSelectedVerse(v); scrollToVerse(parseInt(v)); }}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic text-white"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">

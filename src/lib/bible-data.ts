@@ -1,6 +1,7 @@
 /**
  * @fileOverview Institutional Bible Metadata
  * Canonical structure and translation coordinates for the GIFGC grid.
+ * Updated: SLT aligned with Complete Jewish Bible source.
  */
 
 export interface BibleBook {
@@ -82,7 +83,7 @@ export const BIBLE_BOOKS: BibleBook[] = [
 ];
 
 export const TRANSLATIONS = [
-  { id: "slt", label: "Spirit Life Translation (SLT - Flagship)" },
+  { id: "slt", label: "Spirit Life Translation (SLT - Jewish Bible Source)" },
   { id: "niv", label: "New International Version (NIV)" },
   { id: "nkjv", label: "New King James Version (NKJV)" },
   { id: "ny", label: "Chichewa (Buku Lopatulika)" },

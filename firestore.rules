@@ -19,28 +19,17 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // ACADEMY & COURSES (HARDENED)
+    // ACADEMY & COURSES (HARDENED RECURSIVE ACCESS)
     // ======================================================
 
     match /courses/{courseId} {
       allow read: if true;
       allow write: if isAdmin();
-      
-      match /sections/{sectionId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
-      
-      match /lessons/{lessonId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
+    }
 
-      // Recursive fallback for other sub-intelligence
-      match /{allSubcollections=**} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
+    match /courses/{courseId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /progress/{progId} {
