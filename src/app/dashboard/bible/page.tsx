@@ -425,7 +425,7 @@ export default function SpiritLifeBible() {
                     </div>
                   </div>
                 );
-              }) : <div className="text-center py-20 bg-white/5 rounded-[3rem] border-2 border-dashed border-white/10"><p className="text-[10px] font-black uppercase text-slate-500">Verses not found.</p></div>}
+              }) : <div className="text-center py-20 bg-white/5 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-500">Verses not found.</p></div>}
             </div>
 
             <div className="flex flex-col items-center gap-8 py-12 border-y border-white/5">

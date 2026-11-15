@@ -48,7 +48,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // NOTIFICATIONS & DEVICES
+    // NOTIFICATIONS & DEVICES (STRICT SYNC)
     // ======================================================
     
     match /users/{userId}/notifications/{notificationId} {

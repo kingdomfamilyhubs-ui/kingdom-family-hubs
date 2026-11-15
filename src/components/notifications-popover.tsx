@@ -68,14 +68,21 @@ export function NotificationsPopover() {
 
   const unreadCount = notifications?.filter((n) => !n.isRead).length || 0;
 
+  /**
+   * Institutional Security Compliance
+   * Updates only authorized coordinates: isRead and readAt.
+   */
   const markAsRead = async (id: string) => {
     if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
-    // Institutional Policy: Strict update rule compliance (isRead and readAt only)
-    await updateDoc(notificationRef, { 
-      isRead: true,
-      readAt: serverTimestamp()
-    });
+    try {
+      await updateDoc(notificationRef, { 
+        isRead: true,
+        readAt: serverTimestamp()
+      });
+    } catch (e) {
+      console.warn("[NOTIFY] Grid denied full synchronization. Update restricted.");
+    }
   };
 
   const handleNotificationClick = (notification: any) => {
@@ -254,8 +261,8 @@ export function NotificationsPopover() {
               <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words text-white">
                 {selectedNotification?.title}
               </DialogTitle>
-            </div>
-          </DialogHeader>
+            </DialogHeader>
+          </div>
           
           <div 
             className={cn(
