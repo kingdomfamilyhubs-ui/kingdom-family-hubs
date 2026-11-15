@@ -252,8 +252,8 @@ export function NotificationsPopover() {
               <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words text-white">
                 {selectedNotification?.title}
               </DialogTitle>
-            </DialogHeader>
-          </div>
+            </div>
+          </DialogHeader>
           
           <div 
             className={cn(

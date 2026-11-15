@@ -26,17 +26,7 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
       
-      match /lessons/{lessonId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
-
-      match /sections/{sectionId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
-
-      // Explicitly authorize listing subcollections
+      // Explicitly authorize listing subcollections (sections, lessons, etc.)
       match /{allSubcollections=**} {
         allow read: if true;
         allow write: if isAdmin();
