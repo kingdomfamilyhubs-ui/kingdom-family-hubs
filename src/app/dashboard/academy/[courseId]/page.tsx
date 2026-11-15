@@ -495,8 +495,8 @@ export default function CourseOverview() {
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                       <Layers className="h-5 w-5" />
                     </div>
-                    <div>
-                      <h3 className="text-lg font-black uppercase italic text-black leading-none">
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-black uppercase italic text-black leading-none truncate pr-8">
                         <AutoTranslate>{section.title}</AutoTranslate>
                       </h3>
                       <p className="text-[9px] font-bold text-slate-500 uppercase mt-1.5">{sectionLessons.length} Protocol Briefings</p>

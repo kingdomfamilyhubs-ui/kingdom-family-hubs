@@ -561,8 +561,8 @@ service cloud.firestore {
     match /leadership_qa/{id} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isOwner(resource.data.userId) || isAdmin();
-      allow delete: if isAdmin();
+      allow update: if isAdmin(); 
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
     }
 
     match /leadership_registry/{id} {

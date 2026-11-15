@@ -79,7 +79,7 @@ export default function AdultAttendanceTerminal() {
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
-      <header className="space-y-4 px-1">
+      <header className="space-y-4 px-1 text-black">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
             <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 mb-4 text-black border border-slate-100" onClick={() => router.push('/dashboard/ministries/adult')}>
@@ -89,7 +89,7 @@ export default function AdultAttendanceTerminal() {
               <CalendarCheck className="h-5 w-5" />
               Attendance Command
             </div>
-            <h2 className="text-4xl font-black italic uppercase leading-none text-black">Presence Log</h2>
+            <h2 className="text-4xl font-black italic uppercase leading-none">Presence Log</h2>
           </div>
           
           <div className="flex gap-4 flex-wrap">

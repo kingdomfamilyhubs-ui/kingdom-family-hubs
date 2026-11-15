@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
@@ -18,12 +17,12 @@ export const translations = {
     
     // Dashboard Specific Grid Labels
     "PRAYERS": "PRAYERS",
-    "BIBLE STUDY": "BIBLE STUDY",
+    "SPIRIT LIFE BIBLE": "SPIRIT LIFE BIBLE",
     "COURSES": "COURSES",
     "LIVE STREAMS": "LIVE STREAMS",
     "FAMILY HUBS": "CHURCH HUBS",
     "MENTORSHIP": "MENTORSHIP",
-    "BIBLE TRANSLATIONS": "BIBLE",
+    "BIBLE TRANSLATIONS": "SPIRIT LIFE BIBLE",
     "HEALING STREAMS": "HEALING",
     "CHATTING": "CHAT",
     "VIDEO CALLS": "VIDEO CALLS",
@@ -43,7 +42,7 @@ export const translations = {
     briefing_room: "Meeting Room",
     healing_stream: "Healing Ministry",
     daily_devotional: "Daily Devotion",
-    spirit_life_bible: "Bible",
+    spirit_life_bible: "Spirit Life Bible",
     prophetic_decrees: "Declarations",
     interactive_prayers: "Interactive Prayer",
     prayer_wall: "Prayer Wall",
@@ -165,12 +164,12 @@ export const translations = {
 
     // Dashboard Specific Grid Labels
     "PRAYERS": "MAPEMPHERO",
-    "BIBLE STUDY": "PHUNZIRO LA BAIBULO",
+    "SPIRIT LIFE BIBLE": "BAIBULO LA MOYO WA MIZIMU",
     "COURSES": "MAPHUNZIRO",
     "LIVE STREAMS": "MITSINJE YA MOYO",
     "FAMILY HUBS": "MALO A LOCAL",
     "MENTORSHIP": "ULANGIZI",
-    "BIBLE TRANSLATIONS": "MATANTHAUZO A BAIBULO",
+    "BIBLE TRANSLATIONS": "BAIBULO LA MOYO WA MIZIMU",
     "HEALING STREAMS": "MITSINJE YA MACHIRITSO",
     "CHATTING": "CHATTING",
     "VIDEO CALLS": "MAUYANKHO A VIDIYO",
@@ -210,7 +209,7 @@ export const translations = {
     visitor_portal: "Portal ya Mlendo",
     academy: "Sukulu ya Baibulo",
     digital_store: "Sitolo ya Pakompyuta",
-    global_library: "Layibulare ya Padziko Lonse",
+    global_library: "Layibulare ya Padzikolose",
     messages: "Mauthenga",
     ai_assistant: "AI Assistant",
     
@@ -286,7 +285,7 @@ export const translations = {
     daily_quest: "Ntchito ya Tsiku",
     hero_training: "Maphunziro a Ngwazi",
     memorized: "Ndaloweza!",
-    quest_mastered: "Ntchito Yamalizidwa!",
+    quest_mastered: "Quest Completed!",
 
     // Visitor Centre
     visitor_centre: "Likulu la Alendo",

@@ -116,21 +116,6 @@ import { useTranslation } from "@/context/LanguageContext";
 
 const CHURCH_ID = "global-grid";
 
-const formatDate = (date: any) => {
-  if (!date) return "Just now";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleDateString('en-GB', { 
-      day: 'numeric', 
-      month: 'short', 
-      year: 'numeric' 
-    });
-  } catch (e) {
-    return "Recently";
-  }
-};
-
 function GroupHeroBanner({ src, groupId }: { src?: string, groupId: string }) {
   const resolved = useResolvedMedia(src);
   return (
@@ -303,6 +288,21 @@ export default function AdultGroupManagementPortal() {
   const { data: profileData } = useDoc(profileRef);
 
   const isLeader = group?.leaderId === user?.uid || group?.assistantLeaderId === user?.uid || profileData?.roleId === "High Command" || profileData?.roleId === "Admin";
+
+  const formatDate = (date: any) => {
+    if (!date) return "Just now";
+    try {
+      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+      if (isNaN(d.getTime())) return "Recently";
+      return d.toLocaleDateString('en-GB', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      });
+    } catch (e) {
+      return "Recently";
+    }
+  };
 
   const handleUpdateGroupSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -551,7 +551,7 @@ export default function AdultGroupManagementPortal() {
                       <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary"><FileText className="h-6 w-6" /></div>
                       <h3 className="text-xl font-black uppercase italic text-black">Sector Dossier</h3>
                    </div>
-                   <div className="text-sm text-slate-600 font-medium italic leading-relaxed border-l-4 border-primary/20 pl-6">
+                   <div className="text-sm text-black font-medium italic leading-relaxed border-l-4 border-primary/20 pl-6">
                       "<AutoTranslate>{group.description || 'No specific mission brief recorded.'}</AutoTranslate>"
                    </div>
                 </Card>
@@ -622,6 +622,13 @@ export default function AdultGroupManagementPortal() {
 
           <TabsContent value="prayers" className="animate-fade-in space-y-8 text-left">
              <TabHero id="prayers-header" title="Intercessory Force" subtitle="Share your requests and stand in the gap for other citizens. Your signal matters." icon={Flame} color="bg-red-500" imageId={group.prayersHeader} />
+             
+             <div className="flex justify-end mb-4">
+                <Button onClick={() => setIsRequestingPrayer(true)} className="h-12 px-6 rounded-xl bg-red-600 text-white font-black uppercase text-[10px] shadow-lg">
+                   <Plus className="h-4 w-4 mr-2" /> Share Prayer
+                </Button>
+             </div>
+
              <div className="grid gap-4">
                 {prayerRequests?.map(p => (
                   <Card key={p.id} className="rounded-3xl bg-white p-8 border border-slate-100 shadow-sm space-y-6 group hover:shadow-xl transition-all">
@@ -633,8 +640,9 @@ export default function AdultGroupManagementPortal() {
                               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Target: {p.title}</p>
                            </div>
                         </div>
+                        <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(p.createdAt)}</span>
                      </div>
-                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 font-medium shadow-inner">
+                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-black font-medium shadow-inner">
                         "<AutoTranslate>{p.situation || p.description}</AutoTranslate>"
                      </div>
                   </Card>
@@ -665,6 +673,41 @@ export default function AdultGroupManagementPortal() {
           </TabsContent>
         </div>
       </Tabs>
+
+      {/* PRAYER REQUEST DIALOG */}
+      <Dialog open={isRequestingPrayer} onOpenChange={setIsRequestingPrayer}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic">Prayer Signal Dispatch</DialogTitle>
+            <DialogDescription className="text-slate-500">Log an intercessory coordinate for the group.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handlePostPrayer} className="space-y-6 pt-6">
+            <div className="space-y-4 flex flex-col items-center">
+              <div className="relative group cursor-pointer" onClick={() => !uploadingTarget && prayerPhotoInputRef.current?.click()}>
+                <SmartAvatar src={prayerForm.photoURL} fallback={<Camera className="h-6 w-6" />} className="h-24 w-24 rounded-3xl border-2 border-dashed border-white/20" />
+                {uploadingTarget === "prayer_photo" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-3xl"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
+              </div>
+              <input type="file" ref={prayerPhotoInputRef} className="hidden" accept="image/*" onChange={handlePrayerPhotoUpload} />
+              <span className="text-[9px] font-black uppercase text-slate-500">Target Visual Signal</span>
+            </div>
+
+            <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Subject / Target Name</Label>
+               <Input value={prayerForm.targetName} onChange={e => setPrayerForm({...prayerForm, targetName: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" />
+            </div>
+
+            <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Request Details</Label>
+               <Textarea value={prayerForm.situation} onChange={e => setPrayerForm({...prayerForm, situation: e.target.value})} className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm" />
+            </div>
+
+            <Button type="submit" disabled={submitting || !!uploadingTarget} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all">
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Flame className="h-5 w-5 mr-2 text-red-600" />}
+              Authorize Signal
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

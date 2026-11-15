@@ -88,7 +88,7 @@ export function NotificationsPopover() {
   /**
    * Actionable Intelligence Mapper
    * Re-engineered to resolve exact grid coordinates for deep-linking.
-   * Hardened with null-guard to prevent signal crashes.
+   * Hardened with robust null-guard to prevent signal crashes.
    */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
@@ -214,7 +214,7 @@ export function NotificationsPopover() {
                         )}>
                           {n.title}
                         </p>
-                        <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic">
+                        <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2 italic text-black/60">
                           "<AutoTranslate>{n.body || n.message}</AutoTranslate>"
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">

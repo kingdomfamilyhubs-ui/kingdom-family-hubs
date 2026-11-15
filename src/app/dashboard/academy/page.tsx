@@ -107,7 +107,6 @@ export default function AcademyBrowser() {
     course.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
   const isLocked = settings?.academyLocked && !checkIsAdmin(user?.email);
 
   if (isLocked) {
@@ -224,7 +223,7 @@ export default function AcademyBrowser() {
             const isCompleted = progress?.isCompleted;
 
             return (
-              <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-all hover:scale-[1.01] h-full">
+              <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-white rounded-[2.5rem] flex flex-col relative transition-all hover:scale-[1.01] h-full border border-slate-100">
                 <div className="aspect-video relative overflow-hidden z-10 bg-slate-950 shrink-0">
                   <MediaImage 
                     src={course.thumbnailUrl} 
@@ -238,27 +237,29 @@ export default function AcademyBrowser() {
                       <Badge className="bg-accent text-primary border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">{course.level || "LVL 1"}</Badge>
                     )}
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute bottom-6 left-8 right-8">
+                     <CardTitle className="text-2xl font-black leading-tight uppercase italic truncate text-white">
+                        <AutoTranslate>{course.title}</AutoTranslate>
+                     </CardTitle>
+                  </div>
                 </div>
 
                 <div className="flex flex-col flex-1 relative z-10 p-8">
                   <div className="space-y-4 flex-1">
-                    <CardTitle className="text-2xl font-black leading-tight uppercase italic truncate text-white">
-                      <AutoTranslate>{course.title}</AutoTranslate>
-                    </CardTitle>
-                    <p className="line-clamp-2 text-slate-400 text-xs font-medium italic leading-relaxed">
+                    <p className="line-clamp-2 text-slate-500 text-xs font-medium italic leading-relaxed">
                       "<AutoTranslate>{course.description}</AutoTranslate>"
                     </p>
                     <CourseModulePreview courseId={course.id} firestore={firestore} />
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-white/5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-500 tracking-widest px-1">
+                  <div className="mt-8 pt-6 border-t border-slate-50 flex flex-col gap-4">
+                    <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-400 tracking-widest px-1">
                       <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {course.duration || "6 Weeks"}</span>
                       <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Protocol Mastered" : "Active Mandate"}</span>
                     </div>
                     <Button 
-                      className="w-full h-11 bg-white text-slate-900 hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all shadow-xl"
+                      className="w-full h-11 bg-black text-white hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all shadow-xl"
                       onClick={() => router.push(`/dashboard/academy/${course.id}`)}
                     >
                       {isCurrentActive ? (

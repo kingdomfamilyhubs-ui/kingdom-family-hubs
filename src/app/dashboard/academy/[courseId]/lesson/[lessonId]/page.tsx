@@ -276,7 +276,7 @@ export default function LessonPlayer() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 text-black">
       <header className="flex items-center justify-between">
-        <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
+        <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-black" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
@@ -286,14 +286,14 @@ export default function LessonPlayer() {
 
       <div className="space-y-8">
         <div className="space-y-4 min-w-0">
-          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words text-black">
             <AutoTranslate>{lesson.title}</AutoTranslate>
           </h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Lesson</p>
         </div>
 
         <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12 border border-slate-100">
-          <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">
+          <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-black whitespace-pre-wrap break-words">
             <AutoTranslate>{lesson.content}</AutoTranslate>
           </CardContent>
         </Card>
@@ -303,13 +303,13 @@ export default function LessonPlayer() {
             <div className="flex items-center justify-between px-4">
               <div className="flex items-center gap-3">
                 <HelpCircle className="h-5 w-5 text-primary" />
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Assessment Terminal</h3>
+                <h3 className="text-xl font-black uppercase italic text-black">Assessment Terminal</h3>
               </div>
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setIsQuizCollapsed(!isQuizCollapsed)}
-                className="rounded-full h-10 px-4 text-[9px] font-black uppercase bg-slate-50 gap-2"
+                className="rounded-full h-10 px-4 text-[9px] font-black uppercase bg-slate-50 gap-2 text-black"
               >
                 {isQuizCollapsed ? <><Eye className="h-3.5 w-3.5" /> Expand Quiz</> : <><EyeOff className="h-3.5 w-3.5" /> Collapse Quiz</>}
               </Button>
@@ -344,7 +344,7 @@ export default function LessonPlayer() {
                       {lesson.quizQuestions.map((q: any, qIdx: number) => (
                         <div key={qIdx} className="space-y-6">
                           <div className="flex items-center gap-3">
-                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shrink-0 shadow-lg bg-primary/20")}>
+                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg bg-primary/20")}>
                               {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-5 w-5 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-5 w-5 text-primary" /> : <MessageCircle className="h-5 w-5 text-primary" />}
                             </div>
                             <h4 className="text-lg font-bold italic leading-tight break-words">
