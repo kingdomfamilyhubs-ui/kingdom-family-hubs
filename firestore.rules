@@ -60,7 +60,7 @@ service cloud.firestore {
 
     match /progress/{progId} {
       allow read: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid) || resource == null);
-      allow write: if isSignedIn() && (isAdmin() || request.resource.data.userId == request.auth.uid);
+      allow write: if isSignedIn() && (isAdmin() || (request.resource != null && request.resource.data.userId == request.auth.uid));
     }
 
     match /submissions/{subId} {

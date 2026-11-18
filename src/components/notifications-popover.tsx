@@ -55,7 +55,7 @@ export function NotificationsPopover() {
     return query(
       collection(firestore, "users", user.uid, "notifications"),
       orderBy("createdAt", "desc"),
-      limit(20)
+      limit(500) // RESTORED: Increased limit to fetch history from 5 months ago
     );
   }, [user, firestore]);
 

@@ -85,7 +85,7 @@ export default function AcademyBrowser() {
   const { data: profile } = useDoc(profileRef);
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
-  // INCLUSIVE QUERY: Fetch all courses
+  // INCLUSIVE QUERY: Fetch all courses to restore legacy signals
   const coursesQuery = useMemoFirebase(() => 
     user && firestore ? query(
       collection(firestore, "courses"), 
@@ -101,14 +101,17 @@ export default function AcademyBrowser() {
   );
   const { data: userProgress } = useCollection(progressQuery);
 
-  const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
+  // STABILIZED: Resolve active mandate coordinate
+  const activeEnrollment = React.useMemo(() => {
+    return (userProgress || []).find(p => !p.isCompleted);
+  }, [userProgress]);
 
-  // RE-ENGINEERED FILTERING: Universal sector access
+  // RE-ENGINEERED FILTERING: Universal sector access & Legacy Restoration
   const filteredCourses = (courses || []).filter(course => {
     const matchesSearch = course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           course.description?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    // Legacy modules treated as CHURCH sector
+    // Legacy modules (null/undefined) treated as CHURCH sector to restore signals from 5 months ago
     const matchesPerspective = perspective === 'CHURCH' 
       ? (!course.targetAccount || course.targetAccount === 'CHURCH')
       : course.targetAccount === perspective;
@@ -169,6 +172,7 @@ export default function AcademyBrowser() {
         </div>
       </header>
 
+      {/* CONTINUITY ANCHOR */}
       {activeEnrollment && (
         <Card className={cn(
           "rounded-[2.5rem] border-none text-white p-8 shadow-xl relative overflow-hidden group mx-1 border-l-4",

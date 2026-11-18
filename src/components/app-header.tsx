@@ -13,8 +13,7 @@ import { useRouter } from "next/navigation";
 
 /**
  * High-Fidelity App Header
- * Re-engineered with a clean white surface and full command icons (Logo, Notifications, Settings).
- * UPDATED: Integrated Direct Message coordinate for rapid communication access.
+ * Integrated Direct Message coordinate for rapid communication access.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -78,6 +77,7 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
+        {/* DIRECT MESSAGE COMMAND */}
         <Button 
           variant="ghost" 
           size="icon" 
