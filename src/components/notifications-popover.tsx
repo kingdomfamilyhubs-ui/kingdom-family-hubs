@@ -83,10 +83,6 @@ export function NotificationsPopover() {
     setSelectedNotification(notification);
   };
 
-  /**
-   * Actionable Intelligence Mapper
-   * Deep-links signals directly to grid targets.
-   */
   const getDestinationUrl = (n: any) => {
     if (!n || !n.destination || !n.destinationId) return null;
     
@@ -147,7 +143,6 @@ export function NotificationsPopover() {
     if (!date) return "Just now";
     try {
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
       return "Active Signal";
@@ -156,12 +151,12 @@ export function NotificationsPopover() {
 
   return (
     <>
-      <Popover open={isOpen} onValueChange={setIsOpen}>
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative">
             <Bell className="h-5 w-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-2.5 right-2.5 h-4 w-4 bg-red-600 text-white text-[8px] font-black flex items-center justify-center rounded-full border-2 border-white animate-in zoom-in">
+              <span className="absolute top-2.5 right-2.5 h-4 w-4 bg-red-600 text-white text-[8px] font-black flex items-center justify-center rounded-full border-2 border-white animate-in zoom-in pointer-events-none">
                 {unreadCount}
               </span>
             )}
@@ -204,7 +199,7 @@ export function NotificationsPopover() {
                       <div className="mt-1 shrink-0 bg-white p-2 rounded-xl shadow-sm border border-slate-100">
                         {getIcon(n.type)}
                       </div>
-                      <div className="space-y-1 min-w-0 flex-1 text-black">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <p className={cn(
                           "text-[11px] font-black uppercase tracking-tight leading-none truncate",
                           !n.isRead ? 'text-black' : 'text-slate-500'
