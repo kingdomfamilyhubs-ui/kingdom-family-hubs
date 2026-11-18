@@ -102,6 +102,8 @@ export default function AcademyBrowser() {
   );
   const { data: userProgress } = useCollection(progressQuery);
 
+  const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
+
   const filteredCourses = (courses || []).filter(course => 
     course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     course.description?.toLowerCase().includes(searchTerm.toLowerCase())
