@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,14 +85,13 @@ export default function AcademyBrowser() {
   const { data: profile } = useDoc(profileRef);
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
-  // Filter courses based on active perspective
+  // INCLUSIVE QUERY: Fetch all courses to handle legacy (5 month old) records lacking targetAccount
   const coursesQuery = useMemoFirebase(() => 
     user && firestore ? query(
       collection(firestore, "courses"), 
-      where("targetAccount", "==", perspective),
       orderBy("createdAt", "desc")
     ) : null, 
-    [firestore, user, perspective]
+    [firestore, user]
   );
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
@@ -104,10 +103,17 @@ export default function AcademyBrowser() {
 
   const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
 
-  const filteredCourses = (courses || []).filter(course => 
-    course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // RE-ENGINEERED FILTERING: Include courses from 5 months ago (no targetAccount) in CHURCH view
+  const filteredCourses = (courses || []).filter(course => {
+    const matchesSearch = course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          course.description?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesPerspective = perspective === 'CHURCH' 
+      ? (!course.targetAccount || course.targetAccount === 'CHURCH')
+      : course.targetAccount === perspective;
+
+    return matchesSearch && matchesPerspective;
+  });
 
   const isLocked = settings?.academyLocked && !checkIsAdmin(user?.email);
 
