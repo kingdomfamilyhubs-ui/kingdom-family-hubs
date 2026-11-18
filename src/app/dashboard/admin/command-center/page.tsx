@@ -24,7 +24,8 @@ import {
   FileText,
   Loader2,
   Settings,
-  Home
+  Home,
+  GraduationCap
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,8 +41,22 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null, roleId?: string) => {
+  if (roleId === "High Command" || roleId === "Admin") return true;
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  return false;
+};
+
 /**
  * ADMINISTRATIVE COMMAND CENTER
+ * Central terminal for network oversight and grid management.
  */
 export default function CommandCenterTerminal() {
   const { user } = useUser();
@@ -66,6 +81,17 @@ export default function CommandCenterTerminal() {
     howToJoin: "Open to appointed leaders and hub leaders. Speak with your coordinator if you are new.",
     onlineLink: "https://youtube.com/@yourchurch/live"
   });
+
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null, 
+    [firestore, user]
+  );
+  const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
+
+  const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
+
+  if (profileLoading) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>;
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Command Access</div>;
 
   const handleAddHighlight = () => {
     if (!newHighlight.trim()) return;
@@ -122,6 +148,7 @@ export default function CommandCenterTerminal() {
           {[
             { id: "members", label: "Members", icon: Users, href: "/dashboard/admin/users" },
             { id: "website", label: "Website", icon: Layout, href: "/dashboard/admin/pages" },
+            { id: "academy", label: "Academy", icon: GraduationCap, href: "/dashboard/admin/academy" },
             { id: "briefings", label: "Briefings", icon: Radio },
             { id: "inbox", label: "Inbox", icon: MessageSquare, href: "/dashboard/admin/support" }
           ].map(tab => (
@@ -136,6 +163,7 @@ export default function CommandCenterTerminal() {
               }}
               className="flex-1 min-w-[100px] rounded-[1.2rem] font-black uppercase italic text-[10px] md:text-xs tracking-widest data-[state=active]:bg-white/10 data-[state=active]:text-white transition-all gap-2"
             >
+              <tab.icon className="h-3.5 w-3.5" />
               {tab.label}
             </TabsTrigger>
           ))}
@@ -148,7 +176,7 @@ export default function CommandCenterTerminal() {
                    <div className="h-10 w-10 rounded-xl bg-accent flex items-center justify-center text-primary shadow-lg">
                       <Calendar className="h-5 w-5" />
                    </div>
-                   <h3 className="text-2xl font-black uppercase italic tracking-tight">Service Briefings</h3>
+                   <h3 className="text-2xl font-black uppercase italic tracking-tight text-white">Service Briefings</h3>
                 </div>
 
                 {/* BRIEFING TYPE SELECTION */}
@@ -174,7 +202,7 @@ export default function CommandCenterTerminal() {
                    ))}
                 </div>
 
-                <div className="space-y-8 max-w-2xl">
+                <div className="space-y-8 max-w-2xl text-white">
                    {/* TIME & LOCATION */}
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-2">
