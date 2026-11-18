@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -99,24 +98,26 @@ export default function AdminAcademyManager() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
+
   const coursesQuery = useMemoFirebase(() => 
-    (user && firestore) ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
-    [firestore, user]
+    (user && firestore && isAdmin) ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
+    [firestore, user, isAdmin]
   );
   const { data: courses, isLoading: coursesLoading } = useCollection(coursesQuery);
 
   const lessonsQuery = useMemoFirebase(() => {
-    if (!firestore || !selectedCourse) return null;
+    if (!firestore || !selectedCourse || !isAdmin) return null;
     return query(collection(firestore, "courses", selectedCourse.id, "lessons"), orderBy("order", "asc"));
-  }, [firestore, selectedCourse]);
+  }, [firestore, selectedCourse, isAdmin]);
   const { data: lessons, isLoading: lessonsLoading } = useCollection(lessonsQuery);
 
   const submissionsQuery = useMemoFirebase(() => {
-    return firestore ? query(collection(firestore, "submissions"), where("status", "==", "PENDING")) : null;
-  }, [firestore]);
+    if (!firestore || !isAdmin) return null;
+    return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
+  }, [firestore, isAdmin]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleCreateCourse = (e: React.FormEvent) => {
@@ -240,7 +241,7 @@ export default function AdminAcademyManager() {
                          {newCourse.thumbnailUrl ? <img src={newCourse.thumbnailUrl} className="w-full h-full object-cover opacity-60" alt="" /> : <ImageIcon className="h-8 w-8 text-slate-600" />}
                          {isUploading && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
                       </div>
-                      <input ref={fileInputRef} type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
                     </div>
 
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mission Description</Label><Textarea required value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-white text-xs" /></div>
@@ -251,7 +252,7 @@ export default function AdminAcademyManager() {
               </Dialog>
 
               <div className="grid grid-cols-1 gap-6">
-                {courses?.map((course) => (
+                {coursesLoading ? <div className="text-center py-20 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : courses?.map((course) => (
                   <Card key={course.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group border border-slate-100">
                     <div className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
                        <div className="flex items-center gap-6 flex-1 min-w-0" onClick={() => startManagingLessons(course)}>

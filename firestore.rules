@@ -12,9 +12,9 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
+        (request.auth.token.email != null && request.auth.token.email.toLowerCase() in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']) ||
         (exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator']) ||
-        (request.auth.token.email != null && request.auth.token.email.toLowerCase() in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com'])
+         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'])
       );
     }
 
@@ -59,13 +59,13 @@ service cloud.firestore {
     }
 
     match /progress/{progId} {
-      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow write: if isSignedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid) || resource == null);
+      allow write: if isSignedIn() && (isAdmin() || request.resource.data.userId == request.auth.uid);
     }
 
     match /submissions/{subId} {
-      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow write: if isSignedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid) || resource == null);
+      allow write: if isSignedIn() && (isAdmin() || (request.resource != null && request.resource.data.userId == request.auth.uid));
     }
 
     // ======================================================
