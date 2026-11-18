@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, query, collection, where } from "firebase/firestore";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AccountSwitcher } from "@/components/account-switcher";
 import { NotificationsPopover } from "@/components/notifications-popover";
-import { Settings, Users } from "lucide-react";
+import { Settings, Users, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 /**
  * High-Fidelity App Header
  * Re-engineered with a clean white surface and full command icons (Logo, Notifications, Settings).
+ * UPDATED: Integrated Direct Message coordinate for rapid communication access.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -32,6 +33,25 @@ export function AppHeader() {
   );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+
+  // UNREAD MESSAGE SIGNAL DETECTION
+  const convosQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(
+      collection(firestore, "conversations"), 
+      where("participantIds", "array-contains", user.uid)
+    );
+  }, [user, firestore]);
+  const { data: convos } = useCollection(convosQuery);
+  
+  const unreadCount = React.useMemo(() => {
+    if (!user || !convos) return 0;
+    return convos.filter(c => {
+      const myLastRead = c.lastRead?.[user.uid]?.toMillis ? c.lastRead[user.uid].toMillis() : 0;
+      const lastUpdated = c.updatedAt?.toMillis ? c.updatedAt.toMillis() : 0;
+      return lastUpdated > myLastRead;
+    }).length;
+  }, [convos, user]);
 
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-6 md:px-12 bg-white sticky top-0 z-40 shrink-0 border-b border-slate-100">
@@ -58,6 +78,19 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => router.push('/dashboard/communications')}
+          className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative"
+        >
+          <MessageSquare className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute top-2.5 right-2.5 h-4 w-4 bg-primary text-white text-[8px] font-black flex items-center justify-center rounded-full border-2 border-white animate-in zoom-in">
+              {unreadCount}
+            </span>
+          )}
+        </Button>
         <NotificationsPopover />
         <Button 
           variant="ghost" 
