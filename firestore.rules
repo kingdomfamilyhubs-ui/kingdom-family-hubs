@@ -19,7 +19,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // MESSAGING & COMMUNICATIONS (DECENTRALIZED)
+    // COMMUNICATIONS (DECENTRALIZED)
     // ======================================================
 
     match /conversations/{convoId} {
@@ -45,7 +45,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // ACADEMY & COURSES (HARDENED RECURSIVE ACCESS)
+    // ACADEMY & COURSES (UNIVERSAL ACCESS)
     // ======================================================
 
     match /courses/{courseId} {
@@ -69,25 +69,6 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // NOTIFICATIONS & DEVICES (STRICT SYNC)
-    // ======================================================
-    
-    match /users/{userId}/notifications/{notificationId} {
-      allow read: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isSignedIn() && request.auth.uid == userId 
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt'])
-                    && request.resource.data.isRead == true;
-      allow create, delete: if false;
-    }
-
-    match /users/{userId}/devices/{deviceId} {
-      allow read, delete: if isSignedIn() && request.auth.uid == userId;
-      allow create, update: if isSignedIn() && request.auth.uid == userId 
-                            && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt'])
-                            && request.resource.data.token is string;
-    }
-
-    // ======================================================
     // BIBLE (UNIVERSAL ACCESS)
     // ======================================================
 
@@ -108,7 +89,7 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // DEFAULT CATCH-ALL (PROTOTYPE ONLY)
+    // DEFAULT CATCH-ALL
     // ======================================================
     
     match /{document=**} {

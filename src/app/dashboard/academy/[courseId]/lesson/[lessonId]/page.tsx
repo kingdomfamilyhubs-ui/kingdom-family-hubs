@@ -53,8 +53,6 @@ export default function LessonPlayer() {
   
   const [answers, setAnswers] = useState<Record<number, any>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [enrolling, setEnrolling] = useState(false);
-  const [hasCommitted, setHasCommitted] = useState(false);
   const [isQuizCollapsed, setIsQuizCollapsed] = useState(false);
 
   const lessonRef = useMemoFirebase(() => 
@@ -84,79 +82,6 @@ export default function LessonPlayer() {
   if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black tracking-[0.2em] opacity-20">Loading Protocol...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Lesson Not Found</div>;
 
-  if (!progress) {
-    return (
-      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
-        <div className="h-24 w-24 rounded-[2rem] bg-primary/10 border border-primary/20 flex items-center justify-center">
-          <Lock className="h-12 w-12 text-primary" />
-        </div>
-        <div className="text-center space-y-4 max-w-md">
-          <h2 className="text-3xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
-          <p className="text-slate-500 font-medium italic">"You must be enrolled in this course to access this lesson."</p>
-        </div>
-        
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button className="rounded-full h-16 px-12 bg-primary text-white uppercase font-black text-xs shadow-2xl">
-              Enroll in Course
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
-            <DialogHeader className="space-y-4">
-              <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
-                <ShieldCheck className="h-4 w-4" />
-                Course Alignment
-              </div>
-              <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Member Commitment</DialogTitle>
-              <DialogDescription className="text-slate-400 line-clamp-3">
-                Review the commitment for this learning module.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-8 pt-6">
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
-                <div className="flex items-center space-x-3">
-                  <Checkbox 
-                    id="commit-player" 
-                    checked={hasCommitted} 
-                    onCheckedChange={(v) => setHasCommitted(!!v)} 
-                    className="border-white shrink-0"
-                  />
-                  <Label htmlFor="commit-player" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1">
-                    I commit to the study and application of this course material.
-                  </Label>
-                </div>
-              </div>
-              <Button 
-                className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4" 
-                disabled={!hasCommitted || enrolling}
-                onClick={() => {
-                  if (!user || !firestore) return;
-                  setEnrolling(true);
-                  const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
-                  setDocumentNonBlocking(pRef, {
-                    userId: user.uid,
-                    courseId,
-                    completedLessons: [],
-                    isCompleted: false,
-                    status: "ACTIVE",
-                    enrolledAt: serverTimestamp(),
-                    dailyCount: 0,
-                    lastCompletionDate: ""
-                  }, { merge: true });
-                  toast({ title: "Enrollment Confirmed" });
-                  setEnrolling(false);
-                }}
-              >
-                {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                Finalize Enrollment
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </div>
-    );
-  }
-
   if (progress?.status === "BLOCKED") {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
@@ -175,7 +100,10 @@ export default function LessonPlayer() {
   }
 
   const handleCompleteLesson = () => {
-    if (!user || !progressRef || !firestore) return;
+    if (!user || !firestore) return;
+    
+    // UNBOUND PROTOCOL: Auto-establish progress if missing
+    const pRef = progressRef || doc(firestore, "progress", `${user.uid}_${courseId}`);
     
     const isNewCompletion = !progress?.completedLessons?.includes(lessonId);
     const now = new Date();
@@ -189,9 +117,13 @@ export default function LessonPlayer() {
     const isNowCompleted = allLessonIds.length > 0 && allLessonIds.every(id => nextCompletedLessons.includes(id));
     
     let updatePayload: any = {
+      userId: user.uid,
+      courseId,
       completedLessons: arrayUnion(lessonId),
       isCompleted: isNowCompleted,
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
+      status: "ACTIVE",
+      isPaid: true
     };
 
     if (isNewCompletion) {
@@ -203,22 +135,12 @@ export default function LessonPlayer() {
       updatePayload.dailyCount = newDailyCount;
     }
     
-    // DISPATCH NON-BLOCKING SIGNAL
-    updateDocumentNonBlocking(progressRef, updatePayload);
+    setDocumentNonBlocking(pRef, updatePayload, { merge: true });
     
-    if (isNowCompleted && !progress.isCompleted) {
+    if (isNowCompleted && !progress?.isCompleted) {
       toast({ title: "Course Completed!", description: "You have finished the entire course." });
-      sendNotification(firestore, user.uid, {
-        title: "Course Completed",
-        message: `Congratulations! You have completed: ${progress.courseTitle || 'this course'}.`,
-        type: "SUCCESS",
-        href: `/dashboard/academy/${courseId}`
-      });
     } else {
-      toast({ 
-        title: "Lesson Finished", 
-        description: isNewCompletion ? `Progress updated (${updatePayload.dailyCount}/6 for today).` : "Progress recorded." 
-      });
+      toast({ title: "Lesson Finished", description: "Progress recorded." });
     }
     
     router.push(`/dashboard/academy/${courseId}`);
@@ -279,7 +201,7 @@ export default function LessonPlayer() {
         <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-black" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
-        <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
+        <Badge className="bg-primary text-white border-none font-black text-[10px] tracking-widest">
           {t('academy')} {lesson.order}
         </Badge>
       </header>

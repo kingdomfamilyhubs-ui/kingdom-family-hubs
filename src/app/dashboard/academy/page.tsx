@@ -85,7 +85,7 @@ export default function AcademyBrowser() {
   const { data: profile } = useDoc(profileRef);
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
-  // INCLUSIVE QUERY: Fetch all courses to handle legacy (5 month old) records lacking targetAccount
+  // INCLUSIVE QUERY: Fetch all courses
   const coursesQuery = useMemoFirebase(() => 
     user && firestore ? query(
       collection(firestore, "courses"), 
@@ -103,11 +103,12 @@ export default function AcademyBrowser() {
 
   const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
 
-  // RE-ENGINEERED FILTERING: Include courses from 5 months ago (no targetAccount) in CHURCH view
+  // RE-ENGINEERED FILTERING: Universal sector access
   const filteredCourses = (courses || []).filter(course => {
     const matchesSearch = course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           course.description?.toLowerCase().includes(searchTerm.toLowerCase());
     
+    // Legacy modules treated as CHURCH sector
     const matchesPerspective = perspective === 'CHURCH' 
       ? (!course.targetAccount || course.targetAccount === 'CHURCH')
       : course.targetAccount === perspective;
@@ -115,33 +116,11 @@ export default function AcademyBrowser() {
     return matchesSearch && matchesPerspective;
   });
 
-  const isLocked = settings?.academyLocked && !checkIsAdmin(user?.email);
-
-  if (isLocked) {
-    return (
-      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
-        <div className="h-24 w-24 rounded-[2rem] bg-red-600/10 border border-red-600/20 flex items-center justify-center">
-          <Lock className="h-12 w-12 text-red-600" />
-        </div>
-        <div className="space-y-4 max-w-md">
-          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Briefing Shield Active</h2>
-          <p className="text-slate-500 font-medium italic">
-            "The Bible Academy is currently in a scheduled maintenance or security cycle. Entry coordinates have been rescinded by High Command."
-          </p>
-        </div>
-        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px] text-white" onClick={() => router.push('/dashboard')}>
-          Return to Hub
-        </Button>
-      </div>
-    );
-  }
-
   // Perspective-specific content mapping
   const isChurch = perspective === 'CHURCH';
   const themeTitle = isChurch ? "Global Bible Institute" : "Life & Community Academy";
   const themeDesc = isChurch ? "Equipping members for leadership and spiritual warfare." : "Mastering family life, relationships, and community growth.";
   const themeColor = isChurch ? "text-white" : "text-emerald-500";
-  const themeIcon = isChurch ? <Shield className="h-4 w-4 text-accent" /> : <Heart className="h-4 w-4 text-emerald-500" />;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">

@@ -128,20 +128,12 @@ export default function CourseOverview() {
   if (!course) return <div className="p-20 text-center uppercase font-black text-white">Module Not Found</div>;
 
   const isEnrolled = !!progress;
-  const activeEnrollment = (allUserProgress || []).find(p => !p.isCompleted && p.courseId !== courseId);
-  const isBlockedByOther = !!activeEnrollment && !isPartner;
-  const isPaid = !course.price || (progress?.isPaid);
+  
+  // UNBOUND PROTOCOL: All courses are paid and unlocked
+  const isPaid = true;
 
   const handleEnroll = () => {
     if (!user || !courseId || !hasCommitted || !firestore) return;
-    if (isBlockedByOther) {
-      toast({ 
-        variant: "destructive", 
-        title: "Protocol Conflict", 
-        description: `Complete your current mandate (${activeEnrollment.courseTitle}) before aligning with a new one.` 
-      });
-      return;
-    }
 
     const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
     setDocumentNonBlocking(pRef, {
@@ -151,7 +143,7 @@ export default function CourseOverview() {
       completedLessons: [],
       isCompleted: false,
       status: "ACTIVE",
-      isPaid: !course.price,
+      isPaid: true,
       dailyCount: 0,
       lastCompletionDate: "",
       enrolledAt: serverTimestamp(),
@@ -190,35 +182,8 @@ export default function CourseOverview() {
   const sections = (rawSections || []);
   const lessons = (rawLessons || []);
 
-  const isLessonUnlocked = (lessonIdx: number) => {
-    if (!isPaid) return false;
-    if (lessonIdx === 0) return true;
-    
-    const currentLesson = lessons[lessonIdx];
-    if (!currentLesson) return false;
-
-    const completedArray = progress?.completedLessons || [];
-    const isThisCompleted = completedArray.includes(currentLesson.id);
-    
-    if (isThisCompleted) return true;
-
-    const previousLessons = lessons.slice(0, lessonIdx);
-    const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
-    if (!allPrevDone) return false;
-
-    if (isPartner) return true;
-
-    const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
-    
-    if (progress?.lastCompletionDate === todayStr) {
-      if ((progress?.dailyCount || 0) >= 6) {
-        return false;
-      }
-    }
-
-    return true;
-  };
+  // UNBOUND PROTOCOL: All lessons are always unlocked
+  const isLessonUnlocked = (lessonIdx: number) => true;
 
   const completedCount = progress?.completedLessons?.length || 0;
   const totalCount = lessons?.length || 0;
@@ -226,8 +191,6 @@ export default function CourseOverview() {
   const isFullyMastered = percent === 100 && totalCount > 0;
 
   const nextLesson = lessons.find(l => !(progress?.completedLessons || []).includes(l.id));
-  const nextLessonIdx = lessons.findIndex(l => l.id === nextLesson?.id);
-  const isNextUnlocked = nextLessonIdx !== -1 ? isLessonUnlocked(nextLessonIdx) : false;
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -241,7 +204,7 @@ export default function CourseOverview() {
               <Crown className="h-3 w-3" /> Priority Access
             </Badge>
           )}
-          <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
+          <Badge className="bg-primary text-white border-none font-black text-[10px] tracking-widest">
             {t('academy')}
           </Badge>
         </div>
@@ -257,7 +220,7 @@ export default function CourseOverview() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
         </div>
         
-        <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
+        <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none none">
           <Shield className="h-48 w-48" />
         </div>
 
@@ -274,11 +237,6 @@ export default function CourseOverview() {
                   Mentor: {course.mentorName}
                 </div>
               )}
-              {course.price > 0 && (
-                <Badge className="bg-amber-500/20 text-amber-500 border-none px-3 py-1 font-black text-[8px] uppercase">
-                  ZMW {course.price} Coordinate
-                </Badge>
-              )}
             </div>
           </div>
           <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words text-white">
@@ -288,197 +246,41 @@ export default function CourseOverview() {
             <AutoTranslate>{course.description}</AutoTranslate>
           </p>
           
-          {isEnrolled ? (
-            <div className="space-y-6">
-              {!isPaid ? (
-                <Card className="bg-amber-500/10 border-amber-500/20 p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-8 max-w-2xl animate-in slide-in-from-top-4 duration-500">
-                  <div className="flex items-center gap-5">
-                    <div className="h-14 w-14 rounded-2xl bg-amber-500 flex items-center justify-center shrink-0">
-                      <Banknote className="h-7 w-7 text-white" />
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="text-white font-black uppercase italic text-sm leading-none">Access Shield Active</h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
-                        This institutional protocol requires a ZMW {course.price} resource alignment.
-                      </p>
-                    </div>
-                  </div>
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button className="h-14 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-slate-100">
-                        Synchronize Access
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
-                      <DialogHeader>
-                        <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
-                          <Zap className="h-4 w-4" /> Protocol Acquisition
-                        </div>
-                        <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words text-white">Purchase Module</DialogTitle>
-                        <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-2">Unlock the full coordinates for {course.title}.</DialogDescription>
-                      </DialogHeader>
-                      <div className="mt-8 text-black">
-                        <PaymentForm 
-                          defaultType="COURSE" 
-                          metadata={{ courseId, courseTitle: course.title }}
-                          onSuccess={() => {}}
-                        />
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                </Card>
-              ) : (
-                <>
-                  <div className="space-y-4 max-w-md">
-                    <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                      <span className="text-slate-500">Mastery Progress</span>
-                      <span className="text-primary">{Math.round(percent)}%</span>
-                    </div>
-                    <Progress value={percent} className="h-2 bg-white/5" />
-                  </div>
-
-                  {!isFullyMastered && nextLesson && (
-                    <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
-                      <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                          {isNextUnlocked ? <PlayCircle className="h-6 w-6 text-white" /> : <Clock className="h-6 w-6 text-white" />}
-                        </div>
-                        <div>
-                          <h4 className="text-white font-black uppercase italic text-sm">
-                            {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
-                          </h4>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                            {isNextUnlocked ? (
-                                <AutoTranslate>{`Continue from: ${nextLesson.title}`}</AutoTranslate>
-                            ) : `Daily authorization (6/6) exhausted. Return tomorrow.`}
-                          </p>
-                        </div>
-                      </div>
-                      <Button 
-                        className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
-                        disabled={!isNextUnlocked}
-                        onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
-                      >
-                        {isNextUnlocked ? t('continue') : "Return Tomorrow"}
-                      </Button>
-                    </Card>
-                  )}
-                </>
-              )}
-            </div>
-          ) : (
-            <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl group">
-                  {t('join_now')}
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
-                <DialogHeader className="space-y-4">
-                  <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
-                    <ShieldCheck className="h-4 w-4" />
-                    Strategic Alignment
-                  </div>
-                  <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words text-white">Module Commitment</DialogTitle>
-                  <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-3">
-                    Review the institutional standards for the <strong>{course.title}</strong> protocol before finalizing alignment.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="space-y-8 pt-6">
-                  {isBlockedByOther ? (
-                    <div className="p-6 rounded-2xl bg-red-500/10 border border-red-500/20 space-y-4 text-center">
-                      <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
-                      <div className="space-y-1">
-                        <h4 className="text-sm font-black uppercase italic text-red-500">Protocol Conflict</h4>
-                        <p className="text-[10px] text-slate-400 font-medium leading-relaxed italic">
-                          "You are already aligned with an active mandate: <span className="text-white not-italic font-black">{activeEnrollment.courseTitle}</span>. You must complete that protocol before starting a new one."
-                        </p>
-                      </div>
-                      <Button variant="outline" className="w-full h-10 border-red-500/20 text-red-500 font-black uppercase text-[9px]" onClick={() => router.push(`/dashboard/academy/${activeEnrollment.courseId}`)}>
-                        Go to Current Mandate
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="space-y-4">
-                        <div className="flex gap-4">
-                          <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                            <Target className="h-4 w-4 text-primary" />
-                          </div>
-                          <div className="space-y-1 min-w-0 flex-1">
-                            <span className="text-[10px] font-black uppercase text-white">Mastery Objective</span>
-                            <p className="text-xs text-slate-500 leading-relaxed italic break-words">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
-                          </div>
-                        </div>
-                        {course.mentorName && (
-                          <div className="flex gap-4">
-                            <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                              <UserCheck className="h-4 w-4 text-primary" />
-                            </div>
-                            <div className="space-y-1 min-w-0 flex-1">
-                              <span className="text-[10px] font-black uppercase text-white">Leadership Oversight</span>
-                              <p className="text-xs text-slate-500 leading-relaxed italic break-words">"This module is under the direct mentorship of {course.mentorName}."</p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
-                        <div className="flex items-center space-x-3">
-                          <Checkbox 
-                            id="commit" 
-                            checked={hasCommitted} 
-                            onCheckedChange={(v) => setHasCommitted(!!v)} 
-                            className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary shrink-0"
-                          />
-                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1 text-white">
-                            I commit to the rigorous mastery of this institutional protocol.
-                          </Label>
-                        </div>
-                      </div>
-
-                      <Button 
-                        onClick={handleEnroll}
-                        disabled={!hasCommitted || enrolling}
-                        className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4"
-                      >
-                        {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                        Finalize Strategic Alignment
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
-
-          {isFullyMastered && (
-            <Card className="bg-primary/10 border-primary/20 p-6 rounded-[1.5rem] flex items-center gap-4 max-w-sm">
-              <Award className="h-10 w-10 text-primary shrink-0" />
-              <div>
-                <h4 className="text-white font-black uppercase italic text-sm">Certificate Granted</h4>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">You have mastered this protocol.</p>
+          <div className="space-y-6">
+            <div className="space-y-4 max-w-md">
+              <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                <span className="text-slate-500">Mastery Progress</span>
+                <span className="text-primary">{Math.round(percent)}%</span>
               </div>
-            </Card>
-          )}
+              <Progress value={percent} className="h-2 bg-white/5" />
+            </div>
+
+            {!isFullyMastered && nextLesson && (
+              <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
+                    <PlayCircle className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="text-white font-black uppercase italic text-sm">Resume Protocol</h4>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                      <AutoTranslate>{`Continue from: ${nextLesson.title}`}</AutoTranslate>
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+                  onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
+                >
+                  {t('continue')}
+                </Button>
+              </Card>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="space-y-12">
-        {(!isEnrolled || !isPaid) && (
-          <div className="p-8 rounded-[2rem] bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-4">
-            <Lock className="h-8 w-8 mx-auto text-slate-300" />
-            <div className="space-y-1">
-              <h4 className="text-lg font-black uppercase italic text-slate-400">Briefing Shield Active</h4>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                {!isEnrolled ? "Enroll above to unlock protocol briefings." : "Synchronize access above to unlock briefings."}
-              </p>
-            </div>
-          </div>
-        )}
-
         <Accordion type="single" collapsible className="space-y-4">
           {sections.map((section) => {
             const sectionLessons = lessons.filter(l => l.sectionId === section.id);
@@ -488,7 +290,7 @@ export default function CourseOverview() {
               <AccordionItem 
                 key={section.id} 
                 value={section.id} 
-                className={cn("border-none", (!isEnrolled || !isPaid) && "opacity-40 grayscale pointer-events-none")}
+                className="border-none"
               >
                 <AccordionTrigger className="hover:no-underline p-6 bg-white rounded-[2rem] shadow-sm border border-slate-100 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
                   <div className="flex items-center gap-4 text-left">
@@ -507,64 +309,32 @@ export default function CourseOverview() {
                   <div className="grid gap-3 pt-4">
                     {sectionLessons.map((lesson) => {
                       const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
-                      const isUnlocked = isLessonUnlocked(lessonIdx);
                       const isCompleted = (progress?.completedLessons || []).includes(lesson.id);
                       
-                      const previousLessons = lessons.slice(0, lessonIdx);
-                      const allPrevDone = previousLessons.every(l => (progress?.completedLessons || []).includes(l.id));
-
                       return (
                         <Card 
                           key={lesson.id} 
-                          className={cn(
-                            "rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100",
-                            isUnlocked ? "hover:bg-slate-50 cursor-pointer" : "opacity-50 grayscale cursor-not-allowed"
-                          )}
-                          onClick={() => {
-                            if (isUnlocked) {
-                              router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
-                            } else {
-                              if (!isPaid) {
-                                toast({ variant: "destructive", title: "Access Shield Active", description: "Resource synchronization required." });
-                              } else if (!allPrevDone) {
-                                toast({ 
-                                  variant: "destructive", 
-                                  title: "Prerequisite Required", 
-                                  description: "Complete previous protocol briefings to unlock this coordinate." 
-                                });
-                              } else {
-                                toast({ 
-                                  variant: "destructive", 
-                                  title: "Daily Limit Active", 
-                                  description: "Institutional protocol permits six new briefings per day. Return tomorrow for the next signal." 
-                                });
-                              }
-                            }
-                          }}
+                          className="rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 hover:bg-slate-50 cursor-pointer"
+                          onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
                         >
                           <CardContent className="p-5 flex items-center justify-between">
                             <div className="flex items-center gap-4 min-w-0">
                               <div className={cn(
                                 "h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0",
-                                isCompleted ? 'bg-emerald-500 text-white' : isUnlocked ? 'bg-[#0b0e14] text-white' : 'bg-slate-200 text-slate-400'
+                                isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'
                               )}>
-                                {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
+                                {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : lessonIdx + 1}
                               </div>
                               <div className="min-w-0">
                                 <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none text-black">
                                     <AutoTranslate>{lesson.title}</AutoTranslate>
                                 </h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
-                                  {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : 
-                                   !isPaid ? "Access Coordinate Missing" : allPrevDone ? "Daily limit reached (6/6)" : "Protocol Signal Encrypted"}
+                                  {`${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}`}
                                 </p>
                               </div>
                             </div>
-                            {isUnlocked ? (
-                              <ChevronRight className="h-4 w-4 text-primary shrink-0" />
-                            ) : (
-                              <Lock className="h-3 w-3 text-slate-300 shrink-0" />
-                            )}
+                            <ChevronRight className="h-4 w-4 text-primary shrink-0" />
                           </CardContent>
                         </Card>
                       );
