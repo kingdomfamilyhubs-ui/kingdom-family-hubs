@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -184,7 +185,7 @@ export function DashboardSidebar() {
         { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, perspectives: ["CHURCH", "HUB"] },
         { name: "mentorship", href: "/dashboard/mentorship", icon: Crown, perspectives: ["CHURCH", "HUB"] },
         { name: "stewardship", href: "/dashboard/giving", icon: Wallet, perspectives: ["CHURCH", "HUB"] },
-        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["CHURCH", "HUB"] },
+        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["VISITOR", "CHURCH", "HUB"] },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag, perspectives: ["CHURCH", "HUB"] },
         { name: "global_library", href: "/dashboard/library", icon: Library, perspectives: ["CHURCH", "HUB"] },
         { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, perspectives: ["CHURCH", "HUB"] },

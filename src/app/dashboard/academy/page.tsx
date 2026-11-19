@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -121,9 +122,11 @@ export default function AcademyBrowser() {
 
   // Perspective-specific content mapping
   const isChurch = perspective === 'CHURCH';
-  const themeTitle = isChurch ? "Global Bible Institute" : "Life & Community Academy";
-  const themeDesc = isChurch ? "Equipping members for leadership and spiritual warfare." : "Mastering family life, relationships, and community growth.";
-  const themeColor = isChurch ? "text-white" : "text-emerald-500";
+  const isVisitor = perspective === 'VISITOR';
+  
+  const themeTitle = isVisitor ? "Foundational Orientation" : isChurch ? "Global Bible Institute" : "Life & Community Academy";
+  const themeDesc = isVisitor ? "Master the basics of Kingdom citizenship and grid synchronization." : isChurch ? "Equipping members for leadership and spiritual warfare." : "Mastering family life, relationships, and community growth.";
+  const themeColor = isVisitor ? "text-blue-500" : isChurch ? "text-white" : "text-emerald-500";
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -132,7 +135,7 @@ export default function AcademyBrowser() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
               <GraduationCap className="h-4 w-4" />
-              {isChurch ? "Apostolic Training" : "Family Excellence"}
+              {isVisitor ? "Protocol Equipment" : isChurch ? "Apostolic Training" : "Family Excellence"}
             </div>
             <h2 className={cn("text-3xl md:text-5xl font-black italic uppercase leading-none", themeColor)}>
               {themeTitle}
@@ -164,7 +167,7 @@ export default function AcademyBrowser() {
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-accent transition-colors" />
           <Input 
-            placeholder={isChurch ? "Search doctrinal courses..." : "Search life skills modules..."} 
+            placeholder={isVisitor ? "Search foundational modules..." : isChurch ? "Search doctrinal courses..." : "Search life skills modules..."} 
             className="pl-12 h-12 rounded-2xl border-none ring-1 ring-white/10 shadow-sm bg-white/5 text-white focus-visible:ring-accent"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -176,7 +179,7 @@ export default function AcademyBrowser() {
       {activeEnrollment && (
         <Card className={cn(
           "rounded-[2.5rem] border-none text-white p-8 shadow-xl relative overflow-hidden group mx-1 border-l-4",
-          isChurch ? "bg-[#0b0e14] border-accent" : "bg-emerald-600 border-white/20"
+          isChurch ? "bg-[#0b0e14] border-accent" : isVisitor ? "bg-blue-600 border-white/20" : "bg-emerald-600 border-white/20"
         )}>
           <div className="absolute top-0 right-0 p-6 opacity-10"><PlayCircle className="h-20 w-20" /></div>
           <div className="relative z-10 space-y-6">
