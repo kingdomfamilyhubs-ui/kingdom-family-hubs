@@ -71,7 +71,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useResponsive } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
@@ -252,7 +252,7 @@ function FeedContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isMobile = useResponsive();
+  const isMobile = useIsMobile();
   const mediaInputRef = useRef<HTMLInputElement>(null);
   
   const [newPostContent, setNewPostContent] = useState("");
@@ -706,7 +706,7 @@ function FeedContent() {
               <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={editTitle} onChange={e => setEditTitle(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+              <Label className="text-[10px) font-black uppercase text-slate-500">Content</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-[2rem] text-white focus-visible:ring-primary" value={editContent} onChange={e => setEditContent(e.target.value)} />
             </div>
             <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95">
