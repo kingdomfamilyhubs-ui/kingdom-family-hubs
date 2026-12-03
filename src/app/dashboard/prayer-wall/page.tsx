@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -88,8 +87,8 @@ function PrayerMedia({ mediaId }: { mediaId?: string }) {
   if (!mediaId || !url) return null;
 
   return (
-    <div className="rounded-2xl overflow-hidden mt-6 border border-white/5 shadow-xl relative group">
-      <img src={url} className="w-full h-full object-cover max-h-[400px]" alt="Prayer Evidence" />
+    <div className="rounded-2xl overflow-hidden mt-6 border border-white/5 shadow-xl relative group w-full h-auto bg-black">
+      <img src={url} className="w-full h-auto block" alt="Prayer Evidence" />
     </div>
   );
 }
@@ -416,66 +415,68 @@ export default function PrayerWall() {
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-xl">Share prayer requests, victories, and pray for one another.</p>
           </div>
           
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest shrink-0 w-full md:w-auto">
-                <Plus className="h-4 w-4 mr-2" />
-                Share Prayer
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh] w-[95vw]">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Share Prayer</DialogTitle>
-                <DialogDescription className="text-slate-400 font-medium pt-2">
-                  Post a prayer request or a testimony of victory.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-8 pt-6">
-                <div className="space-y-4">
-                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Post Type</Label>
-                   <Tabs value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})} className="w-full">
-                     <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
-                       <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER REQUEST</TabsTrigger>
-                       <TabsTrigger value="VICTORY" className="rounded-lg font-black uppercase text-[10px] italic">VICTORY REPORT</TabsTrigger>
-                     </TabsList>
-                   </Tabs>
-                </div>
-                <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Subject</Label>
-                  <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
-                </div>
-                
-                <div className="space-y-2">
-                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Visual Evidence (Optional)</Label>
-                   <div 
-                    onClick={() => mediaInputRef.current?.click()}
-                    className="h-32 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-white/10 transition-all relative overflow-hidden"
-                   >
-                     {attachedMedia ? (
-                       <div className="flex flex-col items-center gap-2">
-                          <CheckCircle2 className="h-6 w-6 text-primary" />
-                          <span className="text-[10px] font-black uppercase text-white truncate px-4 max-w-[200px]">{attachedMedia.name}</span>
-                       </div>
-                     ) : (
-                       <>
-                        <Camera className="h-8 w-8 text-slate-600" />
-                        <span className="text-[9px] font-black uppercase text-slate-500">Attach Visual Evidence</span>
-                       </>
-                     )}
-                   </div>
-                   <input ref={mediaInputRef} type="file" className="hidden" accept="image/*" onChange={handleMediaAttach} />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Intelligence Details</Label>
-                  <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
-                </div>
-                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {isUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Dispatch to Grid"}
+          <div className="flex gap-3 w-full md:w-auto">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest shrink-0 w-full md:w-auto">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Share Prayer
                 </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh] w-[95vw]">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">Share Prayer</DialogTitle>
+                  <DialogDescription className="text-slate-400 font-medium pt-2">
+                    Post a prayer request or a testimony of victory.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-8 pt-6">
+                  <div className="space-y-4">
+                     <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Post Type</Label>
+                     <Tabs value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})} className="w-full">
+                       <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
+                         <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER REQUEST</TabsTrigger>
+                         <TabsTrigger value="VICTORY" className="rounded-lg font-black uppercase text-[10px] italic">VICTORY REPORT</TabsTrigger>
+                       </TabsList>
+                     </Tabs>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-bold uppercase text-[10px] text-slate-500">Subject</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
+                  </div>
+                  
+                  <div className="space-y-2">
+                     <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Visual Evidence (Optional)</Label>
+                     <div 
+                      onClick={() => mediaInputRef.current?.click()}
+                      className="h-32 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-white/10 transition-all relative overflow-hidden"
+                     >
+                       {attachedMedia ? (
+                         <div className="flex flex-col items-center gap-2">
+                            <CheckCircle2 className="h-6 w-6 text-primary" />
+                            <span className="text-[10px] font-black uppercase text-white truncate px-4 max-w-[200px]">{attachedMedia.name}</span>
+                         </div>
+                       ) : (
+                         <>
+                          <Camera className="h-8 w-8 text-slate-600" />
+                          <span className="text-[9px] font-black uppercase text-slate-500">Attach Visual Evidence</span>
+                         </>
+                       )}
+                     </div>
+                     <input ref={mediaInputRef} type="file" className="hidden" accept="image/*" onChange={handleMediaAttach} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="font-bold uppercase text-[10px] text-slate-500">Intelligence Details</Label>
+                    <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
+                  </div>
+                  <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    {isUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Dispatch to Grid"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </header>
 

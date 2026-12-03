@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -56,7 +55,7 @@ import { useToast } from "@/hooks/use-toast";
 import { toggleFollow } from "@/lib/social";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
-import { useResolvedMedia } from "@/lib/media-vault";
+import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { StoryViewer } from "@/components/stories/StoryViewer";
 
@@ -92,11 +91,15 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   if (!url) return <div className={cn("aspect-square bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
 
   return (
-    <div className={cn("rounded-2xl overflow-hidden border border-white/5 shadow-xl relative group", className)}>
+    <div className={cn(
+      "rounded-2xl overflow-hidden border border-white/5 shadow-xl relative group",
+      !className?.includes('aspect-') && type !== 'VIDEO' ? "h-auto" : "",
+      className
+    )}>
       {type === 'VIDEO' ? (
         <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
       ) : (
-        <img src={url} className="w-full h-full object-cover" alt="Post media" />
+        <img src={url} className={cn("w-full block", className?.includes('aspect-') ? "h-full object-cover" : "h-auto")} alt="Post media" />
       )}
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
         <Button 

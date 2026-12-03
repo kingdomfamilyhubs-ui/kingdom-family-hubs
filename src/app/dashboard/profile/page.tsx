@@ -84,11 +84,15 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   if (!url) return <div className={cn("aspect-square bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
 
   return (
-    <div className={cn("rounded-2xl overflow-hidden border border-white/5 shadow-xl relative group", className)}>
+    <div className={cn(
+      "rounded-2xl overflow-hidden border border-white/5 shadow-xl relative group", 
+      !className?.includes('aspect-') && type !== 'VIDEO' ? "h-auto" : "",
+      className
+    )}>
       {type === 'VIDEO' ? (
         <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
       ) : (
-        <img src={url} className="w-full h-full object-cover" alt="Post media" />
+        <img src={url} className={cn("w-full block", className?.includes('aspect-') ? "h-full object-cover" : "h-auto")} alt="Post media" />
       )}
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
         <Button 
@@ -131,7 +135,7 @@ export default function ProfilePage() {
   const [editForm, setEditForm] = useState<any>({});
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
-  const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
+  const { data: profile } = useDoc(profileRef);
 
   const postsQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "posts"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(100)) : null,
@@ -372,7 +376,7 @@ export default function ProfilePage() {
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country of Residence</Label>
+                  <div className="space-y-2"><Label className="text-[9px) font-black uppercase text-slate-500">Country of Residence</Label>
                     <Select value={editForm.countryOfResidence} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>

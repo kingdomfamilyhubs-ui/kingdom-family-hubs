@@ -71,7 +71,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useResponsive } from "@/hooks/use-responsive";
+import { useResponsive } from "@/hooks/use-mobile";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
@@ -231,11 +231,15 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   if (!url) return <div className={cn("aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
-    <div className={cn("rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group aspect-video w-full bg-black", className)}>
+    <div className={cn(
+      "rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group w-full bg-black",
+      type === 'VIDEO' ? "aspect-video" : "h-auto",
+      className
+    )}>
       {type === 'VIDEO' ? (
         <video src={url} controls playsInline className="w-full h-full object-contain" />
       ) : (
-        <img src={url} className="w-full h-full object-cover" alt="Post media" />
+        <img src={url} className="w-full h-auto block" alt="Post media" />
       )}
     </div>
   );
@@ -248,7 +252,7 @@ function FeedContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isMobile } = useResponsive();
+  const isMobile = useResponsive();
   const mediaInputRef = useRef<HTMLInputElement>(null);
   
   const [newPostContent, setNewPostContent] = useState("");
